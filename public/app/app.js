@@ -53,6 +53,11 @@ const T = {
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
     keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
+    cf_token: 'رمز Cloudflare API', hub_key: 'مفتاح منصة نُبل وابتكار', sys_none: 'لم تربط نظاماً بعد. أضف المفاتيح من «المزيد» ← ربط الأنظمة.',
+    zones: 'النطاقات', sites: 'المواقع (Pages)', workers: 'العمّال (Workers)', redeploy: 'إعادة نشر', deploy_started: 'بدأ النشر',
+    confirm_deploy: 'إعادة نشر هذا الموقع الآن من فرع الإنتاج؟', hub_tasks: 'مهامي المستحقة', hub_follow: 'متابعات العملاء', hub_content: 'محتوى مجدول',
+    open_n: 'مفتوحة', loading: 'جارٍ التحميل…', refresh: 'تحديث', nothing: 'لا شيء',
     g_h: 'حسابات Google', g_help: 'اربط كل حساباتك (شخصية وعمل). لكل حساب اسم ومساحة، والوكلاء يرون حسابات مساحتهم. الصلاحية: التقويم والبريد وDrive قراءةً وكتابة.',
     g_client: 'عميل OAuth', g_id: 'معرّف العميل (Client ID)', g_secret: 'سر العميل (Client secret)', g_redirect: 'رابط إعادة التوجيه المعتمد (ضعه في Google Cloud):',
     g_connect: 'ربط حساب', g_label: 'اسم الحساب عندك (مثال: شخصي، التسويق)', g_need_client: 'أدخل معرّف العميل وسرّه أولاً.', g_reconnect: 'يحتاج إعادة ربط',
@@ -109,6 +114,11 @@ const T = {
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
     keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
+    cf_token: 'Cloudflare API token', hub_key: 'Nubl & Ebtikar platform key', sys_none: 'No system connected yet. Add keys under More → Connect systems.',
+    zones: 'Domains', sites: 'Sites (Pages)', workers: 'Workers', redeploy: 'Redeploy', deploy_started: 'Deployment started',
+    confirm_deploy: 'Redeploy this site now from its production branch?', hub_tasks: 'My tasks due', hub_follow: 'Lead follow-ups', hub_content: 'Scheduled content',
+    open_n: 'open', loading: 'Loading…', refresh: 'Refresh', nothing: 'Nothing',
     g_h: 'Google accounts', g_help: 'Connect all your accounts (personal and work). Each gets a name and a space; agents see the accounts of their space. Access: Calendar, Gmail and Drive, read and write.',
     g_client: 'OAuth client', g_id: 'Client ID', g_secret: 'Client secret', g_redirect: 'Authorised redirect URI (add it in Google Cloud):',
     g_connect: 'Connect account', g_label: 'Your name for this account (e.g. Personal, Marketing)', g_need_client: 'Enter the client ID and secret first.', g_reconnect: 'needs reconnecting',
@@ -131,6 +141,7 @@ const ICON = {
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  systems: '<rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -343,6 +354,14 @@ const VIEWS = {
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
   },
 
+  systems() {
+    const has = (n) => S.vault.some((v) => v.name === n);
+    const box = (id, title) => `<section style="margin-bottom:30px"><div class="sec-h"><h2>${title}</h2><button class="btn sm ghost" data-act="sys-refresh" data-key="${id}">${t('refresh')}</button></div><div id="sys-${id}"><p class="hint">${t('loading')}</p></div></section>`;
+    return `<header class="head"><h1>${t('systems')}</h1></header>
+      ${has('nubl_hub_key') ? box('hub', esc(spaceName(S.spaces[0]) || 'Nubl')) : ''}${has('cloudflare_token') ? box('cloudflare', 'Cloudflare') : ''}
+      ${has('nubl_hub_key') || has('cloudflare_token') ? '' : `<p class="empty">${t('sys_none')}</p>`}`;
+  },
+
   more() {
     const links = S.links.map((l) => `<div class="item"><div class="t"><b>${esc(l.name)}</b><small>${esc(l.note || l.url)}</small></div>
       <div style="display:flex;gap:6px"><a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗</a>
@@ -371,6 +390,10 @@ const VIEWS = {
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="g-edit" data-id="${g.id}">${t('edit')}</button></div></div>`).join('')}
           <div class="item"><div class="t"><b>${t('g_client')}</b><small>${['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n)) ? `<span class="num">${esc(S.vault.find((v) => v.name === 'google_client_id').hint)}</span>` : t('not_set')}</small></div><button class="btn sm" data-act="g-client">${t('set')}</button></div>
           </div><p class="hint">${t('g_redirect')}</p><code class="secret" style="margin-top:6px">${esc(location.origin)}/api/google/callback</code></section>
+        <section><div class="sec-h"><h2>${t('sys_h')}</h2><button class="btn sm" data-go="systems">${t('systems')} ‹</button></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('sys_help')}</p><div class="list">
+          ${[['cloudflare_token', t('cf_token')], ['nubl_hub_key', t('hub_key')]].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
+            return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : t('not_set')}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
         <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
           ${[['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
             return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : id === 'anthropic' ? t('not_set') : t('soon')}</small></div>
@@ -386,7 +409,7 @@ const VIEWS = {
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -400,6 +423,34 @@ function render() {
     <main class="main" id="main">${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); }
+  if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
+}
+
+const sysCache = {};
+const stageColor = (st) => (st === 'success' ? 'var(--ok)' : st === 'failure' ? 'var(--hot)' : 'var(--warn)');
+const SYS = {
+  hub(d) {
+    const rows = (list, fn) => list.map(fn).join('') || `<p class="empty">${t('nothing')}</p>`;
+    return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"><div class="stat"><b>${d.tasks_open}</b><span>${t('open_n')}</span></div><div class="stat"><b>${d.followups.length}</b><span>${t('hub_follow')}</span></div><div class="stat"><b>${d.content.length}</b><span>${t('hub_content')}</span></div></div>
+      <div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('hub_tasks')}</p><div class="list">${rows(d.tasks, (x) => `<a class="item" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(x.title)}</b><small>${[x.number, x.client, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow ${x.due && x.due < d.today ? 'late' : ''}" ${x.due && x.due < d.today ? 'style="color:var(--hot)"' : ''}>${x.due ? fmtDate(x.due) : ''}</span></a>`)}</div></div>
+      <div><p class="eyebrow" style="margin-bottom:8px">${t('hub_follow')}</p><div class="list">${rows(d.followups, (x) => `<div class="item"><div class="t"><b>${esc(x.name)}</b><small>${[x.company, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.due ? fmtDate(x.due) : ''}</span></div>`)}</div>
+        <p class="eyebrow" style="margin:18px 0 8px">${t('hub_content')}</p><div class="list">${rows(d.content, (x) => `<div class="item"><div class="t"><b>${esc(x.title || x.platform)}</b><small>${[x.client, x.platform, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.date ? fmtDate(x.date) : ''}</span></div>`)}</div></div></div>`;
+  },
+  cloudflare(d) {
+    const err = (x) => `<p class="note">${esc(x.error)}</p>`;
+    const sites = d.pages.error ? err(d.pages) : d.pages.map((p) => `<div class="item"><div class="t"><b><i class="dot" style="background:${p.last ? stageColor(p.last.status) : 'var(--dim)'}"></i>${esc(p.domains[0] || p.name)}</b><small>${esc(p.name)}${p.last ? ` · <span class="num">${ago(p.last.at.replace('T', ' ').slice(0, 19))}</span> · ${esc(p.last.status || '')}${p.last.commit ? ` · ${esc(p.last.commit)}` : ''}` : ''}</small></div>${p.git ? `<button class="btn sm" data-act="cf-deploy" data-key="${esc(p.name)}">${t('redeploy')}</button>` : ''}</div>`).join('');
+    const zones = d.zones.error ? err(d.zones) : d.zones.map((z) => `<div class="item"><div class="t"><b><i class="dot" style="background:${z.status === 'active' ? 'var(--ok)' : 'var(--warn)'}"></i><span class="num">${esc(z.name)}</span></b></div><span class="eyebrow">${esc(z.status)}</span></div>`).join('');
+    const workers = d.workers.error ? err(d.workers) : d.workers.map((w) => `<div class="item"><div class="t"><b class="num">${esc(w.name)}</b></div></div>`).join('');
+    return `<div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('sites')}</p><div class="list">${sites}</div></div>
+      <div><p class="eyebrow" style="margin-bottom:8px">${t('zones')}</p><div class="list">${zones}</div><p class="eyebrow" style="margin:18px 0 8px">${t('workers')}</p><div class="list">${workers}</div></div></div>`;
+  },
+};
+async function loadSystem(id, force) {
+  if (!$(`#sys-${id}`)) return;
+  try {
+    if (force || !sysCache[id] || Date.now() - sysCache[id].at > 120000) sysCache[id] = { at: Date.now(), data: await api('GET', `systems/${id}`) };
+    if ($(`#sys-${id}`)) $(`#sys-${id}`).innerHTML = SYS[id](sysCache[id].data);
+  } catch (e) { if ($(`#sys-${id}`)) $(`#sys-${id}`).innerHTML = `<p class="note">${esc(e.message)}</p>`; }
 }
 
 let gCache = null;
@@ -736,6 +787,13 @@ const ACT = {
     if (!m) return;
     await api('POST', 'tasks', { title: m.subject, notes: `${m.from}\n${m.link}`, status: 'inbox' });
     toast(t('saved')); await refresh();
+  },
+  'sys-refresh': (_, el) => loadSystem(el.dataset.key, true),
+  async 'cf-deploy'(_, el) {
+    if (!confirm(t('confirm_deploy'))) return;
+    el.disabled = true;
+    await api('POST', 'systems/cloudflare/deploy', { project: el.dataset.key });
+    toast(t('deploy_started')); setTimeout(() => loadSystem('cloudflare', true), 4000);
   },
   'set-key': (_, el) => sheet(`${t('keys_h')} · ${el.dataset.key}`, [
     { name: 'value', label: t('key_value'), type: 'password', required: true, auto: 'off' },

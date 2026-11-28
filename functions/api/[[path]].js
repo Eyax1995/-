@@ -8,6 +8,7 @@ import { runAgent, tick, claudeKey } from '../_lib/agents.js';
 import { dispatch, publicHttpsUrl } from '../_lib/outhooks.js';
 import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
 import { applyAny } from '../_lib/actions.js';
+import { cfOverview, cfDeploy, hubOverview } from '../_lib/connectors.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
 } from '../_lib/google.js';
@@ -404,6 +405,17 @@ async function owned(env, db, request, method, seg, who = 'owner') {
     return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
   }
 
+  // الأنظمة المربوطة: قراءة حية من كل نظام، وإعادة نشر مواقع Cloudflare
+  if (res === 'systems') {
+    if (method === 'GET' && idRaw === 'cloudflare') return json(await cfOverview(env, db));
+    if (method === 'GET' && idRaw === 'hub') return json(await hubOverview(env, db));
+    if (method === 'POST' && idRaw === 'cloudflare' && action === 'deploy') {
+      const r = await cfDeploy(env, db, body.project);
+      await log(db, who, 'cloudflare.deploy', str(body.project, 60), `cf:${r.id}`);
+      return json(r, 201);
+    }
+  }
+
   if (res === 'google') {
     // بدء الربط: تحويل إلى صفحة موافقة Google
     if (method === 'GET' && idRaw === 'connect') {
@@ -457,7 +469,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
 
   // خزنة مفاتيح المزوّدين: كتابة فقط. القيمة لا تعود إلى الواجهة أبداً
   if (res === 'vault') {
-    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret'];
+    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret', 'cloudflare_token', 'nubl_hub_key'];
     if (method === 'POST' && !idRaw) {
       if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
       const name = oneOf(body.name, names, null);

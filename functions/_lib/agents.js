@@ -8,6 +8,7 @@ import { applyProposal, OPEN_STATUS, TASK_STATUS } from './work.js';
 import { unseal } from './totp.js';
 import { applyAny } from './actions.js';
 import { accountsFor, listEvents, listInbox, cleanEvent, cleanEmail } from './google.js';
+import { hubOverview, cfOverview } from './connectors.js';
 
 // مفتاح Claude: سر الخادم أولاً، وإلا ما حفظه المالك في الخزنة من داخل التطبيق
 export async function claudeKey(env, db) {
@@ -117,6 +118,16 @@ const TOOLS = [
       },
       required: ['account_id', 'to', 'subject', 'body', 'reason'],
     },
+  },
+  {
+    name: 'list_nubl_hub',
+    description: "Read Eyad's day on the Nubl & Ebtikar marketing platform (his agency's own system): his tasks due, lead follow-ups and content scheduled. Returns an error object if the platform is not connected.",
+    input_schema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'list_cloudflare',
+    description: "Read the state of Eyad's websites on Cloudflare: domains, Pages projects with the status of their latest deployment, Workers. Use it to spot a failed deployment or a site that has not shipped for long.",
+    input_schema: { type: 'object', properties: {} },
   },
   {
     name: 'write_report',
@@ -235,6 +246,12 @@ async function googleScope(env, db, agent, accountId) {
 async function runTool(db, agent, runId, name, input, state, env) {
   const args = input && typeof input === 'object' ? input : {};
   switch (name) {
+    // الأنظمة الخارجية للوكلاء بلا نطاق فقط: بياناتها تخص كل الأعمال
+    case 'list_nubl_hub':
+    case 'list_cloudflare': {
+      if (agent.space_id) return { error: 'only agents without a space scope can read connected systems' };
+      try { return name === 'list_nubl_hub' ? await hubOverview(env, db) : await cfOverview(env, db); } catch (e) { return { error: e.message }; }
+    }
     case 'list_calendar': {
       const out = [];
       for (const acc of await googleScope(env, db, agent)) {
