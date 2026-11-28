@@ -5,6 +5,16 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { str, optStr, intOrNull, dateOrNull, log, today } from './core.js';
 import { applyProposal, OPEN_STATUS, TASK_STATUS } from './work.js';
+import { unseal } from './totp.js';
+
+// مفتاح Claude: سر الخادم أولاً، وإلا ما حفظه المالك في الخزنة من داخل التطبيق
+export async function claudeKey(env, db) {
+  if (env.ANTHROPIC_API_KEY) return env.ANTHROPIC_API_KEY;
+  if (!env.ENC_KEY) return null;
+  const row = await db.prepare("SELECT sealed FROM vault WHERE name = 'anthropic'").first().catch(() => null);
+  if (!row) return null;
+  try { return await unseal(env.ENC_KEY, row.sealed); } catch { return null; }
+}
 
 const MODEL = 'claude-opus-5-5';
 const MAX_TURNS = 8;
@@ -207,7 +217,7 @@ async function runTool(db, agent, runId, name, input, state) {
 
 export async function runAi(env, db, agent, runId, createMessage, mission) {
   const call = createMessage || ((params) => {
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    const client = new Anthropic({ apiKey: env.CLAUDE_KEY });
     return client.beta.messages.create(params);
   });
   const scope = agent.space_id
@@ -316,11 +326,14 @@ export async function runAgent(env, db, agent, trigger = 'schedule', createMessa
   try {
     if (agent.kind === 'rules') {
       ({ summary, usage } = await runRules(db, agent, runId));
-    } else if (!env.ANTHROPIC_API_KEY && !createMessage) {
-      status = 'skipped';
-      summary = 'لم يُضبط مفتاح Claude بعد';
     } else {
-      ({ summary, usage } = await runAi(env, db, agent, runId, createMessage, mission));
+      const key = createMessage ? null : await claudeKey(env, db);
+      if (!key && !createMessage) {
+        status = 'skipped';
+        summary = 'لم يُضبط مفتاح Claude بعد';
+      } else {
+        ({ summary, usage } = await runAi({ ...env, CLAUDE_KEY: key }, db, agent, runId, createMessage, mission));
+      }
     }
   } catch (e) {
     status = 'error';

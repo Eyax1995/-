@@ -4,8 +4,9 @@ import {
   cookie, str, optStr, oneOf, intOrNull, dateOrNull, colorOr, httpUrlOrNull, log,
 } from '../_lib/core.js';
 import { createTask, updateTask, applyProposal } from '../_lib/work.js';
-import { runAgent, tick } from '../_lib/agents.js';
+import { runAgent, tick, claudeKey } from '../_lib/agents.js';
 import { dispatch, publicHttpsUrl } from '../_lib/outhooks.js';
+import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
 
 const VIS = ['private', 'public'];
 const PROJECT_STATUS = ['idea', 'active', 'paused', 'done', 'cancelled'];
@@ -78,15 +79,38 @@ async function setup(env, db, request) {
   return json({ ok: true }, 200, { 'set-cookie': await openSession(db, request, 'setup') });
 }
 
-async function login(db, request) {
+// يتحقق من العامل الثاني: رمز التطبيق، أو رمز استرداد يُستهلك مرة واحدة
+async function secondFactor(env, db, owner, code) {
+  const given = str(code, 40).replace(/[\s-]/g, '').toLowerCase();
+  if (!given) return false;
+  if (/^\d{6}$/.test(given)) {
+    if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
+    const step = await verifyTotp(await unseal(env.ENC_KEY, owner.totp_secret), given, owner.totp_step);
+    if (!step) return false;
+    await run(db, 'UPDATE owner SET totp_step = ? WHERE id = 1', step);
+    return true;
+  }
+  const used = await run(db, "UPDATE recovery_codes SET used_at = datetime('now') WHERE code_hash = ? AND used_at IS NULL",
+    await sha256(`rc:${given}`));
+  return used.meta.changes === 1;
+}
+
+async function login(env, db, request) {
   const ip = await throttle(db, request);
   const body = await readBody(request);
-  const owner = await first(db, 'SELECT pass_hash, pass_salt FROM owner WHERE id = 1');
+  const owner = await first(db, 'SELECT pass_hash, pass_salt, totp_on, totp_secret, totp_step FROM owner WHERE id = 1');
   if (!owner) fail(409, 'لم يُعدّ الحساب بعد');
   const given = await hashPassword(typeof body.password === 'string' ? body.password : '', owner.pass_salt);
   if (!safeEqual(given, owner.pass_hash)) {
     await run(db, 'INSERT INTO login_attempts (ip_hash) VALUES (?)', ip);
     fail(401, 'كلمة المرور غير صحيحة');
+  }
+  if (owner.totp_on) {
+    if (!str(body.code, 40)) fail(401, 'أدخل رمز التحقق من تطبيق المصادقة', { need_code: true });
+    if (!(await secondFactor(env, db, owner, body.code))) {
+      await run(db, 'INSERT INTO login_attempts (ip_hash) VALUES (?)', ip);
+      fail(401, 'رمز التحقق غير صحيح', { need_code: true });
+    }
   }
   return json({ ok: true }, 200, { 'set-cookie': await openSession(db, request, str(body.label, 60)) });
 }
@@ -143,7 +167,9 @@ async function state(env, db) {
   return json({
     owner, spaces, projects, tasks, agents, feed, links, hooks, reports, out_hooks: outHooks, tokens,
     proposals: proposals.map((p) => ({ ...p, payload: JSON.parse(p.payload) })),
-    flags: { ai: Boolean(env.ANTHROPIC_API_KEY), cron: Boolean(env.CRON_KEY) },
+    vault: await all(db, 'SELECT name, hint, updated_at FROM vault ORDER BY name'),
+    flags: { ai: Boolean(await claudeKey(env, db)), cron: Boolean(env.CRON_KEY), vault: Boolean(env.ENC_KEY),
+      totp: Boolean((await first(db, 'SELECT totp_on FROM owner WHERE id = 1'))?.totp_on) },
   });
 }
 
@@ -323,7 +349,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
   if (res === 'ask' && method === 'POST') {
     const text = str(body.text, 2000);
     if (!text) fail(400, 'اكتب طلبك');
-    if (!env.ANTHROPIC_API_KEY) fail(503, 'لم يُضبط مفتاح Claude في الخادم بعد');
+    if (!(await claudeKey(env, db))) fail(503, 'لم يُضبط مفتاح Claude بعد. أضفه من «المزيد» ← مفاتيح الذكاء');
     let helper = await first(db, 'SELECT * FROM agents WHERE hidden = 1 LIMIT 1');
     if (!helper) {
       await run(db,
@@ -371,6 +397,69 @@ async function owned(env, db, request, method, seg, who = 'owner') {
       out[table] = await all(db, `SELECT * FROM ${table}`);
     }
     return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
+  }
+
+  // خزنة مفاتيح المزوّدين: كتابة فقط. القيمة لا تعود إلى الواجهة أبداً
+  if (res === 'vault') {
+    const names = ['anthropic', 'deepseek', 'openai', 'gemini'];
+    if (method === 'POST' && !idRaw) {
+      if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
+      const name = oneOf(body.name, names, null);
+      const value = typeof body.value === 'string' ? body.value.trim() : '';
+      if (!name) fail(400, 'مزوّد غير معروف');
+      if (value.length < 20 || value.length > 400 || /\s/.test(value)) fail(400, 'المفتاح لا يبدو صحيحاً');
+      await run(db,
+        `INSERT INTO vault (name, sealed, hint) VALUES (?, ?, ?)
+         ON CONFLICT(name) DO UPDATE SET sealed = excluded.sealed, hint = excluded.hint, updated_at = datetime('now')`,
+        name, await seal(env.ENC_KEY, value), `…${value.slice(-4)}`);
+      await log(db, 'owner', 'system.vault', `حُفظ مفتاح ${name}`);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE' && names.includes(idRaw)) {
+      await run(db, 'DELETE FROM vault WHERE name = ?', idRaw);
+      return json({ ok: true });
+    }
+  }
+
+  if (res === '2fa' && method === 'POST') {
+    if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
+    const owner = await first(db, 'SELECT name, pass_hash, pass_salt, totp_on, totp_secret, totp_step FROM owner WHERE id = 1');
+    const passOk = async () => safeEqual(
+      await hashPassword(typeof body.password === 'string' ? body.password : '', owner.pass_salt), owner.pass_hash);
+    if (idRaw === 'start') {
+      if (owner.totp_on) fail(409, 'التحقق بخطوتين مفعّل من قبل');
+      if (!(await passOk())) fail(403, 'كلمة المرور غير صحيحة');
+      const secret = newSecret();
+      await run(db, 'UPDATE owner SET totp_secret = ?, totp_step = 0 WHERE id = 1', await seal(env.ENC_KEY, secret));
+      return json({ secret, uri: `otpauth://totp/EYAX:${encodeURIComponent(owner.name)}?secret=${secret}&issuer=EYAX` });
+    }
+    if (idRaw === 'enable') {
+      if (owner.totp_on) fail(409, 'التحقق بخطوتين مفعّل من قبل');
+      if (!owner.totp_secret) fail(400, 'ابدأ الإعداد أولاً');
+      const step = await verifyTotp(await unseal(env.ENC_KEY, owner.totp_secret), body.code, 0);
+      if (!step) fail(400, 'الرمز غير صحيح. تأكد من ساعة جوالك وأعد المحاولة');
+      const codes = Array.from({ length: 8 }, () => randomToken(5));
+      const keep = await sha256(cookie(request, 'ex_s') || '');
+      await db.batch([
+        db.prepare('UPDATE owner SET totp_on = 1, totp_step = ? WHERE id = 1').bind(step),
+        db.prepare('DELETE FROM recovery_codes'),
+        ...await Promise.all(codes.map(async (c) => db.prepare('INSERT INTO recovery_codes (code_hash) VALUES (?)').bind(await sha256(`rc:${c}`)))),
+        db.prepare('DELETE FROM sessions WHERE token_hash != ?').bind(keep),
+      ]);
+      await log(db, 'owner', 'system.2fa', 'فُعّل التحقق بخطوتين');
+      // رموز الاسترداد تُعرض مرة واحدة
+      return json({ ok: true, recovery: codes });
+    }
+    if (idRaw === 'disable') {
+      if (!owner.totp_on) fail(409, 'التحقق بخطوتين غير مفعّل');
+      if (!(await passOk()) || !(await secondFactor(env, db, owner, body.code))) fail(403, 'كلمة المرور أو الرمز غير صحيح');
+      await db.batch([
+        db.prepare('UPDATE owner SET totp_on = 0, totp_secret = NULL, totp_step = 0 WHERE id = 1'),
+        db.prepare('DELETE FROM recovery_codes'),
+      ]);
+      await log(db, 'owner', 'system.2fa', 'أُوقف التحقق بخطوتين');
+      return json({ ok: true });
+    }
   }
 
   if (res === 'password' && method === 'POST') {
@@ -433,7 +522,7 @@ export async function onRequest(context) {
       return json({ setup: Boolean(owner), authed: Boolean(await sessionOwner(db, request)) });
     }
     if (seg[0] === 'setup' && method === 'POST') return await setup(env, db, request);
-    if (seg[0] === 'login' && method === 'POST') return await login(db, request);
+    if (seg[0] === 'login' && method === 'POST') return await login(env, db, request);
     if (seg[0] === 'hook' && method === 'POST') return after(await hookIn(db, request, seg[1]));
     if (seg[0] === 'cron' && seg[1] === 'tick' && method === 'POST') {
       const given = request.headers.get('x-cron-key') || '';

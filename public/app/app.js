@@ -49,6 +49,11 @@ const T = {
     tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
     new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
     export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
+    twofa: 'التحقق بخطوتين', twofa_on: 'مفعّل', twofa_off: 'غير مفعّل', enable: 'تفعيل', disable: 'إيقاف',
+    twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
+    open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
+    keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    recovery_h: 'رموز الاسترداد', recovery_p: 'احفظها في مكان آمن الآن: لن تظهر مرة أخرى. كل رمز يدخلك مرة واحدة إن فقدت جوالك.',
   },
   en: {
     command: 'Command', tasks: 'Tasks', projects: 'Projects', agents: 'Agents', approvals: 'Approvals', more: 'More',
@@ -94,6 +99,11 @@ const T = {
     tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
     new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
     export: 'Download a copy of my data', export_btn: 'Download',
+    twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
+    twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
+    open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
+    keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    recovery_h: 'Recovery codes', recovery_p: 'Save them somewhere safe now: they will not be shown again. Each one signs you in once if you lose your phone.',
   },
 };
 let lang = store.get('ex_lang') === 'en' ? 'en' : 'ar';
@@ -123,7 +133,7 @@ async function api(method, path, body) {
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== 'login') { S = null; gate(); throw new Error(data.error || '401'); }
-  if (!res.ok) throw new Error(data.error || t('error'));
+  if (!res.ok) { const err = new Error(data.error || t('error')); err.data = data; throw err; }
   return data;
 }
 
@@ -338,10 +348,15 @@ const VIEWS = {
             <button class="btn sm ghost danger" data-act="del-token" data-id="${k.id}" aria-label="${t('delete')}">✕</button></div>`).join('')}</div></section>
       </div><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
+        <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
+          ${[['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
+            return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : id === 'anthropic' ? t('not_set') : t('soon')}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
         <section><div class="sec-h"><h2>${t('settings')}</h2></div><div class="list">
           <div class="item"><div class="t"><b>${t('language')}</b></div><button class="btn sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
           <div class="item"><div class="t"><b>${t('install')}</b><small>${t('install_ios')}</small></div><button class="btn sm" data-act="install" ${installEvent ? '' : 'hidden'}>${t('install')}</button></div>
           <div class="item"><div class="t"><b>${t('export')}</b></div><button class="btn sm" data-act="export">${t('export_btn')}</button></div>
+          <div class="item"><div class="t"><b>${t('twofa')}</b><small style="color:${S.flags.totp ? 'var(--ok)' : 'var(--hot)'}">${S.flags.totp ? t('twofa_on') : t('twofa_off')}</small></div><button class="btn sm" data-act="twofa">${S.flags.totp ? t('disable') : t('enable')}</button></div>
           <div class="item"><div class="t"><b>${t('password')}</b></div><button class="btn sm" data-act="password">${t('change')}</button></div>
           <div class="item"><div class="t"><b>${t('logout')}</b></div><button class="btn sm danger" data-act="logout">${t('logout')}</button></div>
         </div></section></div></div>`;
@@ -650,6 +665,42 @@ const ACT = {
     { name: 'current', label: t('cur_pass'), type: 'password', required: true, auto: 'current-password' },
     { name: 'next', label: t('new_pass'), type: 'password', required: true, minlength: 10, auto: 'new-password' },
   ], {}, { onSave: (d) => api('POST', 'password', d), saveLabel: t('change') }),
+  'set-key': (_, el) => sheet(`${t('keys_h')} · ${el.dataset.key}`, [
+    { name: 'value', label: t('key_value'), type: 'password', required: true, auto: 'off' },
+  ], {}, { onSave: (d) => api('POST', 'vault', { name: el.dataset.key, value: d.value }) }),
+  async 'del-key'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `vault/${el.dataset.key}`); await refresh(); } },
+  twofa() {
+    if (S.flags.totp) {
+      return sheet(t('twofa'), [
+        { name: 'password', label: t('password'), type: 'password', required: true, auto: 'current-password' },
+        { name: 'code', label: t('code_or_recovery'), required: true, auto: 'one-time-code' },
+      ], {}, { onSave: (d) => api('POST', '2fa/disable', d), saveLabel: t('disable') });
+    }
+    return sheet(t('twofa'), [
+      { name: 'password', label: t('twofa_pass'), type: 'password', required: true, auto: 'current-password' },
+    ], {}, {
+      saveLabel: t('enable'),
+      async onSave(d, scrim) {
+        const r = await api('POST', '2fa/start', d);
+        const form = $('form', scrim);
+        form.innerHTML = `<h2>${t('twofa')}</h2><p style="color:var(--mute);font-size:14px">${t('twofa_scan')}</p>
+          <code class="secret">${esc(r.secret.match(/.{1,4}/g).join(' '))}</code>
+          <a class="btn" href="${esc(r.uri)}">${t('open_app')}</a>
+          <label class="field"><span>${t('code')}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+          <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-x="close">${t('cancel')}</button><button type="button" class="btn hot" id="verify">${t('enable')}</button></div></div>`;
+        $('#verify', scrim).onclick = guard(async () => {
+          const done = await api('POST', '2fa/enable', { code: $('input[name=code]', scrim).value });
+          form.innerHTML = `<h2>${t('recovery_h')}</h2><p class="note">${t('recovery_p')}</p>
+            <code class="secret">${done.recovery.map(esc).join('\n')}</code>
+            <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+          $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(done.recovery.join('\n')).then(() => toast(t('copied')));
+          scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+        });
+        $('input[name=code]', scrim).focus();
+        return 'keep';
+      },
+    });
+  },
   async logout() { await api('POST', 'logout'); S = null; gate(); },
 };
 
@@ -697,11 +748,17 @@ async function gate() {
     ${first ? `<label class="field"><span>${t('setup_key')}</span><input name="key" type="password" required autocomplete="off"></label>
       <label class="field"><span>${t('name')}</span><input name="name" value="Eyad" autocomplete="name"></label>` : ''}
     <label class="field"><span>${first ? t('new_pass') : t('password')}</span><input name="password" type="password" required ${first ? 'minlength="10"' : ''} autocomplete="${first ? 'new-password' : 'current-password'}"></label>
+    <label class="field" id="code-field" hidden><span>${t('code_or_recovery')}</span><input name="code" autocomplete="one-time-code" inputmode="text"></label>
     <button class="btn hot">${first ? t('save') : t('login')}</button>
     <button type="button" class="btn ghost sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></form></div>`;
   $('.gate form').addEventListener('submit', guard(async (e) => {
     e.preventDefault();
-    await api('POST', first ? 'setup' : 'login', Object.fromEntries(new FormData(e.target)));
+    try {
+      await api('POST', first ? 'setup' : 'login', Object.fromEntries(new FormData(e.target)));
+    } catch (err) {
+      if (err.data?.need_code) { $('#code-field').hidden = false; $('#code-field input').focus(); }
+      throw err;
+    }
     await refresh();
   }));
   $('.gate [data-act="lang"]').addEventListener('click', (e) => { e.stopPropagation(); lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); gate(); });

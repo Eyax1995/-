@@ -162,7 +162,7 @@ button { cursor: pointer; }
 .item .t { min-width: 0; }
 .item .t b { display: block; font-weight: 480; overflow-wrap: anywhere; }
 .item .t small { color: var(--mute); font-size: 12.5px; overflow-wrap: anywhere; }
-code.secret { display: block; padding: 10px 12px; background: var(--ink); border: 1px solid var(--line-2); border-radius: var(--r-s);
+code.secret { display: block; white-space: pre-wrap; padding: 10px 12px; background: var(--ink); border: 1px solid var(--line-2); border-radius: var(--r-s);
   font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; direction: ltr; text-align: left; user-select: all; }
 
 /* ——— النافذة السفلية ——— */
