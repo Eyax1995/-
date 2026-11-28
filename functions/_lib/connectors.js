@@ -12,8 +12,14 @@ async function secret(env, db, name, missing) {
   return unseal(env.ENC_KEY, row.sealed);
 }
 
+// اتصال خارجي: انقطاع الشبكة أو المهلة يعود برسالة واضحة لا بخطأ داخلي
+async function reach(send, url, init, label) {
+  try { return await send(url, { ...init, signal: AbortSignal.timeout(15000) }); }
+  catch { fail(502, `تعذّر الاتصال بـ ${label}`); }
+}
+
 async function cf(token, path, init = {}, send = fetch) {
-  const res = await send(`${CF}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...(init.headers || {}) } });
+  const res = await reach(send, `${CF}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...(init.headers || {}) } }, 'Cloudflare');
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
     fail(502, `Cloudflare: ${str(data.errors?.[0]?.message, 200) || res.status}`);
@@ -60,7 +66,7 @@ export async function cfDeploy(env, db, project, send = fetch) {
 // منصة نُبل وابتكار: مهام اليوم والمتابعات والمحتوى لصاحب المفتاح
 export async function hubOverview(env, db, send = fetch) {
   const key = await secret(env, db, 'nubl_hub_key', 'أضف مفتاح منصة نُبل أولاً');
-  const res = await send(`${HUB}/myday`, { headers: { authorization: `Bearer ${key}` } });
+  const res = await reach(send, `${HUB}/myday`, { headers: { authorization: `Bearer ${key}` } }, 'منصة نُبل');
   const data = await res.json().catch(() => ({}));
   if (!res.ok) fail(502, `منصة نُبل: ${str(data.error, 200) || res.status}`);
   const link = (id) => `https://nubl-ebtikar.online/marketing/hub/#/tasks/${id}`;

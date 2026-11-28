@@ -50,8 +50,13 @@ export function authUrl(cfg, state, hint) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
+async function reach(send, url, init) {
+  try { return await send(url, { ...init, signal: AbortSignal.timeout(15000) }); }
+  catch { fail(502, 'تعذّر الاتصال بـ Google'); }
+}
+
 async function tokenCall(params, send = fetch) {
-  const res = await send(TOKEN_URL, {
+  const res = await reach(send, TOKEN_URL, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params),
   });
   const data = await res.json().catch(() => ({}));
@@ -100,7 +105,7 @@ async function accessToken(env, db, acc, send) {
 
 export async function gapi(env, db, acc, url, init = {}, send = fetch) {
   const token = await accessToken(env, db, acc, send);
-  const res = await send(url, {
+  const res = await reach(send, url, {
     ...init, headers: { authorization: `Bearer ${token}`, ...(init.body ? { 'content-type': 'application/json' } : {}), ...(init.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));

@@ -57,6 +57,8 @@ calls.length = 0;
 const dep = await cfDeploy(env, db, 'eyax-os');
 check('إعادة النشر من فرع الإنتاج', dep.id === 'dep1' && calls.at(-1)[1].body.get('branch') === 'main');
 
+check('انقطاع الشبكة يعود برسالة واضحة', await cfOverview(env, db, async () => { throw new TypeError('fetch failed'); }).then(() => false, (e) => e.status === 502 && e.message.includes('تعذّر الاتصال')));
+
 console.log('منصة نُبل');
 await put('nubl_hub_key', `nhk_${'a'.repeat(40)}`);
 const h = await hubOverview(env, db);
