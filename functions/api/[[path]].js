@@ -7,6 +7,10 @@ import { createTask, updateTask, applyProposal } from '../_lib/work.js';
 import { runAgent, tick, claudeKey } from '../_lib/agents.js';
 import { dispatch, publicHttpsUrl } from '../_lib/outhooks.js';
 import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
+import { applyAny } from '../_lib/actions.js';
+import {
+  clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
+} from '../_lib/google.js';
 
 const VIS = ['private', 'public'];
 const PROJECT_STATUS = ['idea', 'active', 'paused', 'done', 'cancelled'];
@@ -134,7 +138,7 @@ async function hookIn(db, request, token) {
 // ——— مسارات المالك ———
 
 async function state(env, db) {
-  const [spaces, projects, tasks, agents, proposals, feed, links, hooks, reports, outHooks, tokens] = await Promise.all([
+  const [spaces, projects, tasks, agents, proposals, feed, links, hooks, reports, outHooks, tokens, google] = await Promise.all([
     all(db, 'SELECT * FROM spaces WHERE archived = 0 ORDER BY sort, id'),
     all(db,
       `SELECT p.*,
@@ -162,10 +166,11 @@ async function state(env, db) {
          FROM reports r LEFT JOIN agents a ON a.id = r.agent_id ORDER BY r.id DESC LIMIT 30`),
     all(db, 'SELECT id, name, url, events, enabled, fails, last_status, last_at FROM out_hooks ORDER BY id DESC'),
     all(db, 'SELECT id, name, scope, last_used_at, created_at FROM api_tokens ORDER BY id DESC'),
+    all(db, 'SELECT id, email, label, space_id, status, created_at FROM google_accounts ORDER BY id'),
   ]);
   const owner = await first(db, 'SELECT name FROM owner WHERE id = 1');
   return json({
-    owner, spaces, projects, tasks, agents, feed, links, hooks, reports, out_hooks: outHooks, tokens,
+    owner, spaces, projects, tasks, agents, feed, links, hooks, reports, out_hooks: outHooks, tokens, google,
     proposals: proposals.map((p) => ({ ...p, payload: JSON.parse(p.payload) })),
     vault: await all(db, 'SELECT name, hint, updated_at FROM vault ORDER BY name'),
     flags: { ai: Boolean(await claudeKey(env, db)), cron: Boolean(env.CRON_KEY), vault: Boolean(env.ENC_KEY),
@@ -309,7 +314,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
     if (p.status !== 'pending') fail(409, 'حُسم هذا المقترح من قبل');
     let result = {};
     if (action === 'approve') {
-      result = await applyProposal(db, p.kind, JSON.parse(p.payload), 'owner', `agent:${p.agent_id}`);
+      result = await applyAny(env, db, p.kind, JSON.parse(p.payload), 'owner', `agent:${p.agent_id}`);
     }
     await run(db, "UPDATE proposals SET status = ?, decided_at = datetime('now') WHERE id = ?",
       action === 'approve' ? 'approved' : 'rejected', id);
@@ -399,9 +404,60 @@ async function owned(env, db, request, method, seg, who = 'owner') {
     return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
   }
 
+  if (res === 'google') {
+    // بدء الربط: تحويل إلى صفحة موافقة Google
+    if (method === 'GET' && idRaw === 'connect') {
+      const cfg = await clientConfig(env, db, request);
+      const u = new URL(request.url);
+      const state = await makeState(env, request, { label: str(u.searchParams.get('label'), 60), space_id: intOrNull(u.searchParams.get('space')) });
+      return new Response(null, { status: 302, headers: { location: authUrl(cfg, state), 'cache-control': 'no-store' } });
+    }
+    if (method === 'GET' && idRaw === 'callback') {
+      const u = new URL(request.url);
+      const back = (msg) => new Response(null, { status: 302, headers: { location: `/app/?g=${encodeURIComponent(msg)}#more`, 'cache-control': 'no-store' } });
+      if (u.searchParams.get('error')) return back('أُلغي الربط');
+      const meta = await readState(env, request, u.searchParams.get('state'));
+      if (!meta) return back('انتهت صلاحية طلب الربط. أعد المحاولة');
+      try {
+        const email = await connect(env, db, await clientConfig(env, db, request), u.searchParams.get('code'), meta);
+        await log(db, 'owner', 'google.connect', email);
+        return back(`رُبط ${email}`);
+      } catch (e) { return back(e.message || 'تعذّر الربط'); }
+    }
+    // موجز اليوم: مواعيد يومين وبريد غير مقروء من كل الحسابات
+    if (method === 'GET' && idRaw === 'today') {
+      const events = []; const mail = []; const errors = [];
+      for (const acc of await accountsFor(db)) {
+        try { events.push(...await listEvents(env, db, acc, 2)); mail.push(...await listInbox(env, db, acc, 6)); }
+        catch (e) { errors.push({ account: acc.email, error: e.message }); }
+      }
+      events.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+      mail.sort((a, b) => b.at - a.at);
+      return json({ events, mail, errors });
+    }
+    if (method === 'POST' && idRaw === 'event') {
+      const acc = await accountById(db, body.account_id);
+      const r = await createEvent(env, db, acc, body);
+      await log(db, who, 'google.event', `${str(body.summary, 200)} · ${acc.label || acc.email}`, `gcal:${r.event_id}`);
+      return json(r, 201);
+    }
+    if (method === 'PUT' && id) {
+      await accountById(db, id);
+      await run(db, 'UPDATE google_accounts SET label = ?, space_id = ? WHERE id = ?', optStr(body.label, 60), intOrNull(body.space_id), id);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE' && id) {
+      const acc = await accountById(db, id);
+      await revoke(env, acc);
+      await run(db, 'DELETE FROM google_accounts WHERE id = ?', id);
+      await log(db, 'owner', 'google.disconnect', acc.email);
+      return json({ ok: true });
+    }
+  }
+
   // خزنة مفاتيح المزوّدين: كتابة فقط. القيمة لا تعود إلى الواجهة أبداً
   if (res === 'vault') {
-    const names = ['anthropic', 'deepseek', 'openai', 'gemini'];
+    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret'];
     if (method === 'POST' && !idRaw) {
       if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
       const name = oneOf(body.name, names, null);

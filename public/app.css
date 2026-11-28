@@ -197,6 +197,10 @@ button.item:hover { border-color: var(--line-2); }
   border-radius: var(--r-s); font-size: 16px; }
 .palette input:focus { outline: none; border-color: var(--hot); }
 
+.gpanel { margin: 0 0 26px; }
+a.item { text-decoration: none; }
+a.item:hover { border-color: var(--line-2); }
+
 /* ——— الدخول ——— */
 .gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
 .gate form { width: min(400px, 100%); display: grid; gap: 16px; }

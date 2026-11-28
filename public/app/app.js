@@ -53,6 +53,12 @@ const T = {
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
     keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    g_h: 'حسابات Google', g_help: 'اربط كل حساباتك (شخصية وعمل). لكل حساب اسم ومساحة، والوكلاء يرون حسابات مساحتهم. الصلاحية: التقويم والبريد وDrive قراءةً وكتابة.',
+    g_client: 'عميل OAuth', g_id: 'معرّف العميل (Client ID)', g_secret: 'سر العميل (Client secret)', g_redirect: 'رابط إعادة التوجيه المعتمد (ضعه في Google Cloud):',
+    g_connect: 'ربط حساب', g_label: 'اسم الحساب عندك (مثال: شخصي، التسويق)', g_need_client: 'أدخل معرّف العميل وسرّه أولاً.', g_reconnect: 'يحتاج إعادة ربط',
+    g_today: 'اليوم في Google', g_events: 'المواعيد', g_mail: 'بريد غير مقروء', g_none_events: 'لا مواعيد اليوم ولا غداً.', g_none_mail: 'لا بريد جديد.',
+    g_loading: 'جارٍ جلب المواعيد والبريد…', to_task: '← مهمة', new_event: 'موعد جديد', account: 'الحساب', starts: 'البداية', ends: 'النهاية', place: 'المكان',
+    p_event: 'موعد في التقويم', p_email: 'بريد للإرسال', all_day: 'طوال اليوم',
     recovery_h: 'رموز الاسترداد', recovery_p: 'احفظها في مكان آمن الآن: لن تظهر مرة أخرى. كل رمز يدخلك مرة واحدة إن فقدت جوالك.',
   },
   en: {
@@ -103,6 +109,12 @@ const T = {
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
     keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    g_h: 'Google accounts', g_help: 'Connect all your accounts (personal and work). Each gets a name and a space; agents see the accounts of their space. Access: Calendar, Gmail and Drive, read and write.',
+    g_client: 'OAuth client', g_id: 'Client ID', g_secret: 'Client secret', g_redirect: 'Authorised redirect URI (add it in Google Cloud):',
+    g_connect: 'Connect account', g_label: 'Your name for this account (e.g. Personal, Marketing)', g_need_client: 'Enter the client ID and secret first.', g_reconnect: 'needs reconnecting',
+    g_today: 'Today in Google', g_events: 'Events', g_mail: 'Unread mail', g_none_events: 'Nothing today or tomorrow.', g_none_mail: 'No new mail.',
+    g_loading: 'Fetching events and mail…', to_task: '→ task', new_event: 'New event', account: 'Account', starts: 'Starts', ends: 'Ends', place: 'Location',
+    p_event: 'Calendar event', p_email: 'Email to send', all_day: 'All day',
     recovery_h: 'Recovery codes', recovery_p: 'Save them somewhere safe now: they will not be shown again. Each one signs you in once if you lose your phone.',
   },
 };
@@ -226,6 +238,7 @@ const VIEWS = {
         <button class="stat ${overdue.length ? 'alert' : ''}" data-go="tasks"><b>${overdue.length}</b><span>${t('overdue')}</span></button>
         <button class="stat ${S.proposals.length ? 'alert' : ''}" data-go="approvals"><b>${S.proposals.length}</b><span>${t('pending')}</span></button>
       </div>
+      ${S.google.some((g) => g.status === 'ok') ? `<section class="gpanel"><div class="sec-h"><h2>${t('g_today')}</h2><button class="btn sm" data-act="new-event">+ ${t('new_event')}</button></div><div id="gtoday"><p class="hint">${t('g_loading')}</p></div></section>` : ''}
       <div class="cols"><section><div class="sec-h"><h2>${t('now')}</h2></div>
           ${now.length ? `<div class="tasks">${now.map(taskRow).join('')}</div>` : `<p class="empty">${t('nothing_now')}</p>`}</section>
         <section><div class="sec-h"><h2>${t('feed')}</h2></div>
@@ -315,9 +328,13 @@ const VIEWS = {
   approvals() {
     const rows = S.proposals.map((p) => {
       const c = p.payload;
+      const gacc = S.google.find((g) => g.id === c.account_id);
+      const gname = esc(gacc ? gacc.label || gacc.email : '');
       const change = p.kind === 'create_task' ? esc(c.title)
+        : p.kind === 'create_event' ? `${esc(c.summary)}<br><span class="num why">${esc(String(c.start).replace('T', ' '))} ← ${esc(String(c.end).slice(11))}</span> <span class="why">· ${gname}</span>`
+        : p.kind === 'send_email' ? `${esc(c.subject)}<br><span class="why">${gname} ← <span class="num">${esc(c.to)}</span></span><div class="report" style="margin-top:8px;max-height:200px">${esc(c.body)}</div>`
         : `${esc(p.task_title || `#${c.task_id}`)} → ${[c.status && t(c.status), c.priority && t(`p${c.priority}`), c.due && fmtDate(c.due), c.notes_append && esc(c.notes_append)].filter(Boolean).join(' · ')}`;
-      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${p.kind === 'create_task' ? t('p_create') : t('p_update')}</span>
+      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${{ create_task: t('p_create'), create_event: t('p_event'), send_email: t('p_email') }[p.kind] || t('p_update')}</span>
           <span class="eyebrow num">${ago(p.created_at)}</span></div>
         <p class="what">${change}</p>${p.reason ? `<p class="why">${esc(p.reason)}</p>` : ''}
         <div style="display:flex;gap:8px"><button class="btn sm hot" data-act="approve" data-id="${p.id}">${t('approve')}</button>
@@ -348,6 +365,12 @@ const VIEWS = {
             <button class="btn sm ghost danger" data-act="del-token" data-id="${k.id}" aria-label="${t('delete')}">✕</button></div>`).join('')}</div></section>
       </div><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
+        <section><div class="sec-h"><h2>${t('g_h')}</h2><button class="btn sm hot" data-act="g-connect">+ ${t('g_connect')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('g_help')}</p><div class="list">
+          ${S.google.map((g) => `<div class="item"><div class="t"><b>${esc(g.label || g.email)}</b><small>${esc(g.email)}${g.space_id ? ` · ${esc(spaceName(spaceOf(g.space_id)))}` : ''}${g.status !== 'ok' ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="g-edit" data-id="${g.id}">${t('edit')}</button></div></div>`).join('')}
+          <div class="item"><div class="t"><b>${t('g_client')}</b><small>${['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n)) ? `<span class="num">${esc(S.vault.find((v) => v.name === 'google_client_id').hint)}</span>` : t('not_set')}</small></div><button class="btn sm" data-act="g-client">${t('set')}</button></div>
+          </div><p class="hint">${t('g_redirect')}</p><code class="secret" style="margin-top:6px">${esc(location.origin)}/api/google/callback</code></section>
         <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
           ${[['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
             return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : id === 'anthropic' ? t('not_set') : t('soon')}</small></div>
@@ -376,7 +399,23 @@ function render() {
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
-  if (view === 'command') mountOrbit();
+  if (view === 'command') { mountOrbit(); loadGoogle(); }
+}
+
+let gCache = null;
+const hhmm = (iso) => (iso && iso.length > 10 ? iso.slice(11, 16) : t('all_day'));
+async function loadGoogle() {
+  if (!$('#gtoday')) return;
+  try {
+    if (!gCache || Date.now() - gCache.at > 120000) gCache = { at: Date.now(), ...(await api('GET', 'google/today')) };
+  } catch (e) { if ($('#gtoday')) $('#gtoday').innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const box = $('#gtoday');
+  if (!box) return;
+  const d0 = day();
+  const ev = gCache.events.map((e) => `<a class="item" href="${esc(e.link || '#')}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(e.summary)}</b><small>${esc(e.account)}${e.location ? ` · ${esc(e.location)}` : ''}</small></div><span class="num eyebrow">${String(e.start).slice(0, 10) === d0 ? '' : `${fmtDate(String(e.start).slice(0, 10))} `}${esc(hhmm(e.start))}</span></a>`).join('');
+  const ml = gCache.mail.map((m, i) => `<div class="item"><a class="t" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><b>${esc(m.subject)}</b><small>${esc(m.from.replace(/<.*>/, '').trim() || m.from)} · ${esc(m.account)}</small></a><button class="btn sm" data-act="mail-task" data-id="${i + 1}">${t('to_task')}</button></div>`).join('');
+  box.innerHTML = `${gCache.errors.map((x) => `<p class="note">${esc(x.account)}: ${esc(x.error)}</p>`).join('')}<div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('g_events')}</p><div class="list">${ev || `<p class="empty">${t('g_none_events')}</p>`}</div></div>
+    <div><p class="eyebrow" style="margin-bottom:8px">${t('g_mail')}</p><div class="list">${ml || `<p class="empty">${t('g_none_mail')}</p>`}</div></div></div>`;
 }
 
 async function mountOrbit() {
@@ -665,6 +704,39 @@ const ACT = {
     { name: 'current', label: t('cur_pass'), type: 'password', required: true, auto: 'current-password' },
     { name: 'next', label: t('new_pass'), type: 'password', required: true, minlength: 10, auto: 'new-password' },
   ], {}, { onSave: (d) => api('POST', 'password', d), saveLabel: t('change') }),
+  'g-client': () => sheet(t('g_client'), [
+    { name: 'id', label: t('g_id'), required: true, auto: 'off' },
+    { name: 'secret', label: t('g_secret'), type: 'password', required: true, auto: 'off' },
+  ], {}, { async onSave(d) { await api('POST', 'vault', { name: 'google_client_id', value: d.id }); await api('POST', 'vault', { name: 'google_client_secret', value: d.secret }); } }),
+  'g-connect'() {
+    if (!['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n))) { toast(t('g_need_client'), true); return ACT['g-client'](); }
+    return sheet(t('g_connect'), [
+      { name: 'label', label: t('g_label'), required: true }, { name: 'space', label: t('space'), type: 'select', options: spaceOpts() },
+    ], {}, { saveLabel: t('g_connect'), onSave(d) { location.href = `/api/google/connect?label=${encodeURIComponent(d.label)}&space=${encodeURIComponent(d.space)}`; return 'keep'; } });
+  },
+  'g-edit'(id) {
+    const g = S.google.find((x) => x.id === id);
+    sheet(g.email, [
+      { name: 'label', label: t('g_label') }, { name: 'space_id', label: t('space'), type: 'select', options: spaceOpts() },
+    ], g, { onSave: (d) => api('PUT', `google/${id}`, d), onDelete: () => api('DELETE', `google/${id}`) });
+  },
+  'new-event'() {
+    const ok = S.google.filter((g) => g.status === 'ok');
+    const base = new Date(Date.now() + 3 * 3600e3 + 3600e3); base.setUTCMinutes(0, 0, 0);
+    const iso = (d) => d.toISOString().slice(0, 16);
+    sheet(t('new_event'), [
+      { name: 'summary', label: t('title'), required: true },
+      { name: 'account_id', label: t('account'), type: 'select', options: ok.map((g) => [g.id, g.label || g.email]) },
+      { name: 'start', label: t('starts'), type: 'datetime-local', required: true, half: true }, { name: 'end', label: t('ends'), type: 'datetime-local', required: true, half: true },
+      { name: 'location', label: t('place') }, { name: 'description', label: t('notes'), type: 'textarea' },
+    ], { start: iso(base), end: iso(new Date(base.getTime() + 3600e3)) }, { async onSave(d) { await api('POST', 'google/event', d); gCache = null; } });
+  },
+  async 'mail-task'(n) {
+    const m = gCache?.mail[n - 1];
+    if (!m) return;
+    await api('POST', 'tasks', { title: m.subject, notes: `${m.from}\n${m.link}`, status: 'inbox' });
+    toast(t('saved')); await refresh();
+  },
   'set-key': (_, el) => sheet(`${t('keys_h')} · ${el.dataset.key}`, [
     { name: 'value', label: t('key_value'), type: 'password', required: true, auto: 'off' },
   ], {}, { onSave: (d) => api('POST', 'vault', { name: el.dataset.key, value: d.value }) }),
@@ -767,6 +839,8 @@ async function gate() {
 
 applyLang();
 if (NAV.includes(location.hash.slice(1))) view = location.hash.slice(1);
+const gMsg = new URLSearchParams(location.search).get('g');
+if (gMsg) { history.replaceState(null, '', `/app/${location.hash}`); setTimeout(() => toast(gMsg.slice(0, 160)), 600); }
 gate();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !$('.scrim')) refresh().catch(() => {}); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
