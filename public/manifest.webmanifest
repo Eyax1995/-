@@ -1,0 +1,23 @@
+{
+  "name": "EYAX — مركز القيادة",
+  "short_name": "EYAX",
+  "description": "مركز قيادة شخصي: المهام والمشاريع والوكلاء في مكان واحد.",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0B0D0C",
+  "theme_color": "#0B0D0C",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المهام", "url": "/app/#tasks" },
+    { "name": "الموافقات", "url": "/app/#approvals" }
+  ]
+}

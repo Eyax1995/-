@@ -1,0 +1,76 @@
+// منطق المهام والمشاريع: مسار واحد يمر به المالك والوكلاء والأنظمة الخارجية
+import { str, optStr, oneOf, intOrNull, dateOrNull, fail, log } from './core.js';
+
+export const TASK_STATUS = ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'];
+export const OPEN_STATUS = ['inbox', 'next', 'doing', 'waiting'];
+
+async function exists(db, table, id) {
+  if (!id) return null;
+  const row = await db.prepare(`SELECT id FROM ${table} WHERE id = ?`).bind(id).first();
+  return row ? id : null;
+}
+
+export async function createTask(db, input, actor, source = 'owner') {
+  const title = str(input.title, 300);
+  if (!title) fail(400, 'عنوان المهمة مطلوب');
+  let projectId = await exists(db, 'projects', intOrNull(input.project_id));
+  let spaceId = await exists(db, 'spaces', intOrNull(input.space_id));
+  if (projectId && !spaceId) {
+    const p = await db.prepare('SELECT space_id FROM projects WHERE id = ?').bind(projectId).first();
+    spaceId = p.space_id;
+  }
+  const status = oneOf(input.status, TASK_STATUS, 'inbox');
+  const priority = [1, 2, 3, 4].includes(Number(input.priority)) ? Number(input.priority) : 2;
+  const res = await db.prepare(
+    `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, done_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(spaceId, projectId, title, optStr(input.notes), status, priority, dateOrNull(input.due),
+      await exists(db, 'agents', intOrNull(input.agent_id)), source,
+      status === 'done' ? new Date().toISOString() : null).run();
+  const id = res.meta.last_row_id;
+  await log(db, actor, 'task.create', title, `task:${id}`);
+  return id;
+}
+
+export async function updateTask(db, id, patch, actor) {
+  const cur = await db.prepare('SELECT * FROM tasks WHERE id = ?').bind(id).first();
+  if (!cur) fail(404, 'المهمة غير موجودة');
+  const next = { ...cur };
+  if ('title' in patch) { next.title = str(patch.title, 300); if (!next.title) fail(400, 'عنوان المهمة مطلوب'); }
+  if ('notes' in patch) next.notes = optStr(patch.notes);
+  if ('notes_append' in patch && str(patch.notes_append, 1000)) {
+    next.notes = [cur.notes, str(patch.notes_append, 1000)].filter(Boolean).join('\n').slice(0, 4000);
+  }
+  if ('status' in patch) next.status = oneOf(patch.status, TASK_STATUS, cur.status);
+  if ('priority' in patch && [1, 2, 3, 4].includes(Number(patch.priority))) next.priority = Number(patch.priority);
+  if ('due' in patch) next.due = dateOrNull(patch.due);
+  if ('project_id' in patch) next.project_id = await exists(db, 'projects', intOrNull(patch.project_id));
+  if ('space_id' in patch) next.space_id = await exists(db, 'spaces', intOrNull(patch.space_id));
+  if ('agent_id' in patch) next.agent_id = await exists(db, 'agents', intOrNull(patch.agent_id));
+  if (next.status === 'done' && cur.status !== 'done') next.done_at = new Date().toISOString();
+  if (next.status !== 'done') next.done_at = null;
+
+  await db.prepare(
+    `UPDATE tasks SET title = ?, notes = ?, status = ?, priority = ?, due = ?, project_id = ?, space_id = ?,
+       agent_id = ?, done_at = ?, updated_at = datetime('now') WHERE id = ?`)
+    .bind(next.title, next.notes, next.status, next.priority, next.due, next.project_id, next.space_id,
+      next.agent_id, next.done_at, id).run();
+  if (next.status !== cur.status) {
+    await log(db, actor, `task.${next.status}`, next.title, `task:${id}`);
+  } else {
+    await log(db, actor, 'task.update', next.title, `task:${id}`);
+  }
+  return next;
+}
+
+// تنفيذ مقترح وكيل بعد موافقة المالك (أو مباشرة لوكيل بصلاحية التنفيذ)
+export async function applyProposal(db, kind, payload, actor, source) {
+  if (kind === 'create_task') return { task_id: await createTask(db, payload, actor, source) };
+  if (kind === 'update_task') {
+    const id = intOrNull(payload.task_id);
+    if (!id) fail(400, 'المقترح بلا مهمة');
+    await updateTask(db, id, payload, actor);
+    return { task_id: id };
+  }
+  fail(400, 'نوع مقترح غير معروف');
+}

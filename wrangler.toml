@@ -1,0 +1,17 @@
+name = "eyax-os"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+# قاعدة البيانات: استبدل database_id بالمعرّف بعد إنشائها (wrangler d1 create eyax-os)
+[[d1_databases]]
+binding = "DB"
+database_name = "eyax-os"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# الأسرار تُضبط من لوحة Cloudflare فقط:
+#   SETUP_KEY          مفتاح الإعداد الأول (يُستخدم مرة واحدة)
+#   CRON_KEY           مفتاح نبضة الجدولة (نفسه في عامل الجدولة)
+#   ANTHROPIC_API_KEY  مفتاح Claude لوكلاء الذكاء
+#   CLAUDE_MODEL       اختياري: لاستبدال النموذج الافتراضي

@@ -1,0 +1,541 @@
+// EYAX OS — واجهة مركز القيادة (بلا خطوة بناء)
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* تجاهل */ } } };
+
+// ——— اللغة ———
+const T = {
+  ar: {
+    command: 'القيادة', tasks: 'المهام', projects: 'المشاريع', agents: 'الوكلاء', approvals: 'الموافقات', more: 'المزيد',
+    links: 'الربط', spaces: 'المساحات', settings: 'الإعدادات', public_page: 'الصفحة العامة',
+    hello: 'أهلاً', open: 'مفتوحة', today: 'اليوم', overdue: 'متأخرة', pending: 'بانتظار قرارك',
+    now: 'الآن', nothing_now: 'لا شيء عاجل. الوارد والتالي في صفحة المهام.', feed: 'ما جرى', no_feed: 'لا أحداث بعد.',
+    orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
+    add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
+    inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
+    every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
+    rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
+    no_ai: 'وكلاء الذكاء متوقفون: لم يُضبط مفتاح Claude في الخادم. وكيل القواعد «الراصد» يعمل.',
+    no_cron: 'الجدولة الآلية غير مفعّلة بعد: الوكلاء يعملون عند الضغط على «شغّل الآن» فقط.',
+    approve: 'موافق', reject: 'رفض', no_props: 'لا مقترحات بانتظارك.', p_create: 'مهمة جديدة', p_update: 'تعديل',
+    title: 'العنوان', notes: 'ملاحظات', status: 'الحالة', priority: 'الأولوية', due: 'الموعد', project: 'المشروع',
+    space: 'المساحة', none: '— بلا —', assignee: 'الوكيل المسؤول', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف',
+    confirm_delete: 'حذف نهائي؟ لا يمكن التراجع.', saved: 'تم الحفظ', deleted: 'حُذف',
+    task: 'مهمة', p1: 'عاجلة', p2: 'عادية', p3: 'منخفضة', p4: 'يوماً ما',
+    summary: 'وصف مختصر', visibility: 'الظهور', private: 'خاص', public: 'علني', url: 'رابط',
+    idea: 'فكرة', active: 'نشط', paused: 'متوقف',
+    name: 'الاسم', role: 'الدور', kind: 'النوع', mission: 'المهمة التي يؤديها', frequency: 'كل كم دقيقة',
+    autonomy: 'الصلاحية', enabled: 'مفعّل', scope: 'النطاق', all_spaces: 'كل المساحات', color: 'اللون',
+    links_h: 'منصاتك وأنظمتك', links_empty: 'أضف روابط منصاتك لتفتحها من هنا.', new_link: 'رابط جديد', note: 'ملاحظة',
+    hooks_h: 'استقبال المهام من أي نظام', hooks_help: 'كل مفتاح يعطيك رابطاً. أي نظام يرسل إليه POST بعنوان المهمة فتدخل الوارد.',
+    new_hook: 'مفتاح استقبال جديد', hook_once: 'انسخ الرابط الآن: لن يظهر مرة أخرى.', uses: 'استخدام', copy: 'نسخ', copied: 'نُسخ',
+    new_space: 'مساحة جديدة', name_ar: 'الاسم بالعربية', name_en: 'الاسم بالإنجليزية',
+    language: 'اللغة', password: 'كلمة المرور', cur_pass: 'الحالية', new_pass: 'الجديدة (10 أحرف فأكثر)', change: 'تغيير',
+    logout: 'خروج', install: 'تثبيت التطبيق', install_ios: 'على iPhone: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+    login: 'دخول', login_h: 'مركز القيادة', login_p: 'أدخل كلمة المرور للمتابعة.',
+    setup_h: 'الإعداد الأول', setup_p: 'أدخل مفتاح الإعداد المضبوط في الخادم واختر كلمة مرور.', setup_key: 'مفتاح الإعداد',
+    owner: 'أنت', system: 'النظام', hook: 'نظام خارجي', error: 'تعذّر تنفيذ الطلب',
+  },
+  en: {
+    command: 'Command', tasks: 'Tasks', projects: 'Projects', agents: 'Agents', approvals: 'Approvals', more: 'More',
+    links: 'Connect', spaces: 'Spaces', settings: 'Settings', public_page: 'Public page',
+    hello: 'Welcome', open: 'Open', today: 'Due today', overdue: 'Overdue', pending: 'Awaiting you',
+    now: 'Now', nothing_now: 'Nothing urgent. Inbox and next actions live under Tasks.', feed: 'Activity', no_feed: 'No activity yet.',
+    orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
+    add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
+    inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
+    empty_lane: 'Empty', new_project: 'New project', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
+    every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
+    rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
+    no_ai: 'AI agents are paused: no Claude key is set on the server. The rules agent still runs.',
+    no_cron: 'Scheduling is not enabled yet: agents only run when you press “Run now”.',
+    approve: 'Approve', reject: 'Reject', no_props: 'Nothing waiting for you.', p_create: 'New task', p_update: 'Change',
+    title: 'Title', notes: 'Notes', status: 'Status', priority: 'Priority', due: 'Due', project: 'Project',
+    space: 'Space', none: '— none —', assignee: 'Agent in charge', save: 'Save', cancel: 'Cancel', delete: 'Delete',
+    confirm_delete: 'Delete permanently? This cannot be undone.', saved: 'Saved', deleted: 'Deleted',
+    task: 'Task', p1: 'Urgent', p2: 'Normal', p3: 'Low', p4: 'Someday',
+    summary: 'Short summary', visibility: 'Visibility', private: 'Private', public: 'Public', url: 'Link',
+    idea: 'Idea', active: 'Active', paused: 'Paused',
+    name: 'Name', role: 'Role', kind: 'Type', mission: 'Mission', frequency: 'Run every (minutes)',
+    autonomy: 'Autonomy', enabled: 'Enabled', scope: 'Scope', all_spaces: 'All spaces', color: 'Colour',
+    links_h: 'Your platforms', links_empty: 'Add links to your platforms to open them from here.', new_link: 'New link', note: 'Note',
+    hooks_h: 'Receive tasks from any system', hooks_help: 'Each key gives you a URL. Any system that POSTs a task title to it lands in the inbox.',
+    new_hook: 'New inbound key', hook_once: 'Copy the URL now: it will not be shown again.', uses: 'uses', copy: 'Copy', copied: 'Copied',
+    new_space: 'New space', name_ar: 'Arabic name', name_en: 'English name',
+    language: 'Language', password: 'Password', cur_pass: 'Current', new_pass: 'New (10+ characters)', change: 'Change',
+    logout: 'Sign out', install: 'Install app', install_ios: 'On iPhone: Share, then “Add to Home Screen”.',
+    login: 'Sign in', login_h: 'Command centre', login_p: 'Enter your password to continue.',
+    setup_h: 'First-time setup', setup_p: 'Enter the setup key configured on the server and choose a password.', setup_key: 'Setup key',
+    owner: 'You', system: 'System', hook: 'External system', error: 'Request failed',
+  },
+};
+let lang = store.get('ex_lang') === 'en' ? 'en' : 'ar';
+const t = (k) => T[lang][k] ?? k;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+const ICON = {
+  command: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/>',
+  tasks: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
+  projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
+  approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" stroke="#ECE8DF" stroke-width="1.6" transform="rotate(-24 16 16)"/><circle cx="16" cy="16" r="4.2" fill="#FF5A36"/><circle cx="27.6" cy="10.6" r="1.9" fill="#3DDC97"/></svg>';
+
+// ——— الخادم ———
+async function api(method, path, body) {
+  const res = await fetch(`/api/${path}`, {
+    method, credentials: 'same-origin',
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== 'login') { S = null; gate(); throw new Error(data.error || '401'); }
+  if (!res.ok) throw new Error(data.error || t('error'));
+  return data;
+}
+
+let S = null;                       // حالة التطبيق كما أعادها الخادم
+let view = 'command';
+let filterSpace = 0;
+let showArchive = false;
+let scene = null;
+
+function toast(msg, bad) {
+  $('.toast')?.remove();
+  const el = document.createElement('div');
+  el.className = `toast${bad ? ' bad' : ''}`;
+  el.textContent = msg;
+  el.setAttribute('role', 'status');
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2600);
+}
+const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
+
+async function refresh() {
+  const next = await api('GET', 'state');
+  if (showArchive) next.archive = (await api('GET', 'tasks')).tasks;
+  S = next;
+  render();
+}
+
+// ——— مساعدات عرض ———
+const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const spaceName = (s) => (s ? (lang === 'ar' ? s.name_ar : s.name_en) : '');
+const spaceOf = (id) => S.spaces.find((s) => s.id === id);
+const projectOf = (id) => S.projects.find((p) => p.id === id);
+const isOpen = (x) => ['inbox', 'next', 'doing', 'waiting'].includes(x.status);
+const fmtDate = (d) => { if (!d) return ''; const [, m, dd] = d.split('-'); return `${dd}/${m}`; };
+const ago = (iso) => {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(`${iso.replace(' ', 'T')}Z`).getTime()) / 60000));
+  if (mins < 60) return `${mins}${t('min')}`;
+  if (mins < 1440) return `${Math.round(mins / 60)}${t('hr')}`;
+  return `${Math.round(mins / 1440)}${t('day')}`;
+};
+const everyLabel = (m) => `${t('every')} ${m < 60 ? `${m}${t('min')}` : m < 1440 ? `${Math.round(m / 60)}${t('hr')}` : `${Math.round(m / 1440)}${t('day')}`}`;
+function actor(a) {
+  if (a === 'owner') return t('owner');
+  if (a === 'system') return t('system');
+  if (a.startsWith('agent:')) return S.agents.find((x) => x.id === Number(a.slice(6)))?.name || t('agents');
+  return t('hook');
+}
+const FEED_VERB = {
+  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
+  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
+};
+
+function taskRow(x) {
+  const late = isOpen(x) && x.due && x.due < day();
+  const p = projectOf(x.project_id); const s = spaceOf(x.space_id);
+  const meta = [
+    p ? esc(p.title) : s ? esc(spaceName(s)) : '',
+    x.due ? `<span class="num ${late ? 'late' : ''}">${fmtDate(x.due)}</span>` : '',
+    x.priority === 1 ? `<span class="late">${t('p1')}</span>` : '',
+    x.source !== 'owner' ? esc(actor(x.source)) : '',
+  ].filter(Boolean).join('<span>·</span>');
+  return `<div class="task p${x.priority} ${x.status === 'done' ? 'done' : ''}">
+    <button class="tick" data-act="tick" data-id="${x.id}" aria-label="${t('done')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <button class="body" data-act="task" data-id="${x.id}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ''}</button>
+  </div>`;
+}
+
+// ——— الصفحات ———
+const VIEWS = {
+  command() {
+    const open = S.tasks.filter(isOpen);
+    const d = day();
+    const today = open.filter((x) => x.due === d);
+    const overdue = open.filter((x) => x.due && x.due < d);
+    const now = open.filter((x) => x.status === 'doing' || (x.due && x.due <= d) || x.priority === 1)
+      .sort((a, b) => a.priority - b.priority).slice(0, 8);
+    const legend = S.spaces.map((s) => `<span><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</span>`).join('');
+    return `<header class="head"><div><p class="eyebrow">${new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1>${t('hello')}، ${esc(S.owner?.name || '')}</h1></div>
+        <button class="btn hot" data-act="new-task">+ ${t('task')}</button></header>
+      <section class="orbit" aria-label="${t('orbit_tag')}"><canvas id="orbit"></canvas>
+        <p class="tag eyebrow">${t('orbit_tag')}</p><div class="tip" id="tip" hidden></div>
+        <div class="legend">${legend}</div></section>
+      <div class="stats">
+        <button class="stat" data-go="tasks"><b>${open.length}</b><span>${t('open')}</span></button>
+        <button class="stat" data-go="tasks"><b>${today.length}</b><span>${t('today')}</span></button>
+        <button class="stat ${overdue.length ? 'alert' : ''}" data-go="tasks"><b>${overdue.length}</b><span>${t('overdue')}</span></button>
+        <button class="stat ${S.proposals.length ? 'alert' : ''}" data-go="approvals"><b>${S.proposals.length}</b><span>${t('pending')}</span></button>
+      </div>
+      <div class="cols"><section><div class="sec-h"><h2>${t('now')}</h2></div>
+          ${now.length ? `<div class="tasks">${now.map(taskRow).join('')}</div>` : `<p class="empty">${t('nothing_now')}</p>`}</section>
+        <section><div class="sec-h"><h2>${t('feed')}</h2></div>
+          ${S.feed.length ? `<ul class="feed">${S.feed.slice(0, 14).map((f) => `<li><time>${ago(f.at)}</time><span><span class="who">${esc(actor(f.actor))} ${FEED_VERB[lang][f.kind] ?? ''}</span> ${esc(f.text)}</span></li>`).join('')}</ul>` : `<p class="empty">${t('no_feed')}</p>`}</section></div>`;
+  },
+
+  tasks() {
+    const inSpace = (x) => !filterSpace || x.space_id === filterSpace;
+    const chips = [`<button class="chip ${!filterSpace ? 'on' : ''}" data-space="0">${t('all')}</button>`,
+      ...S.spaces.map((s) => `<button class="chip ${filterSpace === s.id ? 'on' : ''}" data-space="${s.id}">${esc(spaceName(s))}</button>`)].join('');
+    const head = `<header class="head"><div><h1>${showArchive ? t('archive') : t('tasks')}</h1></div>
+      <button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></header>`;
+    if (showArchive) {
+      const closed = (S.archive || []).filter(inSpace);
+      return `${head}<div class="chips">${chips}</div>${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
+    }
+    const lanes = ['inbox', 'next', 'doing', 'waiting'].map((st) => {
+      const rows = S.tasks.filter((x) => x.status === st && inSpace(x));
+      return `<section class="lane"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
+        <div class="tasks">${rows.map(taskRow).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
+    }).join('');
+    return `${head}<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>
+      <div class="chips">${chips}</div><div class="board">${lanes}</div>`;
+  },
+
+  projects() {
+    const cards = S.projects.map((p) => {
+      const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      const s = spaceOf(p.space_id);
+      return `<article class="card proj"><div class="between"><span class="eyebrow">${s ? `<i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}` : ''}</span>
+          <span class="badge ${p.visibility === 'public' ? 'pub' : ''}">${t(p.visibility)}</span></div>
+        <h3 style="margin-top:8px">${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="between"><span class="num eyebrow">${p.done}/${p.total} · ${pct}%</span><span class="badge">${t(p.status)}</span></div>
+        <div class="between" style="margin-top:12px"><span class="num eyebrow">${p.due ? fmtDate(p.due) : ''}</span>
+          <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></article>`;
+    }).join('');
+    return `<header class="head"><h1>${t('projects')}</h1><button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></header>
+      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}`;
+  },
+
+  agents() {
+    const cards = S.agents.map((a) => {
+      const s = spaceOf(a.space_id);
+      const last = a.last_run_at
+        ? `<div class="last"><span class="eyebrow num">${ago(a.last_run_at)} · ${esc(a.last_status || '')}</span><br>${esc(a.last_summary || '')}</div>`
+        : `<div class="last" style="color:var(--mute)">${t('never_ran')}</div>`;
+      return `<article class="card agent ${a.enabled ? '' : 'off'}"><div class="between"><div style="display:flex;gap:10px;align-items:center">
+            <i class="pulse" style="color:${esc(a.color)};background:${esc(a.color)}"></i><h3>${esc(a.name)}</h3></div>
+          <span class="badge ${a.enabled ? '' : 'hot'}">${a.enabled ? everyLabel(a.every_minutes) : t('off')}</span></div>
+        ${a.role ? `<p>${esc(a.role)}</p>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge">${t(a.kind)}</span>
+          <span class="badge ${a.autonomy === 'act' ? 'hot' : ''}">${a.autonomy === 'act' ? t('acts') : t('proposes')}</span>
+          <span class="badge">${s ? esc(spaceName(s)) : t('all_spaces')}</span></div>
+        ${last}<div class="actions"><button class="btn sm hot" data-act="run" data-id="${a.id}">${t('run_now')}</button>
+          <button class="btn sm" data-act="agent" data-id="${a.id}">${t('edit')}</button>
+          <button class="btn sm ghost" data-act="runs" data-id="${a.id}">${t('runs')}</button></div></article>`;
+    }).join('');
+    return `<header class="head"><h1>${t('agents')}</h1><button class="btn hot" data-act="new-agent">+ ${t('new_agent')}</button></header>
+      ${S.flags.ai ? '' : `<p class="note">${t('no_ai')}</p>`}${S.flags.cron ? '' : `<p class="note">${t('no_cron')}</p>`}
+      <div class="grid">${cards}</div>`;
+  },
+
+  approvals() {
+    const rows = S.proposals.map((p) => {
+      const c = p.payload;
+      const change = p.kind === 'create_task' ? esc(c.title)
+        : `${esc(p.task_title || `#${c.task_id}`)} → ${[c.status && t(c.status), c.priority && t(`p${c.priority}`), c.due && fmtDate(c.due), c.notes_append && esc(c.notes_append)].filter(Boolean).join(' · ')}`;
+      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${p.kind === 'create_task' ? t('p_create') : t('p_update')}</span>
+          <span class="eyebrow num">${ago(p.created_at)}</span></div>
+        <p class="what">${change}</p>${p.reason ? `<p class="why">${esc(p.reason)}</p>` : ''}
+        <div style="display:flex;gap:8px"><button class="btn sm hot" data-act="approve" data-id="${p.id}">${t('approve')}</button>
+          <button class="btn sm" data-act="reject" data-id="${p.id}">${t('reject')}</button></div></article>`;
+    }).join('');
+    return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
+  },
+
+  more() {
+    const links = S.links.map((l) => `<div class="item"><div class="t"><b>${esc(l.name)}</b><small>${esc(l.note || l.url)}</small></div>
+      <div style="display:flex;gap:6px"><a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗</a>
+      <button class="btn sm ghost danger" data-act="del-link" data-id="${l.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('');
+    const hooks = S.hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small class="num">${h.uses} ${t('uses')}</small></div>
+      <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
+    const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
+      <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
+    return `<header class="head"><h1>${t('more')}</h1><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></header>
+      <div class="cols"><div style="display:grid;gap:26px;align-content:start">
+        <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
+          <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
+        <section><div class="sec-h"><h2>${t('hooks_h')}</h2><button class="btn sm" data-act="new-hook">+ ${t('new_hook')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('hooks_help')}</p><div class="list">${hooks}</div></section>
+      </div><div style="display:grid;gap:26px;align-content:start">
+        <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
+        <section><div class="sec-h"><h2>${t('settings')}</h2></div><div class="list">
+          <div class="item"><div class="t"><b>${t('language')}</b></div><button class="btn sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
+          <div class="item"><div class="t"><b>${t('install')}</b><small>${t('install_ios')}</small></div><button class="btn sm" data-act="install" ${installEvent ? '' : 'hidden'}>${t('install')}</button></div>
+          <div class="item"><div class="t"><b>${t('password')}</b></div><button class="btn sm" data-act="password">${t('change')}</button></div>
+          <div class="item"><div class="t"><b>${t('logout')}</b></div><button class="btn sm danger" data-act="logout">${t('logout')}</button></div>
+        </div></section></div></div>`;
+  },
+};
+
+const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'more'];
+function navHtml(items) {
+  return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
+}
+
+function render() {
+  if (!S) return;
+  scene?.dispose(); scene = null;
+  $('#root').innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="/app/">${MARK}<span>EYAX</span></a>
+      <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav></aside>
+    <main class="main" id="main">${VIEWS[view]()}</main>
+    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
+  if (view === 'command') mountOrbit();
+}
+
+async function mountOrbit() {
+  const canvas = $('#orbit');
+  if (!canvas) return;
+  try {
+    const { mountScene } = await import('/vendor/scene.js');
+    if (!$('#orbit') || view !== 'command') return;
+    const projects = S.projects.map((p) => ({ ...p, open: p.total - p.done }));
+    const tip = $('#tip');
+    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: S.agents }, {
+      onHover(p, x, y) {
+        if (!p) { tip.hidden = true; return; }
+        tip.hidden = false; tip.textContent = `${p.title} · ${p.open}`;
+        tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+      },
+      onPick(p) { projectForm(projectOf(p.id)); },
+    });
+  } catch { /* بلا WebGL: تبقى اللوحة بلا مجسّم */ }
+}
+
+// ——— النماذج ———
+function sheet(title, fields, values, { onSave, onDelete, saveLabel } = {}) {
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  const input = (f) => {
+    const v = values?.[f.name] ?? f.value ?? '';
+    if (f.type === 'select') {
+      return `<select name="${f.name}">${f.options.map(([val, label]) => `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
+    }
+    if (f.type === 'textarea') return `<textarea name="${f.name}" ${f.required ? 'required' : ''}>${esc(v)}</textarea>`;
+    return `<input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.min ? `min="${f.min}"` : ''} ${f.minlength ? `minlength="${f.minlength}"` : ''} ${f.auto ? `autocomplete="${f.auto}"` : ''}>`;
+  };
+  const rows = [];
+  for (let i = 0; i < fields.length; i++) {
+    const f = fields[i];
+    const one = (x) => `<label class="field"><span>${esc(x.label)}</span>${input(x)}</label>`;
+    if (f.half && fields[i + 1]?.half) { rows.push(`<div class="row2">${one(f)}${one(fields[i + 1])}</div>`); i++; } else rows.push(one(f));
+  }
+  scrim.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${rows.join('')}
+    <div class="foot"><div>${onDelete ? `<button type="button" class="btn ghost danger" data-x="del">${t('delete')}</button>` : ''}</div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-x="close">${onSave ? t('cancel') : t('back')}</button>
+    ${onSave ? `<button class="btn hot">${saveLabel || t('save')}</button>` : ''}</div></div></form>`;
+  const close = () => { scrim.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.addEventListener('click', (e) => { if (e.target === scrim || e.target.dataset.x === 'close') close(); });
+  $('[data-x="del"]', scrim)?.addEventListener('click', guard(async () => {
+    if (!confirm(t('confirm_delete'))) return;
+    await onDelete(); close(); toast(t('deleted')); await refresh();
+  }));
+  $('form', scrim).addEventListener('submit', guard(async (e) => {
+    e.preventDefault();
+    if (!onSave) return close();
+    const data = Object.fromEntries(new FormData(e.target));
+    const keep = await onSave(data, scrim);
+    if (keep === 'keep') return;
+    close(); toast(t('saved')); await refresh();
+  }));
+  document.body.append(scrim);
+  $('input,textarea,select', scrim)?.focus();
+  return scrim;
+}
+
+const opt = (list, label, none = true) => [...(none ? [['', t('none')]] : []), ...list.map((x) => [x.id, label(x)])];
+const spaceOpts = () => opt(S.spaces, spaceName);
+
+function taskForm(x) {
+  sheet(x ? t('edit') : t('task'), [
+    { name: 'title', label: t('title'), required: true },
+    { name: 'status', label: t('status'), type: 'select', half: true, options: ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'].map((s) => [s, t(s)]) },
+    { name: 'priority', label: t('priority'), type: 'select', half: true, options: [1, 2, 3, 4].map((p) => [p, t(`p${p}`)]) },
+    { name: 'due', label: t('due'), type: 'date', half: true },
+    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => !['done', 'cancelled'].includes(p.status) || p.id === x?.project_id), (p) => p.title) },
+    { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
+    { name: 'agent_id', label: t('assignee'), type: 'select', half: true, options: opt(S.agents, (a) => a.name) },
+    { name: 'notes', label: t('notes'), type: 'textarea' },
+  ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
+    onSave: (d) => (x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d)),
+    onDelete: x ? () => api('DELETE', `tasks/${x.id}`) : null,
+  });
+}
+
+function projectForm(x) {
+  sheet(x ? t('edit') : t('new_project'), [
+    { name: 'title', label: t('title'), required: true },
+    { name: 'summary', label: t('summary'), type: 'textarea' },
+    { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
+    { name: 'status', label: t('status'), type: 'select', half: true, options: ['idea', 'active', 'paused', 'done', 'cancelled'].map((s) => [s, t(s)]) },
+    { name: 'visibility', label: t('visibility'), type: 'select', half: true, options: [['private', t('private')], ['public', t('public')]] },
+    { name: 'due', label: t('due'), type: 'date', half: true },
+    { name: 'url', label: t('url'), type: 'url' },
+  ], x || { status: 'active', visibility: 'private' }, {
+    onSave: (d) => (x ? api('PUT', `projects/${x.id}`, d) : api('POST', 'projects', d)),
+    onDelete: x ? () => api('DELETE', `projects/${x.id}`) : null,
+  });
+}
+
+function agentForm(x) {
+  sheet(x ? t('edit') : t('new_agent'), [
+    { name: 'name', label: t('name'), required: true, half: true },
+    { name: 'role', label: t('role'), half: true },
+    { name: 'kind', label: t('kind'), type: 'select', half: true, options: [['ai', t('ai')], ['rules', t('rules')]] },
+    { name: 'space_id', label: t('scope'), type: 'select', half: true, options: [['', t('all_spaces')], ...S.spaces.map((s) => [s.id, spaceName(s)])] },
+    { name: 'mission', label: t('mission'), type: 'textarea' },
+    { name: 'every_minutes', label: t('frequency'), type: 'number', min: 15, half: true },
+    { name: 'autonomy', label: t('autonomy'), type: 'select', half: true, options: [['propose', t('proposes')], ['act', t('acts')]] },
+    { name: 'enabled', label: t('enabled'), type: 'select', half: true, options: [[1, t('enabled')], [0, t('off')]] },
+    { name: 'color', label: t('color'), type: 'color', half: true },
+  ], x || { kind: 'ai', every_minutes: 360, autonomy: 'propose', enabled: 1, color: '#7AA2FF' }, {
+    onSave: (d) => { d.enabled = d.enabled === '1'; return x ? api('PUT', `agents/${x.id}`, d) : api('POST', 'agents', d); },
+    onDelete: x ? () => api('DELETE', `agents/${x.id}`) : null,
+  });
+}
+
+function spaceForm(x) {
+  sheet(x ? t('edit') : t('new_space'), [
+    { name: 'name_ar', label: t('name_ar'), half: true }, { name: 'name_en', label: t('name_en'), half: true },
+    { name: 'visibility', label: t('visibility'), type: 'select', half: true, options: [['private', t('private')], ['public', t('public')]] },
+    { name: 'color', label: t('color'), type: 'color', half: true },
+  ], x || { visibility: 'private', color: '#FF5A36' }, {
+    onSave: (d) => (x ? api('PUT', `spaces/${x.id}`, d) : api('POST', 'spaces', d)),
+    onDelete: x ? () => api('DELETE', `spaces/${x.id}`) : null,
+  });
+}
+
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (view === 'more') render(); });
+
+// ——— الأحداث ———
+const ACT = {
+  'new-task': () => taskForm(),
+  task: (id) => taskForm([...S.tasks, ...(S.archive || [])].find((x) => x.id === id)),
+  async tick(id) {
+    const x = [...S.tasks, ...(S.archive || [])].find((y) => y.id === id);
+    await api('PUT', `tasks/${id}`, { status: x.status === 'done' ? 'next' : 'done' });
+    await refresh();
+  },
+  async archive() {
+    showArchive = !showArchive;
+    if (showArchive) S.archive = (await api('GET', 'tasks')).tasks;
+    render();
+  },
+  'new-project': () => projectForm(),
+  project: (id) => projectForm(projectOf(id)),
+  'new-agent': () => agentForm(),
+  agent: (id) => agentForm(S.agents.find((a) => a.id === id)),
+  async run(id, btn) {
+    btn.disabled = true; btn.textContent = t('running');
+    const r = await api('POST', `agents/${id}/run`).finally(() => { btn.disabled = false; });
+    toast(r.summary || r.error || r.status, r.status === 'error');
+    await refresh();
+  },
+  async runs(id) {
+    const { runs } = await api('GET', `agents/${id}/runs`);
+    const s = sheet(t('runs'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', runs.length
+      ? `<ul class="feed">${runs.map((r) => `<li><time>${ago(r.started_at)}</time><span><span class="who">${esc(r.status)} · ${esc(r.trigger)}${r.tokens_out ? ` · <span class="num">${r.tokens_in + r.tokens_out}</span> tok` : ''}</span><br>${esc(r.summary || r.error || '')}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${t('never_ran')}</p>`);
+  },
+  async approve(id) { await api('POST', `proposals/${id}/approve`); toast(t('saved')); await refresh(); },
+  async reject(id) { await api('POST', `proposals/${id}/reject`); await refresh(); },
+  'new-link': () => sheet(t('new_link'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'url', label: t('url'), type: 'url', required: true }, { name: 'note', label: t('note') },
+  ], {}, { onSave: (d) => api('POST', 'links', d) }),
+  async 'del-link'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `links/${id}`); await refresh(); } },
+  'new-hook': () => sheet(t('new_hook'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'space_id', label: t('space'), type: 'select', options: spaceOpts() },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'hooks', d);
+      $('form', scrim).innerHTML = `<h2>${t('new_hook')}</h2><p class="note">${t('hook_once')}</p><code class="secret">${esc(r.url)}</code>
+        <code class="secret">curl -X POST '${esc(r.url)}' -H 'content-type: application/json' -d '{"title":"…"}'</code>
+        <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+      $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(r.url).then(() => toast(t('copied')));
+      scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+      return 'keep';
+    },
+  }),
+  async 'del-hook'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `hooks/${id}`); await refresh(); } },
+  'new-space': () => spaceForm(),
+  space: (id) => spaceForm(spaceOf(id)),
+  lang() { lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); render(); },
+  async install() { await installEvent?.prompt(); installEvent = null; render(); },
+  password: () => sheet(t('password'), [
+    { name: 'current', label: t('cur_pass'), type: 'password', required: true, auto: 'current-password' },
+    { name: 'next', label: t('new_pass'), type: 'password', required: true, minlength: 10, auto: 'new-password' },
+  ], {}, { onSave: (d) => api('POST', 'password', d), saveLabel: t('change') }),
+  async logout() { await api('POST', 'logout'); S = null; gate(); },
+};
+
+document.addEventListener('click', guard(async (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) { view = go.dataset.go; showArchive = false; history.replaceState(null, '', `#${view}`); render(); window.scrollTo(0, 0); return; }
+  const chip = e.target.closest('[data-space]');
+  if (chip) { filterSpace = Number(chip.dataset.space); render(); return; }
+  const el = e.target.closest('[data-act]');
+  if (el && ACT[el.dataset.act]) await ACT[el.dataset.act](Number(el.dataset.id) || 0, el);
+}));
+document.addEventListener('submit', guard(async (e) => {
+  if (e.target.dataset.form !== 'quick') return;
+  e.preventDefault();
+  const title = e.target.title.value.trim();
+  if (!title) return;
+  await api('POST', 'tasks', { title, space_id: filterSpace || undefined });
+  await refresh();
+  $('.quick input')?.focus();
+}));
+
+// ——— الدخول والإعداد ———
+async function gate() {
+  const st = await fetch('/api/status').then((r) => r.json()).catch(() => ({ setup: true, authed: false }));
+  if (st.authed) return refresh();
+  const first = !st.setup;
+  $('#root').innerHTML = `<div class="gate"><form><a class="brand" href="/">${MARK}<span>EYAX</span></a>
+    <div><h1>${first ? t('setup_h') : t('login_h')}</h1><p style="margin-top:6px">${first ? t('setup_p') : t('login_p')}</p></div>
+    ${first ? `<label class="field"><span>${t('setup_key')}</span><input name="key" type="password" required autocomplete="off"></label>
+      <label class="field"><span>${t('name')}</span><input name="name" value="Eyad" autocomplete="name"></label>` : ''}
+    <label class="field"><span>${first ? t('new_pass') : t('password')}</span><input name="password" type="password" required ${first ? 'minlength="10"' : ''} autocomplete="${first ? 'new-password' : 'current-password'}"></label>
+    <button class="btn hot">${first ? t('save') : t('login')}</button>
+    <button type="button" class="btn ghost sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></form></div>`;
+  $('.gate form').addEventListener('submit', guard(async (e) => {
+    e.preventDefault();
+    await api('POST', first ? 'setup' : 'login', Object.fromEntries(new FormData(e.target)));
+    await refresh();
+  }));
+  $('.gate [data-act="lang"]').addEventListener('click', (e) => { e.stopPropagation(); lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); gate(); });
+  $('.gate input')?.focus();
+}
+
+applyLang();
+if (NAV.includes(location.hash.slice(1))) view = location.hash.slice(1);
+gate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !$('.scrim')) refresh().catch(() => {}); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
