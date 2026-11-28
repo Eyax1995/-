@@ -5,6 +5,7 @@ import {
 } from '../_lib/core.js';
 import { createTask, updateTask, applyProposal } from '../_lib/work.js';
 import { runAgent, tick } from '../_lib/agents.js';
+import { dispatch, publicHttpsUrl } from '../_lib/outhooks.js';
 
 const VIS = ['private', 'public'];
 const PROJECT_STATUS = ['idea', 'active', 'paused', 'done', 'cancelled'];
@@ -109,7 +110,7 @@ async function hookIn(db, request, token) {
 // ——— مسارات المالك ———
 
 async function state(env, db) {
-  const [spaces, projects, tasks, agents, proposals, feed, links, hooks] = await Promise.all([
+  const [spaces, projects, tasks, agents, proposals, feed, links, hooks, reports, outHooks, tokens] = await Promise.all([
     all(db, 'SELECT * FROM spaces WHERE archived = 0 ORDER BY sort, id'),
     all(db,
       `SELECT p.*,
@@ -123,7 +124,7 @@ async function state(env, db) {
     all(db,
       `SELECT a.*, (SELECT status FROM runs r WHERE r.agent_id = a.id ORDER BY r.id DESC LIMIT 1) AS last_status,
               (SELECT summary FROM runs r WHERE r.agent_id = a.id ORDER BY r.id DESC LIMIT 1) AS last_summary
-         FROM agents a ORDER BY a.id`),
+         FROM agents a WHERE a.hidden = 0 ORDER BY a.id`),
     all(db,
       `SELECT pr.*, a.name AS agent_name, t.title AS task_title
          FROM proposals pr LEFT JOIN agents a ON a.id = pr.agent_id
@@ -132,10 +133,15 @@ async function state(env, db) {
     all(db, 'SELECT * FROM feed ORDER BY id DESC LIMIT 60'),
     all(db, 'SELECT * FROM links ORDER BY id DESC'),
     all(db, 'SELECT id, name, space_id, enabled, last_used_at, uses, created_at FROM hooks ORDER BY id DESC'),
+    all(db,
+      `SELECT r.id, r.agent_id, r.title, r.created_at, a.name AS agent_name
+         FROM reports r LEFT JOIN agents a ON a.id = r.agent_id ORDER BY r.id DESC LIMIT 30`),
+    all(db, 'SELECT id, name, url, events, enabled, fails, last_status, last_at FROM out_hooks ORDER BY id DESC'),
+    all(db, 'SELECT id, name, scope, last_used_at, created_at FROM api_tokens ORDER BY id DESC'),
   ]);
   const owner = await first(db, 'SELECT name FROM owner WHERE id = 1');
   return json({
-    owner, spaces, projects, tasks, agents, feed, links, hooks,
+    owner, spaces, projects, tasks, agents, feed, links, hooks, reports, out_hooks: outHooks, tokens,
     proposals: proposals.map((p) => ({ ...p, payload: JSON.parse(p.payload) })),
     flags: { ai: Boolean(env.ANTHROPIC_API_KEY), cron: Boolean(env.CRON_KEY) },
   });
@@ -168,10 +174,11 @@ async function agentFields(db, b, cur = {}) {
   return [name, 'role' in b ? optStr(b.role, 160) : cur.role || null,
     oneOf(b.kind, ['ai', 'rules'], cur.kind || 'ai'), 'mission' in b ? optStr(b.mission, 4000) : cur.mission || null,
     spaceId || null, every, oneOf(b.autonomy, ['propose', 'act'], cur.autonomy || 'propose'),
-    'enabled' in b ? (b.enabled ? 1 : 0) : cur.enabled ?? 1, colorOr(b.color, cur.color || '#3DDC97')];
+    'enabled' in b ? (b.enabled ? 1 : 0) : cur.enabled ?? 1, colorOr(b.color, cur.color || '#3DDC97'),
+    'web' in b ? (b.web && b.web !== '0' ? 1 : 0) : cur.web ?? 0];
 }
 
-async function owned(env, db, request, method, seg) {
+async function owned(env, db, request, method, seg, who = 'owner') {
   const [res, idRaw, action] = seg;
   const id = intOrNull(idRaw);
   const body = method === 'GET' || method === 'DELETE' ? {} : await readBody(request);
@@ -201,7 +208,7 @@ async function owned(env, db, request, method, seg) {
       const f = await projectFields(db, body);
       const r = await run(db,
         'INSERT INTO projects (space_id, title, summary, status, visibility, due, url) VALUES (?, ?, ?, ?, ?, ?, ?)', ...f);
-      await log(db, 'owner', 'project.create', f[1], `project:${r.meta.last_row_id}`);
+      await log(db, who, 'project.create', f[1], `project:${r.meta.last_row_id}`);
       return json({ id: r.meta.last_row_id }, 201);
     }
     if (method === 'PUT' && id) {
@@ -228,8 +235,8 @@ async function owned(env, db, request, method, seg) {
         "SELECT * FROM tasks WHERE status IN ('done','cancelled') ORDER BY updated_at DESC LIMIT 300");
       return json({ tasks: rows });
     }
-    if (method === 'POST' && !id) return json({ id: await createTask(db, body, 'owner') }, 201);
-    if (method === 'PUT' && id) return json({ task: await updateTask(db, id, body, 'owner') });
+    if (method === 'POST' && !id) return json({ id: await createTask(db, body, who, who) }, 201);
+    if (method === 'PUT' && id) return json({ task: await updateTask(db, id, body, who) });
     if (method === 'DELETE' && id) {
       const cur = await need('tasks');
       await run(db, 'DELETE FROM tasks WHERE id = ?', id);
@@ -241,8 +248,8 @@ async function owned(env, db, request, method, seg) {
   if (res === 'agents') {
     if (method === 'POST' && !id) {
       const r = await run(db,
-        `INSERT INTO agents (name, role, kind, mission, space_id, every_minutes, autonomy, enabled, color)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, ...(await agentFields(db, body)));
+        `INSERT INTO agents (name, role, kind, mission, space_id, every_minutes, autonomy, enabled, color, web)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, ...(await agentFields(db, body)));
       return json({ id: r.meta.last_row_id }, 201);
     }
     if (method === 'POST' && id && action === 'run') {
@@ -254,7 +261,7 @@ async function owned(env, db, request, method, seg) {
     if (method === 'PUT' && id) {
       await run(db,
         `UPDATE agents SET name = ?, role = ?, kind = ?, mission = ?, space_id = ?, every_minutes = ?, autonomy = ?,
-           enabled = ?, color = ? WHERE id = ?`, ...(await agentFields(db, body, await need('agents'))), id);
+           enabled = ?, color = ?, web = ? WHERE id = ?`, ...(await agentFields(db, body, await need('agents'))), id);
       return json({ ok: true });
     }
     if (method === 'DELETE' && id) {
@@ -262,6 +269,7 @@ async function owned(env, db, request, method, seg) {
       await db.batch([
         db.prepare('UPDATE tasks SET agent_id = NULL WHERE agent_id = ?').bind(id),
         db.prepare('DELETE FROM proposals WHERE agent_id = ?').bind(id),
+        db.prepare('UPDATE reports SET agent_id = NULL, run_id = NULL WHERE agent_id = ?').bind(id),
         db.prepare('DELETE FROM runs WHERE agent_id = ?').bind(id),
         db.prepare('DELETE FROM agents WHERE id = ?').bind(id),
       ]);
@@ -306,6 +314,65 @@ async function owned(env, db, request, method, seg) {
     if (method === 'DELETE' && id) { await run(db, 'DELETE FROM hooks WHERE id = ?', id); return json({ ok: true }); }
   }
 
+  if (res === 'reports' && id) {
+    if (method === 'GET') return json({ report: await need('reports') });
+    if (method === 'DELETE') { await run(db, 'DELETE FROM reports WHERE id = ?', id); return json({ ok: true }); }
+  }
+
+  // اطلب من المساعد مباشرة: وكيل مخفي بصلاحية التنفيذ يعمل مرة واحدة على طلبك
+  if (res === 'ask' && method === 'POST') {
+    const text = str(body.text, 2000);
+    if (!text) fail(400, 'اكتب طلبك');
+    if (!env.ANTHROPIC_API_KEY) fail(503, 'لم يُضبط مفتاح Claude في الخادم بعد');
+    let helper = await first(db, 'SELECT * FROM agents WHERE hidden = 1 LIMIT 1');
+    if (!helper) {
+      await run(db,
+        `INSERT INTO agents (name, role, kind, autonomy, enabled, hidden, color)
+         VALUES ('المساعد', 'ينفّذ ما تطلبه مباشرة', 'ai', 'act', 0, 1, '#ECE8DF')`);
+      helper = await first(db, 'SELECT * FROM agents WHERE hidden = 1 LIMIT 1');
+    }
+    return json(await runAgent(env, db, { ...helper, web: body.web ? 1 : 0 }, 'ask', null, text));
+  }
+
+  if (res === 'outhooks') {
+    if (method === 'POST' && !id) {
+      const name = str(body.name, 80); const url = publicHttpsUrl(body.url);
+      if (!name || !url) fail(400, 'الاسم ورابط https عام مطلوبان');
+      const events = str(body.events, 200).split(',').map((e) => e.trim())
+        .filter((e) => /^(\*|[a-z]+\.(\*|[a-z_]+))$/.test(e)).join(',') || '*';
+      const secret = randomToken(24);
+      const r = await run(db, 'INSERT INTO out_hooks (name, url, secret, events) VALUES (?, ?, ?, ?)', name, url, secret, events);
+      // سر التوقيع يُعرض مرة واحدة
+      return json({ id: r.meta.last_row_id, secret }, 201);
+    }
+    if (method === 'PUT' && id) {
+      await need('out_hooks');
+      await run(db, 'UPDATE out_hooks SET enabled = ?, fails = 0 WHERE id = ?', body.enabled ? 1 : 0, id);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE' && id) { await run(db, 'DELETE FROM out_hooks WHERE id = ?', id); return json({ ok: true }); }
+  }
+
+  if (res === 'tokens') {
+    if (method === 'POST' && !id) {
+      const name = str(body.name, 80);
+      if (!name) fail(400, 'اسم المفتاح مطلوب');
+      const token = `ex_${randomToken(24)}`;
+      const r = await run(db, 'INSERT INTO api_tokens (name, token_hash, scope) VALUES (?, ?, ?)',
+        name, await sha256(token), oneOf(body.scope, ['read', 'write'], 'read'));
+      return json({ id: r.meta.last_row_id, token }, 201);
+    }
+    if (method === 'DELETE' && id) { await run(db, 'DELETE FROM api_tokens WHERE id = ?', id); return json({ ok: true }); }
+  }
+
+  if (res === 'export' && method === 'GET') {
+    const out = { exported_at: new Date().toISOString() };
+    for (const table of ['spaces', 'projects', 'tasks', 'agents', 'runs', 'proposals', 'reports', 'feed', 'links']) {
+      out[table] = await all(db, `SELECT * FROM ${table}`);
+    }
+    return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
+  }
+
   if (res === 'password' && method === 'POST') {
     const owner = await first(db, 'SELECT pass_hash, pass_salt FROM owner WHERE id = 1');
     const cur = await hashPassword(typeof body.current === 'string' ? body.current : '', owner.pass_salt);
@@ -328,13 +395,35 @@ async function owned(env, db, request, method, seg) {
   fail(404, 'مسار غير معروف');
 }
 
-export async function onRequest({ request, env, params }) {
+// ما يُسمح به لمفتاح API: القراءة، وبصلاحية الكتابة إضافة وتعديل المهام والمشاريع فقط.
+// لا حذف ولا وكلاء ولا مفاتيح ولا إعدادات عبر المفتاح.
+function tokenAllowed(scope, method, seg) {
+  const [res, id, action] = seg;
+  if (action) return false;
+  if (method === 'GET') return (res === 'state' && !id) || (res === 'tasks' && !id) || (res === 'reports' && Boolean(id));
+  if (scope !== 'write') return false;
+  if (res === 'tasks' || res === 'projects') return (method === 'POST' && !id) || (method === 'PUT' && Boolean(id));
+  return false;
+}
+
+async function bearer(db, request) {
+  const m = /^Bearer (ex_[0-9a-f]{48})$/.exec(request.headers.get('authorization') || '');
+  if (!m) return null;
+  const row = await db.prepare('SELECT id, scope FROM api_tokens WHERE token_hash = ?').bind(await sha256(m[1])).first();
+  if (row) await db.prepare("UPDATE api_tokens SET last_used_at = datetime('now') WHERE id = ?").bind(row.id).run();
+  return row;
+}
+
+export async function onRequest(context) {
+  const { request, env, params } = context;
   const db = env.DB;
   const seg = Array.isArray(params.path) ? params.path : [params.path].filter(Boolean);
   const method = request.method;
   try {
     if (!db) fail(503, 'قاعدة البيانات غير مربوطة');
-    if (method !== 'GET' && !sameOrigin(request) && seg[0] !== 'hook' && seg[0] !== 'cron') fail(403, 'مصدر الطلب مرفوض');
+    const hasBearer = (request.headers.get('authorization') || '').startsWith('Bearer ');
+    if (method !== 'GET' && !hasBearer && !sameOrigin(request) && seg[0] !== 'hook' && seg[0] !== 'cron') fail(403, 'مصدر الطلب مرفوض');
+    const after = (res) => { if (method !== 'GET') context.waitUntil(dispatch(db).catch(() => {})); return res; };
 
     if (seg[0] === 'public' && method === 'GET') {
       return json(await publicData(db), 200, { 'cache-control': 'public, max-age=60' });
@@ -345,15 +434,22 @@ export async function onRequest({ request, env, params }) {
     }
     if (seg[0] === 'setup' && method === 'POST') return await setup(env, db, request);
     if (seg[0] === 'login' && method === 'POST') return await login(db, request);
-    if (seg[0] === 'hook' && method === 'POST') return await hookIn(db, request, seg[1]);
+    if (seg[0] === 'hook' && method === 'POST') return after(await hookIn(db, request, seg[1]));
     if (seg[0] === 'cron' && seg[1] === 'tick' && method === 'POST') {
       const given = request.headers.get('x-cron-key') || '';
       if (!env.CRON_KEY || !safeEqual(await sha256(given), await sha256(env.CRON_KEY))) fail(403, 'مفتاح الجدولة مرفوض');
-      return json({ ran: await tick(env, db) });
+      const ran = await tick(env, db);
+      return json({ ran, hooks_sent: await dispatch(db).catch(() => 0) });
     }
 
+    if (hasBearer) {
+      const token = await bearer(db, request);
+      if (!token) fail(401, 'مفتاح API غير صحيح');
+      if (!tokenAllowed(token.scope, method, seg)) fail(403, 'هذا المفتاح لا يملك صلاحية هذا الإجراء');
+      return after(await owned(env, db, request, method, seg, `api:${token.id}`));
+    }
     if (!(await sessionOwner(db, request))) fail(401, 'سجّل الدخول أولاً');
-    return await owned(env, db, request, method, seg);
+    return after(await owned(env, db, request, method, seg));
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
     console.error(e);

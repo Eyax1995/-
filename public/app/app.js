@@ -37,6 +37,18 @@ const T = {
     login: 'دخول', login_h: 'مركز القيادة', login_p: 'أدخل كلمة المرور للمتابعة.',
     setup_h: 'الإعداد الأول', setup_p: 'أدخل مفتاح الإعداد المضبوط في الخادم واختر كلمة مرور.', setup_key: 'مفتاح الإعداد',
     owner: 'أنت', system: 'النظام', hook: 'نظام خارجي', error: 'تعذّر تنفيذ الطلب',
+    repeat: 'التكرار', r_none: 'لا يتكرر', daily: 'يومياً', weekdays: 'أيام العمل', weekly: 'أسبوعياً', monthly: 'شهرياً',
+    board: 'اللوحة', agenda: 'الأجندة', no_date: 'بلا موعد', tomorrow: 'غداً', nothing_due: 'لا مواعيد في الأسبوعين القادمين.',
+    search: 'بحث', search_ph: 'ابحث في المهام والمشاريع والوكلاء…', no_results: 'لا نتائج',
+    ask_ph: 'اطلب من مساعدك: «أضف مهمة…»، «ما المتأخر عندي؟»', ask: 'نفّذ', ask_off: 'يعمل المساعد بعد ضبط مفتاح Claude في الخادم.',
+    thinking: 'يعمل على طلبك…', templates: 'من قالب', pick_template: 'اختر قالب وكيل', web: 'البحث في الويب', web_on: 'مسموح', web_off: 'ممنوع',
+    reports: 'تقارير الوكلاء', no_reports: 'لا تقارير بعد. الوكلاء يكتبونها عند الحاجة.',
+    out_h: 'هوكات صادرة', out_help: 'كل حدث (مهمة أُضيفت أو أُنجزت، مقترح، تقرير) يُرسل موقّعاً إلى رابطك: Make، Zapier، n8n، أو خادمك.',
+    new_out: 'هوك صادر جديد', events: 'الأحداث (مثال: task.*,report.create أو * للكل)', secret_once: 'سر التوقيع (HMAC-SHA256 في الترويسة x-eyax-signature). انسخه الآن: لن يظهر مرة أخرى.',
+    resume: 'تفعيل', pause: 'إيقاف', failing: 'متعثر',
+    tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
+    new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
+    export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
   },
   en: {
     command: 'Command', tasks: 'Tasks', projects: 'Projects', agents: 'Agents', approvals: 'Approvals', more: 'More',
@@ -70,6 +82,18 @@ const T = {
     login: 'Sign in', login_h: 'Command centre', login_p: 'Enter your password to continue.',
     setup_h: 'First-time setup', setup_p: 'Enter the setup key configured on the server and choose a password.', setup_key: 'Setup key',
     owner: 'You', system: 'System', hook: 'External system', error: 'Request failed',
+    repeat: 'Repeat', r_none: 'Does not repeat', daily: 'Daily', weekdays: 'Workdays', weekly: 'Weekly', monthly: 'Monthly',
+    board: 'Board', agenda: 'Agenda', no_date: 'No date', tomorrow: 'Tomorrow', nothing_due: 'Nothing due in the next two weeks.',
+    search: 'Search', search_ph: 'Search tasks, projects and agents…', no_results: 'No results',
+    ask_ph: 'Ask your assistant: “add a task…”, “what is overdue?”', ask: 'Run', ask_off: 'The assistant works once a Claude key is set on the server.',
+    thinking: 'Working on it…', templates: 'From template', pick_template: 'Pick an agent template', web: 'Web search', web_on: 'Allowed', web_off: 'Not allowed',
+    reports: 'Agent reports', no_reports: 'No reports yet. Agents write them when there is something worth reading.',
+    out_h: 'Outbound hooks', out_help: 'Every event (task added or done, proposal, report) is sent signed to your URL: Make, Zapier, n8n or your own server.',
+    new_out: 'New outbound hook', events: 'Events (e.g. task.*,report.create or * for all)', secret_once: 'Signing secret (HMAC-SHA256 in the x-eyax-signature header). Copy it now: it will not be shown again.',
+    resume: 'Enable', pause: 'Pause', failing: 'failing',
+    tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
+    new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
+    export: 'Download a copy of my data', export_btn: 'Download',
   },
 };
 let lang = store.get('ex_lang') === 'en' ? 'en' : 'ar';
@@ -107,6 +131,7 @@ let S = null;                       // حالة التطبيق كما أعاده
 let view = 'command';
 let filterSpace = 0;
 let showArchive = false;
+let taskMode = store.get('ex_mode') === 'agenda' ? 'agenda' : 'board';
 let scene = null;
 
 function toast(msg, bad) {
@@ -159,6 +184,7 @@ function taskRow(x) {
     p ? esc(p.title) : s ? esc(spaceName(s)) : '',
     x.due ? `<span class="num ${late ? 'late' : ''}">${fmtDate(x.due)}</span>` : '',
     x.priority === 1 ? `<span class="late">${t('p1')}</span>` : '',
+    x.repeat ? `<span>↻ ${t(x.repeat)}</span>` : '',
     x.source !== 'owner' ? esc(actor(x.source)) : '',
   ].filter(Boolean).join('<span>·</span>');
   return `<div class="task p${x.priority} ${x.status === 'done' ? 'done' : ''}">
@@ -183,6 +209,7 @@ const VIEWS = {
       <section class="orbit" aria-label="${t('orbit_tag')}"><canvas id="orbit"></canvas>
         <p class="tag eyebrow">${t('orbit_tag')}</p><div class="tip" id="tip" hidden></div>
         <div class="legend">${legend}</div></section>
+      ${S.flags.ai ? `<form class="quick ask" data-form="ask"><input name="text" placeholder="${t('ask_ph')}" autocomplete="off" aria-label="${t('ask')}" enterkeyhint="send"><button class="btn hot">${t('ask')}</button></form>` : `<p class="hint">${t('ask_off')}</p>`}
       <div class="stats">
         <button class="stat" data-go="tasks"><b>${open.length}</b><span>${t('open')}</span></button>
         <button class="stat" data-go="tasks"><b>${today.length}</b><span>${t('today')}</span></button>
@@ -205,13 +232,33 @@ const VIEWS = {
       const closed = (S.archive || []).filter(inSpace);
       return `${head}<div class="chips">${chips}</div>${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
     }
+    const modes = `<div class="seg" role="tablist"><button class="${taskMode === 'board' ? 'on' : ''}" data-mode="board">${t('board')}</button><button class="${taskMode === 'agenda' ? 'on' : ''}" data-mode="agenda">${t('agenda')}</button></div>`;
+    const quick = `<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>`;
+    if (taskMode === 'agenda') {
+      const open = S.tasks.filter((x) => isOpen(x) && inSpace(x));
+      const d0 = day(); const groups = [];
+      const late = open.filter((x) => x.due && x.due < d0);
+      if (late.length) groups.push([t('overdue'), late, true]);
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(Date.now() + 3 * 3600e3 + i * 864e5).toISOString().slice(0, 10);
+        const rows = open.filter((x) => x.due === d);
+        if (!rows.length) continue;
+        const label = i === 0 ? t('today') : i === 1 ? t('tomorrow')
+          : new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+        groups.push([label, rows, false]);
+      }
+      const undated = open.filter((x) => !x.due && x.status !== 'inbox');
+      const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--hot)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
+      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>
+        <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
+        ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
+    }
     const lanes = ['inbox', 'next', 'doing', 'waiting'].map((st) => {
       const rows = S.tasks.filter((x) => x.status === st && inSpace(x));
       return `<section class="lane"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
         <div class="tasks">${rows.map(taskRow).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
     }).join('');
-    return `${head}<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>
-      <div class="chips">${chips}</div><div class="board">${lanes}</div>`;
+    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div><div class="board">${lanes}</div>`;
   },
 
   projects() {
@@ -247,9 +294,12 @@ const VIEWS = {
           <button class="btn sm" data-act="agent" data-id="${a.id}">${t('edit')}</button>
           <button class="btn sm ghost" data-act="runs" data-id="${a.id}">${t('runs')}</button></div></article>`;
     }).join('');
-    return `<header class="head"><h1>${t('agents')}</h1><button class="btn hot" data-act="new-agent">+ ${t('new_agent')}</button></header>
+    const reports = S.reports.map((r) => `<button class="item" data-act="report" data-id="${r.id}"><div class="t"><b>${esc(r.title)}</b><small>${esc(r.agent_name || '')} · <span class="num">${ago(r.created_at)}</span></small></div><span aria-hidden="true">‹</span></button>`).join('');
+    return `<header class="head"><h1>${t('agents')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="templates">${t('templates')}</button><button class="btn hot" data-act="new-agent">+ ${t('new_agent')}</button></div></header>
       ${S.flags.ai ? '' : `<p class="note">${t('no_ai')}</p>`}${S.flags.cron ? '' : `<p class="note">${t('no_cron')}</p>`}
-      <div class="grid">${cards}</div>`;
+      <div class="grid">${cards}</div>
+      <section style="margin-top:30px"><div class="sec-h"><h2>${t('reports')}</h2></div>
+        <div class="list">${reports || `<p class="empty">${t('no_reports')}</p>`}</div></section>`;
   },
 
   approvals() {
@@ -274,17 +324,24 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px"><button class="btn sm" data-act="search">${t('search')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
         <section><div class="sec-h"><h2>${t('hooks_h')}</h2><button class="btn sm" data-act="new-hook">+ ${t('new_hook')}</button></div>
           <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('hooks_help')}</p><div class="list">${hooks}</div></section>
+        <section><div class="sec-h"><h2>${t('out_h')}</h2><button class="btn sm" data-act="new-out">+ ${t('new_out')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('out_help')}</p><div class="list">${S.out_hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small>${esc(h.events)} · ${esc(new URL(h.url).hostname)}${h.last_status != null ? ` · <span class="num">${h.last_status || '—'}</span>` : ''}${h.fails ? ` · <span style="color:var(--hot)">${t('failing')}</span>` : ''}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="toggle-out" data-id="${h.id}">${h.enabled ? t('pause') : t('resume')}</button><button class="btn sm ghost danger" data-act="del-out" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('')}</div></section>
+        <section><div class="sec-h"><h2>${t('tokens_h')}</h2><button class="btn sm" data-act="new-token">+ ${t('new_token')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('tokens_help')}</p><div class="list">${S.tokens.map((k) => `<div class="item"><div class="t"><b>${esc(k.name)}</b><small>${t(`scope_${k.scope}`)}${k.last_used_at ? ` · <span class="num">${ago(k.last_used_at)}</span>` : ''}</small></div>
+            <button class="btn sm ghost danger" data-act="del-token" data-id="${k.id}" aria-label="${t('delete')}">✕</button></div>`).join('')}</div></section>
       </div><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
         <section><div class="sec-h"><h2>${t('settings')}</h2></div><div class="list">
           <div class="item"><div class="t"><b>${t('language')}</b></div><button class="btn sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
           <div class="item"><div class="t"><b>${t('install')}</b><small>${t('install_ios')}</small></div><button class="btn sm" data-act="install" ${installEvent ? '' : 'hidden'}>${t('install')}</button></div>
+          <div class="item"><div class="t"><b>${t('export')}</b></div><button class="btn sm" data-act="export">${t('export_btn')}</button></div>
           <div class="item"><div class="t"><b>${t('password')}</b></div><button class="btn sm" data-act="password">${t('change')}</button></div>
           <div class="item"><div class="t"><b>${t('logout')}</b></div><button class="btn sm danger" data-act="logout">${t('logout')}</button></div>
         </div></section></div></div>`;
@@ -300,7 +357,8 @@ function render() {
   if (!S) return;
   scene?.dispose(); scene = null;
   $('#root').innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="/app/">${MARK}<span>EYAX</span></a>
-      <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav></aside>
+      <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
+      <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') mountOrbit();
@@ -380,6 +438,7 @@ function taskForm(x) {
     { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => !['done', 'cancelled'].includes(p.status) || p.id === x?.project_id), (p) => p.title) },
     { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
     { name: 'agent_id', label: t('assignee'), type: 'select', half: true, options: opt(S.agents, (a) => a.name) },
+    { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
     { name: 'notes', label: t('notes'), type: 'textarea' },
   ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
     onSave: (d) => (x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d)),
@@ -402,8 +461,21 @@ function projectForm(x) {
   });
 }
 
+const TEMPLATES = [
+  { name: 'مخطِّط اليوم', role: 'يكتب خطة يومك كل صباح', every_minutes: 1440, color: '#F2B84B',
+    mission: 'اكتب لي موجز الصباح في تقرير: أهم ثلاث مهام لليوم بترتيب التنفيذ ولماذا، ما تأخر، وما يستحق في الأيام الثلاثة القادمة. إن كان الوارد مزدحماً فاقترح ما يُنقل إلى «التالي».' },
+  { name: 'مراجِع الأسبوع', role: 'مراجعة أسبوعية شاملة', every_minutes: 10080, color: '#7AA2FF',
+    mission: 'اكتب المراجعة الأسبوعية في تقرير: ما أُنجز، ما تعثّر ولماذا يبدو متعثراً، المشاريع التي بلا مهمة تالية، وثلاث أولويات مقترحة للأسبوع القادم.' },
+  { name: 'حارس المشاريع', role: 'لا مشروع بلا خطوة تالية', every_minutes: 720, color: '#3DDC97',
+    mission: 'افحص كل مشروع نشط. إن لم تكن له مهمة في «التالي» أو «جارية» فاقترح خطوة تالية محددة. نبّهني لأي مشروع اقترب موعده ومهامه المفتوحة كثيرة.' },
+  { name: 'فارز الوارد', role: 'يحوّل الوارد إلى مهام واضحة', every_minutes: 180, color: '#FF5A36',
+    mission: 'راجع الوارد فقط. لكل مهمة غامضة اقترح صياغة تبدأ بفعل، وأولوية، وموعداً إن كان واضحاً من النص. لا تلمس ما هو خارج الوارد.' },
+  { name: 'راصد السوق', role: 'يتابع ما يستجد في مجالي', every_minutes: 1440, color: '#C58BFF', web: 1,
+    mission: 'ابحث في الويب عن أهم ما استجد خلال اليوم في التسويق الرقمي وصناعة الإعلان في السعودية والخليج، واكتب تقريراً موجزاً بالمصادر. إن وجدت فرصة تستحق تحركاً فاقترحها مهمة.' },
+];
+
 function agentForm(x) {
-  sheet(x ? t('edit') : t('new_agent'), [
+  sheet(x?.id ? t('edit') : t('new_agent'), [
     { name: 'name', label: t('name'), required: true, half: true },
     { name: 'role', label: t('role'), half: true },
     { name: 'kind', label: t('kind'), type: 'select', half: true, options: [['ai', t('ai')], ['rules', t('rules')]] },
@@ -412,10 +484,11 @@ function agentForm(x) {
     { name: 'every_minutes', label: t('frequency'), type: 'number', min: 15, half: true },
     { name: 'autonomy', label: t('autonomy'), type: 'select', half: true, options: [['propose', t('proposes')], ['act', t('acts')]] },
     { name: 'enabled', label: t('enabled'), type: 'select', half: true, options: [[1, t('enabled')], [0, t('off')]] },
-    { name: 'color', label: t('color'), type: 'color', half: true },
-  ], x || { kind: 'ai', every_minutes: 360, autonomy: 'propose', enabled: 1, color: '#7AA2FF' }, {
-    onSave: (d) => { d.enabled = d.enabled === '1'; return x ? api('PUT', `agents/${x.id}`, d) : api('POST', 'agents', d); },
-    onDelete: x ? () => api('DELETE', `agents/${x.id}`) : null,
+    { name: 'web', label: t('web'), type: 'select', half: true, options: [[0, t('web_off')], [1, t('web_on')]] },
+    { name: 'color', label: t('color'), type: 'color' },
+  ], { kind: 'ai', every_minutes: 360, autonomy: 'propose', enabled: 1, web: 0, color: '#7AA2FF', ...(x || {}) }, {
+    onSave: (d) => { d.enabled = d.enabled === '1'; d.web = d.web === '1'; return x?.id ? api('PUT', `agents/${x.id}`, d) : api('POST', 'agents', d); },
+    onDelete: x?.id ? () => api('DELETE', `agents/${x.id}`) : null,
   });
 }
 
@@ -429,6 +502,44 @@ function spaceForm(x) {
     onDelete: x ? () => api('DELETE', `spaces/${x.id}`) : null,
   });
 }
+
+// يعرض قيمة سرية مرة واحدة داخل النافذة المفتوحة
+function once(scrim, title, note, value) {
+  $('form', scrim).innerHTML = `<h2>${esc(title)}</h2><p class="note">${esc(note)}</p><code class="secret">${esc(value)}</code>
+    <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+  $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(value).then(() => toast(t('copied')));
+  scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+}
+
+function palette() {
+  if ($('.palette')) return;
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim palette';
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t('search')}"><input type="search" placeholder="${t('search_ph')}" aria-label="${t('search')}" autocomplete="off"><div class="list" id="hits"></div></div>`;
+  const input = $('input', scrim); const hits = $('#hits', scrim);
+  const close = () => { scrim.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    const has = (v) => String(v || '').toLowerCase().includes(q);
+    const rows = !q ? [] : [
+      ...S.tasks.filter((x) => has(x.title) || has(x.notes)).map((x) => ['task', x.id, x.title, t(x.status)]),
+      ...S.projects.filter((x) => has(x.title) || has(x.summary)).map((x) => ['project', x.id, x.title, t('projects')]),
+      ...S.agents.filter((x) => has(x.name) || has(x.role)).map((x) => ['agent', x.id, x.name, t('agents')]),
+      ...S.reports.filter((x) => has(x.title)).map((x) => ['report', x.id, x.title, t('reports')]),
+    ].slice(0, 12);
+    hits.innerHTML = rows.map(([act, id, title, kind]) => `<button class="item" data-act="${act}" data-id="${id}"><div class="t"><b>${esc(title)}</b><small>${esc(kind)}</small></div></button>`).join('') || (q ? `<p class="empty">${t('no_results')}</p>` : '');
+  };
+  input.addEventListener('input', draw);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('.item', hits)?.click(); } });
+  scrim.addEventListener('click', (e) => { if (e.target === scrim || e.target.closest('[data-act]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(scrim);
+  input.focus();
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S) { e.preventDefault(); palette(); }
+});
 
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (view === 'more') render(); });
@@ -484,6 +595,53 @@ const ACT = {
     },
   }),
   async 'del-hook'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `hooks/${id}`); await refresh(); } },
+  templates() {
+    const s = sheet(t('pick_template'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="list">${TEMPLATES.map((tp, i) => `<button type="button" class="item" data-tpl="${i}"><div class="t"><b><i class="dot" style="background:${tp.color}"></i>${esc(tp.name)}</b><small>${esc(tp.role)} · ${everyLabel(tp.every_minutes)}${tp.web ? ` · ${t('web')}` : ''}</small></div><span aria-hidden="true">+</span></button>`).join('')}</div>`);
+    s.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tpl]');
+      if (!b) return;
+      s.remove(); agentForm({ ...TEMPLATES[Number(b.dataset.tpl)] });
+    });
+  },
+  async report(id) {
+    const { report } = await api('GET', `reports/${id}`);
+    const s = sheet(report.title, [], {}, { onDelete: () => api('DELETE', `reports/${id}`) });
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="report">${esc(report.body)}</div>`);
+  },
+  search: () => palette(),
+  'new-out': () => sheet(t('new_out'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'url', label: t('url'), type: 'url', required: true },
+    { name: 'events', label: t('events'), value: '*' },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'outhooks', d);
+      once(scrim, t('new_out'), t('secret_once'), r.secret);
+      return 'keep';
+    },
+  }),
+  async 'toggle-out'(id) { const h = S.out_hooks.find((x) => x.id === id); await api('PUT', `outhooks/${id}`, { enabled: !h.enabled }); await refresh(); },
+  async 'del-out'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `outhooks/${id}`); await refresh(); } },
+  'new-token': () => sheet(t('new_token'), [
+    { name: 'name', label: t('name'), required: true },
+    { name: 'scope', label: t('autonomy'), type: 'select', options: [['read', t('scope_read')], ['write', t('scope_write')]] },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'tokens', d);
+      once(scrim, t('new_token'), t('token_once'), r.token);
+      return 'keep';
+    },
+  }),
+  async 'del-token'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `tokens/${id}`); await refresh(); } },
+  async export() {
+    const res = await fetch('/api/export', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(t('error'));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `eyax-os-${day()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
   'new-space': () => spaceForm(),
   space: (id) => spaceForm(spaceOf(id)),
   lang() { lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); render(); },
@@ -498,12 +656,28 @@ const ACT = {
 document.addEventListener('click', guard(async (e) => {
   const go = e.target.closest('[data-go]');
   if (go) { view = go.dataset.go; showArchive = false; history.replaceState(null, '', `#${view}`); render(); window.scrollTo(0, 0); return; }
+  const mode = e.target.closest('[data-mode]');
+  if (mode) { taskMode = mode.dataset.mode; store.set('ex_mode', taskMode); render(); return; }
   const chip = e.target.closest('[data-space]');
   if (chip) { filterSpace = Number(chip.dataset.space); render(); return; }
   const el = e.target.closest('[data-act]');
   if (el && ACT[el.dataset.act]) await ACT[el.dataset.act](Number(el.dataset.id) || 0, el);
 }));
 document.addEventListener('submit', guard(async (e) => {
+  if (e.target.dataset.form === 'ask') {
+    e.preventDefault();
+    const text = e.target.text.value.trim();
+    if (!text) return;
+    const btn = $('button', e.target);
+    btn.disabled = true; btn.textContent = t('thinking');
+    try {
+      const r = await api('POST', 'ask', { text });
+      await refresh();
+      const s = sheet(t('ask'), [], {}, {});
+      $('h2', s).insertAdjacentHTML('afterend', `<p class="eyebrow">${esc(text)}</p><div class="report">${esc(r.summary || r.error || r.status)}</div>`);
+    } finally { btn.disabled = false; btn.textContent = t('ask'); }
+    return;
+  }
   if (e.target.dataset.form !== 'quick') return;
   e.preventDefault();
   const title = e.target.title.value.trim();

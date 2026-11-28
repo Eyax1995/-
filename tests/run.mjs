@@ -27,7 +27,7 @@ function d1(sqlite) {
 async function agentLoop() {
   console.log('حلقة الوكيل');
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8'));
+  for (const f of ['0001_init.sql', '0002_platform.sql']) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
   sqlite.exec(`
     INSERT INTO spaces (name_ar, name_en) VALUES ('أ', 'A'), ('ب', 'B');
     INSERT INTO tasks (space_id, title, status, due) VALUES (1, 'مهمة في النطاق', 'inbox', '2020-01-01');

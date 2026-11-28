@@ -22,6 +22,11 @@ export async function sha256(text) {
   return hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
 }
 
+export async function hmacHex(secret, text) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
+}
+
 export function randomToken(bytes = 32) {
   return hex(crypto.getRandomValues(new Uint8Array(bytes)));
 }

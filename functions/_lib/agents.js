@@ -73,6 +73,15 @@ const TOOLS = [
     },
   },
   {
+    name: 'write_report',
+    description: 'Save a longer written piece for Eyad to read later: a daily brief, a weekly review, research findings, a plan. Plain text with short paragraphs and line breaks. Use it when the result is worth more than three sentences; still finish with post_note.',
+    input_schema: {
+      type: 'object',
+      properties: { title: { type: 'string' }, body: { type: 'string' } },
+      required: ['title', 'body'],
+    },
+  },
+  {
     name: 'post_note',
     description: 'Post your closing note to the feed Eyad reads. Call it once, last.',
     input_schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
@@ -131,7 +140,9 @@ async function submit(db, agent, runId, kind, payload, reason, dedupe) {
     `INSERT OR IGNORE INTO proposals (agent_id, run_id, kind, payload, reason, dedupe)
      VALUES (?, ?, ?, ?, ?, ?)`)
     .bind(agent.id, runId, kind, JSON.stringify(payload), optStr(reason, 600), dedupe).run();
-  return res.meta.changes ? { queued_for_approval: true } : { skipped: 'already proposed' };
+  if (!res.meta.changes) return { skipped: 'already proposed' };
+  await log(db, actor, 'proposal.create', payload.title || optStr(reason, 200) || kind, `proposal:${res.meta.last_row_id}`);
+  return { queued_for_approval: true };
 }
 
 async function toolProposeTask(db, agent, runId, input) {
@@ -174,6 +185,14 @@ async function runTool(db, agent, runId, name, input, state) {
     case 'list_projects': return toolListProjects(db, agent);
     case 'propose_task': return toolProposeTask(db, agent, runId, args);
     case 'propose_update': return toolProposeUpdate(db, agent, runId, args);
+    case 'write_report': {
+      const title = str(args.title, 200); const body = str(args.body, 20000);
+      if (!title || !body) return { error: 'title and body are required' };
+      const r = await db.prepare('INSERT INTO reports (agent_id, run_id, title, body) VALUES (?, ?, ?, ?)')
+        .bind(agent.id, runId, title, body).run();
+      await log(db, `agent:${agent.id}`, 'report.create', title, `report:${r.meta.last_row_id}`);
+      return { saved: true };
+    }
     case 'post_note': {
       const text = str(args.text, 600);
       if (!text) return { error: 'text is required' };
@@ -186,7 +205,7 @@ async function runTool(db, agent, runId, name, input, state) {
 
 // ——— وكيل Claude ———
 
-export async function runAi(env, db, agent, runId, createMessage) {
+export async function runAi(env, db, agent, runId, createMessage, mission) {
   const call = createMessage || ((params) => {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     return client.beta.messages.create(params);
@@ -202,12 +221,14 @@ export async function runAi(env, db, agent, runId, createMessage) {
       `Scope: ${scope ? `${scope.name_ar} / ${scope.name_en}` : 'all spaces'}`,
       `Autonomy: ${agent.autonomy === 'act' ? 'your changes apply immediately' : 'your changes wait for approval'}`,
       '',
-      'Mission from Eyad:',
-      agent.mission || 'Review the open work and surface what needs attention.',
+      mission ? 'Eyad is asking you directly, right now:' : 'Mission from Eyad:',
+      mission || agent.mission || 'Review the open work and surface what needs attention.',
     ].join('\n'),
   }];
   const state = { note: null };
   const usage = { in: 0, out: 0 };
+  // البحث في الويب أداة تعمل على خوادم Anthropic، تُضاف للوكيل الذي فُعّلت له فقط
+  const tools = agent.web ? [...TOOLS, { type: 'web_search_20260209', name: 'web_search', max_uses: 5 }] : TOOLS;
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const res = await call({
@@ -217,7 +238,7 @@ export async function runAi(env, db, agent, runId, createMessage) {
       fallbacks: 'default',
       output_config: { effort: 'medium' },
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      tools: TOOLS,
+      tools,
       messages,
     });
     usage.in += res.usage?.input_tokens || 0;
@@ -288,7 +309,7 @@ export async function runRules(db, agent, runId) {
 
 // ——— تشغيل وكيل واحد وتسجيل الجولة ———
 
-export async function runAgent(env, db, agent, trigger = 'schedule', createMessage) {
+export async function runAgent(env, db, agent, trigger = 'schedule', createMessage, mission) {
   const started = await db.prepare('INSERT INTO runs (agent_id, trigger) VALUES (?, ?)').bind(agent.id, trigger).run();
   const runId = started.meta.last_row_id;
   let status = 'ok'; let summary = null; let error = null; let usage = { in: 0, out: 0 };
@@ -299,7 +320,7 @@ export async function runAgent(env, db, agent, trigger = 'schedule', createMessa
       status = 'skipped';
       summary = 'لم يُضبط مفتاح Claude بعد';
     } else {
-      ({ summary, usage } = await runAi(env, db, agent, runId, createMessage));
+      ({ summary, usage } = await runAi(env, db, agent, runId, createMessage, mission));
     }
   } catch (e) {
     status = 'error';
@@ -321,7 +342,7 @@ export async function runAgent(env, db, agent, trigger = 'schedule', createMessa
 // نبضة الجدولة: تشغّل ما حان موعده، وكيلين على الأكثر في كل نبضة
 export async function tick(env, db) {
   const { results } = await db.prepare(
-    `SELECT * FROM agents WHERE enabled = 1 AND (next_run_at IS NULL OR next_run_at <= datetime('now'))
+    `SELECT * FROM agents WHERE enabled = 1 AND hidden = 0 AND (next_run_at IS NULL OR next_run_at <= datetime('now'))
       ORDER BY next_run_at IS NOT NULL, next_run_at LIMIT 2`).all();
   const out = [];
   for (const agent of results) out.push({ agent: agent.name, ...(await runAgent(env, db, agent)) });

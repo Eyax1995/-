@@ -1,8 +1,26 @@
 // منطق المهام والمشاريع: مسار واحد يمر به المالك والوكلاء والأنظمة الخارجية
-import { str, optStr, oneOf, intOrNull, dateOrNull, fail, log } from './core.js';
+import { str, optStr, oneOf, intOrNull, dateOrNull, fail, log, today } from './core.js';
 
 export const TASK_STATUS = ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'];
 export const OPEN_STATUS = ['inbox', 'next', 'doing', 'waiting'];
+export const REPEAT = ['daily', 'weekdays', 'weekly', 'monthly'];
+
+// الموعد التالي لمهمة متكررة، محسوباً من موعدها (أو من اليوم إن تأخرت أو كانت بلا موعد)
+export function nextDue(due, repeat, now = today()) {
+  const base = due && due > now ? due : now;
+  const d = new Date(`${base}T00:00:00Z`);
+  if (repeat === 'daily') d.setUTCDate(d.getUTCDate() + 1);
+  else if (repeat === 'weekly') d.setUTCDate(d.getUTCDate() + 7);
+  else if (repeat === 'monthly') {
+    const day = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+    d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+  } else if (repeat === 'weekdays') {
+    // أيام العمل في السعودية: الأحد إلى الخميس
+    do { d.setUTCDate(d.getUTCDate() + 1); } while ([5, 6].includes(d.getUTCDay()));
+  }
+  return d.toISOString().slice(0, 10);
+}
 
 async function exists(db, table, id) {
   if (!id) return null;
@@ -22,10 +40,10 @@ export async function createTask(db, input, actor, source = 'owner') {
   const status = oneOf(input.status, TASK_STATUS, 'inbox');
   const priority = [1, 2, 3, 4].includes(Number(input.priority)) ? Number(input.priority) : 2;
   const res = await db.prepare(
-    `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, done_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat, done_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(spaceId, projectId, title, optStr(input.notes), status, priority, dateOrNull(input.due),
-      await exists(db, 'agents', intOrNull(input.agent_id)), source,
+      await exists(db, 'agents', intOrNull(input.agent_id)), source, oneOf(input.repeat, REPEAT, null),
       status === 'done' ? new Date().toISOString() : null).run();
   const id = res.meta.last_row_id;
   await log(db, actor, 'task.create', title, `task:${id}`);
@@ -47,14 +65,26 @@ export async function updateTask(db, id, patch, actor) {
   if ('project_id' in patch) next.project_id = await exists(db, 'projects', intOrNull(patch.project_id));
   if ('space_id' in patch) next.space_id = await exists(db, 'spaces', intOrNull(patch.space_id));
   if ('agent_id' in patch) next.agent_id = await exists(db, 'agents', intOrNull(patch.agent_id));
+  if ('repeat' in patch) next.repeat = oneOf(patch.repeat, REPEAT, null);
   if (next.status === 'done' && cur.status !== 'done') next.done_at = new Date().toISOString();
   if (next.status !== 'done') next.done_at = null;
 
   await db.prepare(
     `UPDATE tasks SET title = ?, notes = ?, status = ?, priority = ?, due = ?, project_id = ?, space_id = ?,
-       agent_id = ?, done_at = ?, updated_at = datetime('now') WHERE id = ?`)
+       agent_id = ?, repeat = ?, done_at = ?, updated_at = datetime('now') WHERE id = ?`)
     .bind(next.title, next.notes, next.status, next.priority, next.due, next.project_id, next.space_id,
-      next.agent_id, next.done_at, id).run();
+      next.agent_id, next.repeat, next.done_at, id).run();
+  // مهمة متكررة أُنجزت: تنتقل صفة التكرار إلى نسخة جديدة بالموعد التالي
+  if (next.status === 'done' && cur.status !== 'done' && next.repeat) {
+    await db.batch([
+      db.prepare('UPDATE tasks SET repeat = NULL WHERE id = ?').bind(id),
+      db.prepare(
+        `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat)
+         VALUES (?, ?, ?, ?, 'next', ?, ?, ?, 'repeat', ?)`)
+        .bind(next.space_id, next.project_id, next.title, next.notes, next.priority,
+          nextDue(cur.due, next.repeat), next.agent_id, next.repeat),
+    ]);
+  }
   if (next.status !== cur.status) {
     await log(db, actor, `task.${next.status}`, next.title, `task:${id}`);
   } else {
