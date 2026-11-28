@@ -1,0 +1,8 @@
+[
+  { "date": "2026-11-28", "ar": "صفحة «ما الجديد»: سجل بكل تحديث يصل المنصة.", "en": "“What’s new”: a log of every update that reaches the platform." },
+  { "date": "2026-11-28", "ar": "صفحة «الأنظمة»: ربط Cloudflare (النطاقات والمواقع وإعادة النشر) ومنصة نُبل وابتكار (مهام اليوم والمتابعات والمحتوى).", "en": "Systems page: Cloudflare (domains, sites, redeploy) and the Nubl & Ebtikar platform (today’s tasks, follow-ups, content)." },
+  { "date": "2026-11-28", "ar": "ربط حسابات Google المتعددة: التقويم والبريد قراءةً وكتابة، وموعد جديد وتحويل الرسالة إلى مهمة.", "en": "Multiple Google accounts: calendar and mail, read and write; new events and mail-to-task." },
+  { "date": "2026-11-28", "ar": "التحقق بخطوتين وخزنة مشفّرة لمفاتيح الذكاء.", "en": "Two-step verification and an encrypted vault for AI keys." },
+  { "date": "2026-11-28", "ar": "التكرار، الأجندة، البحث بـ Ctrl+K، قوالب الوكلاء وتقاريرهم، المساعد، الهوكات الصادرة، مفاتيح API، والتصدير.", "en": "Repeat tasks, agenda, Ctrl+K search, agent templates and reports, the assistant, outbound hooks, API keys and export." },
+  { "date": "2026-11-28", "ar": "انطلاق مركز القيادة على eyax.win: المهام والمشاريع والوكلاء والمدار ثلاثي الأبعاد.", "en": "The command centre goes live on eyax.win: tasks, projects, agents and the 3D orbit." }
+]

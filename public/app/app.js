@@ -53,6 +53,7 @@ const T = {
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
     keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    whats_new: 'ما الجديد', no_news: 'لا تحديثات مسجّلة بعد.',
     systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
     cf_token: 'رمز Cloudflare API', hub_key: 'مفتاح منصة نُبل وابتكار', sys_none: 'لم تربط نظاماً بعد. أضف المفاتيح من «المزيد» ← ربط الأنظمة.',
     zones: 'النطاقات', sites: 'المواقع (Pages)', workers: 'العمّال (Workers)', redeploy: 'إعادة نشر', deploy_started: 'بدأ النشر',
@@ -114,6 +115,7 @@ const T = {
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
     keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    whats_new: 'What’s new', no_news: 'No updates logged yet.',
     systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
     cf_token: 'Cloudflare API token', hub_key: 'Nubl & Ebtikar platform key', sys_none: 'No system connected yet. Add keys under More → Connect systems.',
     zones: 'Domains', sites: 'Sites (Pages)', workers: 'Workers', redeploy: 'Redeploy', deploy_started: 'Deployment started',
@@ -180,6 +182,7 @@ const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e)
 
 async function refresh() {
   const next = await api('GET', 'state');
+  if (!news) await loadNews();
   if (showArchive) next.archive = (await api('GET', 'tasks')).tasks;
   S = next;
   render();
@@ -370,7 +373,7 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px"><button class="btn sm" data-act="search">${t('search')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -646,6 +649,19 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S) { e.preventDefault(); palette(); }
 });
 
+// سجل التحديثات: ملف ثابت يُنشر مع كل إصدار
+let news = null;
+async function loadNews() {
+  if (news) return news;
+  try {
+    const res = await fetch('/app/changelog.json', { cache: 'no-cache' });
+    const list = res.ok ? await res.json() : [];
+    news = Array.isArray(list) ? list.filter((n) => n && /^\d{4}-\d{2}-\d{2}$/.test(n.date)) : [];
+  } catch { news = []; }
+  return news;
+}
+const newsUnread = () => Boolean(news && news.length > Number(store.get('ex_news') || 0));
+
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (view === 'more') render(); });
 
@@ -787,6 +803,14 @@ const ACT = {
     if (!m) return;
     await api('POST', 'tasks', { title: m.subject, notes: `${m.from}\n${m.link}`, status: 'inbox' });
     toast(t('saved')); await refresh();
+  },
+  async news() {
+    const s = sheet(t('whats_new'), [], {}, {});
+    const list = await loadNews();
+    store.set('ex_news', String(list.length));
+    $('h2', s).insertAdjacentHTML('afterend', list.length
+      ? `<ul class="feed">${list.map((n) => `<li><time>${esc(fmtDate(n.date))}</time><span>${esc(n[lang] || n.ar)}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${t('no_news')}</p>`);
   },
   'sys-refresh': (_, el) => loadSystem(el.dataset.key, true),
   async 'cf-deploy'(_, el) {

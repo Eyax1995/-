@@ -1,6 +1,6 @@
 // عامل الخدمة: يحفظ هيكل التطبيق ليفتح فوراً وبلا اتصال. بيانات /api لا تُخزَّن أبداً.
-const CACHE = 'eyax-shell-v5';
-const SHELL = ['/app/', '/app.css?v=5', '/app/app.js?v=5', '/vendor/scene.js', '/icons/icon.svg',
+const CACHE = 'eyax-shell-v6';
+const SHELL = ['/app/', '/app.css?v=6', '/app/app.js?v=6', '/vendor/scene.js', '/icons/icon.svg',
   '/fonts/readex-pro-arabic-wght-normal.woff2', '/fonts/readex-pro-latin-wght-normal.woff2',
   '/fonts/jetbrains-mono-latin-wght-normal.woff2'];
 
