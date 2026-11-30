@@ -1,6 +1,6 @@
 // اختبارات ربط Google بمحاكي لخدماته (fetch مزيّف)
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as G from '../functions/_lib/google.js';
 import { applyAny } from '../functions/_lib/actions.js';
 import { runAgent } from '../functions/_lib/agents.js';
@@ -19,7 +19,7 @@ function d1(sqlite) {
 }
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec("CREATE TABLE IF NOT EXISTS x(a)");
-for (const f of ['0001_init.sql', '0002_platform.sql', '0003_totp.sql']) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
+for (const f of readdirSync(new URL('../migrations/', import.meta.url)).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
 sqlite.exec("INSERT INTO spaces (name_ar, name_en) VALUES ('شخصي', 'Personal'), ('عمل', 'Work'); INSERT INTO agents (name, kind, autonomy) VALUES ('عام', 'ai', 'act'), ('عمل', 'ai', 'propose'); UPDATE agents SET space_id = 2 WHERE id = 2;");
 sqlite.exec("INSERT INTO proposals (agent_id, kind, payload, status) VALUES (1, 'create_task', '{\"title\":\"قديم\"}', 'pending')");
 sqlite.exec(readFileSync(new URL('../migrations/0004_google.sql', import.meta.url), 'utf8'));

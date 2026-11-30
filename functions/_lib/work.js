@@ -22,6 +22,15 @@ export function nextDue(due, repeat, now = today()) {
   return d.toISOString().slice(0, 10);
 }
 
+// خطوات المهمة: حتى 30 خطوة، نص كل خطوة حتى 200 حرف. تُحفظ JSON أو NULL إن كانت فارغة
+export function cleanChecklist(v) {
+  let list = v;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+  if (!Array.isArray(list)) return null;
+  const items = list.map((x) => ({ t: str(typeof x === 'string' ? x : x?.t, 200), d: x?.d ? 1 : 0 })).filter((x) => x.t).slice(0, 30);
+  return items.length ? JSON.stringify(items) : null;
+}
+
 async function exists(db, table, id) {
   if (!id) return null;
   const row = await db.prepare(`SELECT id FROM ${table} WHERE id = ?`).bind(id).first();
@@ -40,11 +49,11 @@ export async function createTask(db, input, actor, source = 'owner') {
   const status = oneOf(input.status, TASK_STATUS, 'inbox');
   const priority = [1, 2, 3, 4].includes(Number(input.priority)) ? Number(input.priority) : 2;
   const res = await db.prepare(
-    `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat, done_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat, done_at, checklist)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(spaceId, projectId, title, optStr(input.notes), status, priority, dateOrNull(input.due),
       await exists(db, 'agents', intOrNull(input.agent_id)), source, oneOf(input.repeat, REPEAT, null),
-      status === 'done' ? new Date().toISOString() : null).run();
+      status === 'done' ? new Date().toISOString() : null, cleanChecklist(input.checklist)).run();
   const id = res.meta.last_row_id;
   await log(db, actor, 'task.create', title, `task:${id}`);
   return id;
@@ -66,23 +75,26 @@ export async function updateTask(db, id, patch, actor) {
   if ('space_id' in patch) next.space_id = await exists(db, 'spaces', intOrNull(patch.space_id));
   if ('agent_id' in patch) next.agent_id = await exists(db, 'agents', intOrNull(patch.agent_id));
   if ('repeat' in patch) next.repeat = oneOf(patch.repeat, REPEAT, null);
+  if ('checklist' in patch) next.checklist = cleanChecklist(patch.checklist);
   if (next.status === 'done' && cur.status !== 'done') next.done_at = new Date().toISOString();
   if (next.status !== 'done') next.done_at = null;
 
   await db.prepare(
     `UPDATE tasks SET title = ?, notes = ?, status = ?, priority = ?, due = ?, project_id = ?, space_id = ?,
-       agent_id = ?, repeat = ?, done_at = ?, updated_at = datetime('now') WHERE id = ?`)
+       agent_id = ?, repeat = ?, done_at = ?, checklist = ?, updated_at = datetime('now') WHERE id = ?`)
     .bind(next.title, next.notes, next.status, next.priority, next.due, next.project_id, next.space_id,
-      next.agent_id, next.repeat, next.done_at, id).run();
+      next.agent_id, next.repeat, next.done_at, next.checklist ?? null, id).run();
   // مهمة متكررة أُنجزت: تنتقل صفة التكرار إلى نسخة جديدة بالموعد التالي
   if (next.status === 'done' && cur.status !== 'done' && next.repeat) {
     await db.batch([
       db.prepare('UPDATE tasks SET repeat = NULL WHERE id = ?').bind(id),
       db.prepare(
-        `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat)
-         VALUES (?, ?, ?, ?, 'next', ?, ?, ?, 'repeat', ?)`)
+        `INSERT INTO tasks (space_id, project_id, title, notes, status, priority, due, agent_id, source, repeat, checklist)
+         VALUES (?, ?, ?, ?, 'next', ?, ?, ?, 'repeat', ?, ?)`)
         .bind(next.space_id, next.project_id, next.title, next.notes, next.priority,
-          nextDue(cur.due, next.repeat), next.agent_id, next.repeat),
+          nextDue(cur.due, next.repeat), next.agent_id, next.repeat,
+          // النسخة التالية تبدأ بخطوات غير مشطوبة
+          cleanChecklist(JSON.parse(next.checklist || '[]').map((x) => ({ t: x.t, d: 0 })))),
     ]);
   }
   if (next.status !== cur.status) {
