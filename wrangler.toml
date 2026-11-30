@@ -15,3 +15,11 @@ migrations_dir = "migrations"
 #   CRON_KEY           مفتاح نبضة الجدولة (نفسه في عامل الجدولة)
 #   ANTHROPIC_API_KEY  مفتاح Claude لوكلاء الذكاء
 #   CLAUDE_MODEL       اختياري: لاستبدال النموذج الافتراضي
+
+# بيئة المعاينة (فروع غير main): قاعدة منفصلة حتى لا تمس التجارب بيانات eyax.win
+[env.preview]
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "eyax-os-preview"
+database_id = "a1f79f96-42d6-409c-b7d8-d58a831771f7"
+migrations_dir = "migrations"
