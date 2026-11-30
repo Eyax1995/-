@@ -1,0 +1,1038 @@
+// EYAX OS — واجهة مركز القيادة (بلا خطوة بناء)
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* تجاهل */ } } };
+
+// ——— اللغة ———
+const T = {
+  ar: {
+    command: 'القيادة', tasks: 'المهام', projects: 'المشاريع', agents: 'الوكلاء', approvals: 'الموافقات', more: 'المزيد',
+    links: 'الربط', spaces: 'المساحات', settings: 'الإعدادات', public_page: 'الصفحة العامة',
+    hello: 'أهلاً', open: 'مفتوحة', today: 'اليوم', overdue: 'متأخرة', pending: 'بانتظار قرارك',
+    now: 'الآن', nothing_now: 'لا شيء عاجل. الوارد والتالي في صفحة المهام.', feed: 'ما جرى', no_feed: 'لا أحداث بعد.',
+    orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
+    add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
+    inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
+    every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
+    rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
+    no_ai: 'وكلاء الذكاء متوقفون: لم يُضبط مفتاح Claude في الخادم. وكيل القواعد «الراصد» يعمل.',
+    no_cron: 'الجدولة الآلية غير مفعّلة بعد: الوكلاء يعملون عند الضغط على «شغّل الآن» فقط.',
+    approve: 'موافق', reject: 'رفض', no_props: 'لا مقترحات بانتظارك.', p_create: 'مهمة جديدة', p_update: 'تعديل',
+    title: 'العنوان', notes: 'ملاحظات', status: 'الحالة', priority: 'الأولوية', due: 'الموعد', project: 'المشروع',
+    space: 'المساحة', none: '— بلا —', assignee: 'الوكيل المسؤول', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف',
+    confirm_delete: 'حذف نهائي؟ لا يمكن التراجع.', saved: 'تم الحفظ', deleted: 'حُذف',
+    task: 'مهمة', p1: 'عاجلة', p2: 'عادية', p3: 'منخفضة', p4: 'يوماً ما',
+    summary: 'وصف مختصر', visibility: 'الظهور', private: 'خاص', public: 'علني', url: 'رابط',
+    idea: 'فكرة', active: 'نشط', paused: 'متوقف',
+    name: 'الاسم', role: 'الدور', kind: 'النوع', mission: 'المهمة التي يؤديها', frequency: 'كل كم دقيقة',
+    autonomy: 'الصلاحية', enabled: 'مفعّل', scope: 'النطاق', all_spaces: 'كل المساحات', color: 'اللون',
+    links_h: 'منصاتك وأنظمتك', links_empty: 'أضف روابط منصاتك لتفتحها من هنا.', new_link: 'رابط جديد', note: 'ملاحظة',
+    hooks_h: 'استقبال المهام من أي نظام', hooks_help: 'كل مفتاح يعطيك رابطاً. أي نظام يرسل إليه POST بعنوان المهمة فتدخل الوارد.',
+    new_hook: 'مفتاح استقبال جديد', hook_once: 'انسخ الرابط الآن: لن يظهر مرة أخرى.', uses: 'استخدام', copy: 'نسخ', copied: 'نُسخ',
+    new_space: 'مساحة جديدة', name_ar: 'الاسم بالعربية', name_en: 'الاسم بالإنجليزية',
+    language: 'اللغة', password: 'كلمة المرور', cur_pass: 'الحالية', new_pass: 'الجديدة (10 أحرف فأكثر)', change: 'تغيير',
+    logout: 'خروج', install: 'تثبيت التطبيق', install_ios: 'على iPhone: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+    login: 'دخول', login_h: 'مركز القيادة', login_p: 'أدخل كلمة المرور للمتابعة.',
+    setup_h: 'الإعداد الأول', setup_p: 'أدخل مفتاح الإعداد المضبوط في الخادم واختر كلمة مرور.', setup_key: 'مفتاح الإعداد',
+    owner: 'أنت', system: 'النظام', hook: 'نظام خارجي', error: 'تعذّر تنفيذ الطلب',
+    repeat: 'التكرار', r_none: 'لا يتكرر', daily: 'يومياً', weekdays: 'أيام العمل', weekly: 'أسبوعياً', monthly: 'شهرياً',
+    board: 'اللوحة', agenda: 'الأجندة', no_date: 'بلا موعد', tomorrow: 'غداً', nothing_due: 'لا مواعيد في الأسبوعين القادمين.',
+    search: 'بحث', search_ph: 'ابحث في المهام والمشاريع والوكلاء…', no_results: 'لا نتائج',
+    ask_ph: 'اطلب من مساعدك: «أضف مهمة…»، «ما المتأخر عندي؟»', ask: 'نفّذ', ask_off: 'يعمل المساعد بعد ضبط مفتاح Claude في الخادم.',
+    thinking: 'يعمل على طلبك…', templates: 'من قالب', pick_template: 'اختر قالب وكيل', web: 'البحث في الويب', web_on: 'مسموح', web_off: 'ممنوع',
+    reports: 'تقارير الوكلاء', no_reports: 'لا تقارير بعد. الوكلاء يكتبونها عند الحاجة.',
+    out_h: 'هوكات صادرة', out_help: 'كل حدث (مهمة أُضيفت أو أُنجزت، مقترح، تقرير) يُرسل موقّعاً إلى رابطك: Make، Zapier، n8n، أو خادمك.',
+    new_out: 'هوك صادر جديد', events: 'الأحداث (مثال: task.*,report.create أو * للكل)', secret_once: 'سر التوقيع (HMAC-SHA256 في الترويسة x-eyax-signature). انسخه الآن: لن يظهر مرة أخرى.',
+    resume: 'تفعيل', pause: 'إيقاف', failing: 'متعثر',
+    tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
+    new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
+    export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
+    twofa: 'التحقق بخطوتين', twofa_on: 'مفعّل', twofa_off: 'غير مفعّل', enable: 'تفعيل', disable: 'إيقاف',
+    twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
+    open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
+    keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    social: 'التواصل', soc_h: 'منصات التواصل', soc_none: 'أضف مفتاح محرّك النشر (Zernio) من «المزيد» ← ربط الأنظمة، ثم اربط حساباتك.', zernio_key: 'مفتاح محرّك النشر (Zernio)',
+    soc_accounts: 'حساباتي', soc_connect: 'ربط حساب', soc_pick: 'اختر المنصة', soc_no_accounts: 'لا حسابات مربوطة بعد.', soc_compose: 'منشور جديد', caption: 'النص',
+    media_url: 'رابط صورة أو فيديو (https، اختياري)', media_kind: 'نوع الوسائط', image: 'صورة', video: 'فيديو', when: 'موعد النشر (اتركه فارغاً للنشر الآن)',
+    publish_now: 'انشر الآن', schedule: 'جدولة', soc_posts: 'المنشورات', soc_no_posts: 'لا منشورات بعد.', confirm_publish: 'سيُنشر هذا علناً باسمك على الحسابات المختارة. متابعة؟',
+    cancel_post: 'إلغاء الجدولة', move_to: 'انقل إلى', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
+    st_draft: 'مسودة', st_sending: 'يُرسل', st_scheduled: 'مجدول', st_publishing: 'قيد النشر', st_published: 'منشور', st_partial: 'منشور جزئياً', st_failed: 'فشل', st_cancelled: 'ملغى', st_pending: 'بانتظار',
+    whats_new: 'ما الجديد', no_news: 'لا تحديثات مسجّلة بعد.',
+    systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
+    cf_token: 'رمز Cloudflare API', hub_key: 'مفتاح منصة نُبل وابتكار', sys_none: 'لم تربط نظاماً بعد. أضف المفاتيح من «المزيد» ← ربط الأنظمة.',
+    zones: 'النطاقات', sites: 'المواقع (Pages)', workers: 'العمّال (Workers)', redeploy: 'إعادة نشر', deploy_started: 'بدأ النشر',
+    confirm_deploy: 'إعادة نشر هذا الموقع الآن من فرع الإنتاج؟', hub_tasks: 'مهامي المستحقة', hub_follow: 'متابعات العملاء', hub_content: 'محتوى مجدول',
+    open_n: 'مفتوحة', loading: 'جارٍ التحميل…', refresh: 'تحديث', nothing: 'لا شيء',
+    g_h: 'حسابات Google', g_help: 'اربط كل حساباتك (شخصية وعمل). لكل حساب اسم ومساحة، والوكلاء يرون حسابات مساحتهم. الصلاحية: التقويم والبريد وDrive قراءةً وكتابة.',
+    g_client: 'عميل OAuth', g_id: 'معرّف العميل (Client ID)', g_secret: 'سر العميل (Client secret)', g_redirect: 'رابط إعادة التوجيه المعتمد (ضعه في Google Cloud):',
+    g_connect: 'ربط حساب', g_label: 'اسم الحساب عندك (مثال: شخصي، التسويق)', g_need_client: 'أدخل معرّف العميل وسرّه أولاً.', g_reconnect: 'يحتاج إعادة ربط',
+    g_today: 'اليوم في Google', g_events: 'المواعيد', g_mail: 'بريد غير مقروء', g_none_events: 'لا مواعيد اليوم ولا غداً.', g_none_mail: 'لا بريد جديد.',
+    g_loading: 'جارٍ جلب المواعيد والبريد…', to_task: '← مهمة', new_event: 'موعد جديد', account: 'الحساب', starts: 'البداية', ends: 'النهاية', place: 'المكان',
+    p_event: 'موعد في التقويم', p_email: 'بريد للإرسال', all_day: 'طوال اليوم',
+    recovery_h: 'رموز الاسترداد', recovery_p: 'احفظها في مكان آمن الآن: لن تظهر مرة أخرى. كل رمز يدخلك مرة واحدة إن فقدت جوالك.',
+  },
+  en: {
+    command: 'Command', tasks: 'Tasks', projects: 'Projects', agents: 'Agents', approvals: 'Approvals', more: 'More',
+    links: 'Connect', spaces: 'Spaces', settings: 'Settings', public_page: 'Public page',
+    hello: 'Welcome', open: 'Open', today: 'Due today', overdue: 'Overdue', pending: 'Awaiting you',
+    now: 'Now', nothing_now: 'Nothing urgent. Inbox and next actions live under Tasks.', feed: 'Activity', no_feed: 'No activity yet.',
+    orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
+    add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
+    inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
+    empty_lane: 'Empty', new_project: 'New project', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
+    every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
+    rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
+    no_ai: 'AI agents are paused: no Claude key is set on the server. The rules agent still runs.',
+    no_cron: 'Scheduling is not enabled yet: agents only run when you press “Run now”.',
+    approve: 'Approve', reject: 'Reject', no_props: 'Nothing waiting for you.', p_create: 'New task', p_update: 'Change',
+    title: 'Title', notes: 'Notes', status: 'Status', priority: 'Priority', due: 'Due', project: 'Project',
+    space: 'Space', none: '— none —', assignee: 'Agent in charge', save: 'Save', cancel: 'Cancel', delete: 'Delete',
+    confirm_delete: 'Delete permanently? This cannot be undone.', saved: 'Saved', deleted: 'Deleted',
+    task: 'Task', p1: 'Urgent', p2: 'Normal', p3: 'Low', p4: 'Someday',
+    summary: 'Short summary', visibility: 'Visibility', private: 'Private', public: 'Public', url: 'Link',
+    idea: 'Idea', active: 'Active', paused: 'Paused',
+    name: 'Name', role: 'Role', kind: 'Type', mission: 'Mission', frequency: 'Run every (minutes)',
+    autonomy: 'Autonomy', enabled: 'Enabled', scope: 'Scope', all_spaces: 'All spaces', color: 'Colour',
+    links_h: 'Your platforms', links_empty: 'Add links to your platforms to open them from here.', new_link: 'New link', note: 'Note',
+    hooks_h: 'Receive tasks from any system', hooks_help: 'Each key gives you a URL. Any system that POSTs a task title to it lands in the inbox.',
+    new_hook: 'New inbound key', hook_once: 'Copy the URL now: it will not be shown again.', uses: 'uses', copy: 'Copy', copied: 'Copied',
+    new_space: 'New space', name_ar: 'Arabic name', name_en: 'English name',
+    language: 'Language', password: 'Password', cur_pass: 'Current', new_pass: 'New (10+ characters)', change: 'Change',
+    logout: 'Sign out', install: 'Install app', install_ios: 'On iPhone: Share, then “Add to Home Screen”.',
+    login: 'Sign in', login_h: 'Command centre', login_p: 'Enter your password to continue.',
+    setup_h: 'First-time setup', setup_p: 'Enter the setup key configured on the server and choose a password.', setup_key: 'Setup key',
+    owner: 'You', system: 'System', hook: 'External system', error: 'Request failed',
+    repeat: 'Repeat', r_none: 'Does not repeat', daily: 'Daily', weekdays: 'Workdays', weekly: 'Weekly', monthly: 'Monthly',
+    board: 'Board', agenda: 'Agenda', no_date: 'No date', tomorrow: 'Tomorrow', nothing_due: 'Nothing due in the next two weeks.',
+    search: 'Search', search_ph: 'Search tasks, projects and agents…', no_results: 'No results',
+    ask_ph: 'Ask your assistant: “add a task…”, “what is overdue?”', ask: 'Run', ask_off: 'The assistant works once a Claude key is set on the server.',
+    thinking: 'Working on it…', templates: 'From template', pick_template: 'Pick an agent template', web: 'Web search', web_on: 'Allowed', web_off: 'Not allowed',
+    reports: 'Agent reports', no_reports: 'No reports yet. Agents write them when there is something worth reading.',
+    out_h: 'Outbound hooks', out_help: 'Every event (task added or done, proposal, report) is sent signed to your URL: Make, Zapier, n8n or your own server.',
+    new_out: 'New outbound hook', events: 'Events (e.g. task.*,report.create or * for all)', secret_once: 'Signing secret (HMAC-SHA256 in the x-eyax-signature header). Copy it now: it will not be shown again.',
+    resume: 'Enable', pause: 'Pause', failing: 'failing',
+    tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
+    new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
+    export: 'Download a copy of my data', export_btn: 'Download',
+    twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
+    twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
+    open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
+    keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    social: 'Social', soc_h: 'Social media', soc_none: 'Add the publishing engine key (Zernio) under More → Connect systems, then connect your accounts.', zernio_key: 'Publishing engine key (Zernio)',
+    soc_accounts: 'My accounts', soc_connect: 'Connect account', soc_pick: 'Pick a platform', soc_no_accounts: 'No accounts connected yet.', soc_compose: 'New post', caption: 'Text',
+    media_url: 'Image or video URL (https, optional)', media_kind: 'Media type', image: 'Image', video: 'Video', when: 'Publish time (leave empty to publish now)',
+    publish_now: 'Publish now', schedule: 'Schedule', soc_posts: 'Posts', soc_no_posts: 'No posts yet.', confirm_publish: 'This will be published publicly under your name on the selected accounts. Continue?',
+    cancel_post: 'Cancel schedule', move_to: 'Move to', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
+    st_draft: 'Draft', st_sending: 'Sending', st_scheduled: 'Scheduled', st_publishing: 'Publishing', st_published: 'Published', st_partial: 'Partly published', st_failed: 'Failed', st_cancelled: 'Cancelled', st_pending: 'Pending',
+    whats_new: 'What’s new', no_news: 'No updates logged yet.',
+    systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
+    cf_token: 'Cloudflare API token', hub_key: 'Nubl & Ebtikar platform key', sys_none: 'No system connected yet. Add keys under More → Connect systems.',
+    zones: 'Domains', sites: 'Sites (Pages)', workers: 'Workers', redeploy: 'Redeploy', deploy_started: 'Deployment started',
+    confirm_deploy: 'Redeploy this site now from its production branch?', hub_tasks: 'My tasks due', hub_follow: 'Lead follow-ups', hub_content: 'Scheduled content',
+    open_n: 'open', loading: 'Loading…', refresh: 'Refresh', nothing: 'Nothing',
+    g_h: 'Google accounts', g_help: 'Connect all your accounts (personal and work). Each gets a name and a space; agents see the accounts of their space. Access: Calendar, Gmail and Drive, read and write.',
+    g_client: 'OAuth client', g_id: 'Client ID', g_secret: 'Client secret', g_redirect: 'Authorised redirect URI (add it in Google Cloud):',
+    g_connect: 'Connect account', g_label: 'Your name for this account (e.g. Personal, Marketing)', g_need_client: 'Enter the client ID and secret first.', g_reconnect: 'needs reconnecting',
+    g_today: 'Today in Google', g_events: 'Events', g_mail: 'Unread mail', g_none_events: 'Nothing today or tomorrow.', g_none_mail: 'No new mail.',
+    g_loading: 'Fetching events and mail…', to_task: '→ task', new_event: 'New event', account: 'Account', starts: 'Starts', ends: 'Ends', place: 'Location',
+    p_event: 'Calendar event', p_email: 'Email to send', all_day: 'All day',
+    recovery_h: 'Recovery codes', recovery_p: 'Save them somewhere safe now: they will not be shown again. Each one signs you in once if you lose your phone.',
+  },
+};
+let lang = store.get('ex_lang') === 'en' ? 'en' : 'ar';
+const t = (k) => T[lang][k] ?? k;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+const ICON = {
+  command: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/>',
+  tasks: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
+  projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
+  approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  social: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  systems: '<rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" stroke="#ECE8DF" stroke-width="1.6" transform="rotate(-24 16 16)"/><circle cx="16" cy="16" r="4.2" fill="#FF5A36"/><circle cx="27.6" cy="10.6" r="1.9" fill="#3DDC97"/></svg>';
+
+// ——— الخادم ———
+async function api(method, path, body) {
+  const res = await fetch(`/api/${path}`, {
+    method, credentials: 'same-origin',
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== 'login') { S = null; gate(); throw new Error(data.error || '401'); }
+  if (!res.ok) { const err = new Error(data.error || t('error')); err.data = data; throw err; }
+  return data;
+}
+
+let S = null;                       // حالة التطبيق كما أعادها الخادم
+let view = 'command';
+let filterSpace = 0;
+let showArchive = false;
+let taskMode = store.get('ex_mode') === 'agenda' ? 'agenda' : 'board';
+let scene = null;
+
+function toast(msg, bad) {
+  $('.toast')?.remove();
+  const el = document.createElement('div');
+  el.className = `toast${bad ? ' bad' : ''}`;
+  el.textContent = msg;
+  el.setAttribute('role', 'status');
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2600);
+}
+const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
+
+async function refresh() {
+  const next = await api('GET', 'state');
+  if (!news) await loadNews();
+  if (showArchive) next.archive = (await api('GET', 'tasks')).tasks;
+  S = next;
+  render();
+}
+
+// ——— مساعدات عرض ———
+const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const spaceName = (s) => (s ? (lang === 'ar' ? s.name_ar : s.name_en) : '');
+const spaceOf = (id) => S.spaces.find((s) => s.id === id);
+const projectOf = (id) => S.projects.find((p) => p.id === id);
+const isOpen = (x) => ['inbox', 'next', 'doing', 'waiting'].includes(x.status);
+const fmtDate = (d) => { if (!d) return ''; const [, m, dd] = d.split('-'); return `${dd}/${m}`; };
+const ago = (iso) => {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(`${iso.replace(' ', 'T')}Z`).getTime()) / 60000));
+  if (mins < 60) return `${mins}${t('min')}`;
+  if (mins < 1440) return `${Math.round(mins / 60)}${t('hr')}`;
+  return `${Math.round(mins / 1440)}${t('day')}`;
+};
+const everyLabel = (m) => `${t('every')} ${m < 60 ? `${m}${t('min')}` : m < 1440 ? `${Math.round(m / 60)}${t('hr')}` : `${Math.round(m / 1440)}${t('day')}`}`;
+function actor(a) {
+  if (a === 'owner') return t('owner');
+  if (a === 'system') return t('system');
+  if (a.startsWith('agent:')) return S.agents.find((x) => x.id === Number(a.slice(6)))?.name || t('agents');
+  return t('hook');
+}
+const FEED_VERB = {
+  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
+  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
+};
+
+const LANES = ['inbox', 'next', 'doing', 'waiting'];
+function taskRow(x, board) {
+  board = board === true;
+  const late = isOpen(x) && x.due && x.due < day();
+  const p = projectOf(x.project_id); const s = spaceOf(x.space_id);
+  const meta = [
+    p ? esc(p.title) : s ? esc(spaceName(s)) : '',
+    x.due ? `<span class="num ${late ? 'late' : ''}">${fmtDate(x.due)}</span>` : '',
+    x.priority === 1 ? `<span class="late">${t('p1')}</span>` : '',
+    x.repeat ? `<span>↻ ${t(x.repeat)}</span>` : '',
+    x.source !== 'owner' ? esc(actor(x.source)) : '',
+  ].filter(Boolean).join('<span>·</span>');
+  const mover = board ? `<select class="mv" data-move="${x.id}" aria-label="${t('move_to')}">${LANES.map((st) => `<option value="${st}" ${x.status === st ? 'selected' : ''}>${t(st)}</option>`).join('')}</select>` : '';
+  return `<div class="task p${x.priority} ${x.status === 'done' ? 'done' : ''} ${board ? 'drag' : ''}" ${board ? `draggable="true" data-task="${x.id}"` : ''}>
+    <button class="tick" data-act="tick" data-id="${x.id}" aria-label="${t('done')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <button class="body" data-act="task" data-id="${x.id}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ''}</button>${mover}
+  </div>`;
+}
+
+// ——— الصفحات ———
+const VIEWS = {
+  command() {
+    const open = S.tasks.filter(isOpen);
+    const d = day();
+    const today = open.filter((x) => x.due === d);
+    const overdue = open.filter((x) => x.due && x.due < d);
+    const now = open.filter((x) => x.status === 'doing' || (x.due && x.due <= d) || x.priority === 1)
+      .sort((a, b) => a.priority - b.priority).slice(0, 8);
+    const legend = S.spaces.map((s) => `<span><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</span>`).join('');
+    return `<header class="head"><div><p class="eyebrow">${new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1>${t('hello')}، ${esc(S.owner?.name || '')}</h1></div>
+        <button class="btn hot" data-act="new-task">+ ${t('task')}</button></header>
+      <section class="orbit" aria-label="${t('orbit_tag')}"><canvas id="orbit"></canvas>
+        <p class="tag eyebrow">${t('orbit_tag')}</p><div class="tip" id="tip" hidden></div>
+        <div class="legend">${legend}</div></section>
+      ${S.flags.ai ? `<form class="quick ask" data-form="ask"><input name="text" placeholder="${t('ask_ph')}" autocomplete="off" aria-label="${t('ask')}" enterkeyhint="send"><button class="btn hot">${t('ask')}</button></form>` : `<p class="hint">${t('ask_off')}</p>`}
+      <div class="stats">
+        <button class="stat" data-go="tasks"><b>${open.length}</b><span>${t('open')}</span></button>
+        <button class="stat" data-go="tasks"><b>${today.length}</b><span>${t('today')}</span></button>
+        <button class="stat ${overdue.length ? 'alert' : ''}" data-go="tasks"><b>${overdue.length}</b><span>${t('overdue')}</span></button>
+        <button class="stat ${S.proposals.length ? 'alert' : ''}" data-go="approvals"><b>${S.proposals.length}</b><span>${t('pending')}</span></button>
+      </div>
+      ${S.google.some((g) => g.status === 'ok') ? `<section class="gpanel"><div class="sec-h"><h2>${t('g_today')}</h2><button class="btn sm" data-act="new-event">+ ${t('new_event')}</button></div><div id="gtoday"><p class="hint">${t('g_loading')}</p></div></section>` : ''}
+      <div class="cols"><section><div class="sec-h"><h2>${t('now')}</h2></div>
+          ${now.length ? `<div class="tasks">${now.map(taskRow).join('')}</div>` : `<p class="empty">${t('nothing_now')}</p>`}</section>
+        <section><div class="sec-h"><h2>${t('feed')}</h2></div>
+          ${S.feed.length ? `<ul class="feed">${S.feed.slice(0, 14).map((f) => `<li><time>${ago(f.at)}</time><span><span class="who">${esc(actor(f.actor))} ${FEED_VERB[lang][f.kind] ?? ''}</span> ${esc(f.text)}</span></li>`).join('')}</ul>` : `<p class="empty">${t('no_feed')}</p>`}</section></div>`;
+  },
+
+  tasks() {
+    const inSpace = (x) => !filterSpace || x.space_id === filterSpace;
+    const chips = [`<button class="chip ${!filterSpace ? 'on' : ''}" data-space="0">${t('all')}</button>`,
+      ...S.spaces.map((s) => `<button class="chip ${filterSpace === s.id ? 'on' : ''}" data-space="${s.id}">${esc(spaceName(s))}</button>`)].join('');
+    const head = `<header class="head"><div><h1>${showArchive ? t('archive') : t('tasks')}</h1></div>
+      <button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></header>`;
+    if (showArchive) {
+      const closed = (S.archive || []).filter(inSpace);
+      return `${head}<div class="chips">${chips}</div>${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
+    }
+    const modes = `<div class="seg" role="tablist"><button class="${taskMode === 'board' ? 'on' : ''}" data-mode="board">${t('board')}</button><button class="${taskMode === 'agenda' ? 'on' : ''}" data-mode="agenda">${t('agenda')}</button></div>`;
+    const quick = `<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>`;
+    if (taskMode === 'agenda') {
+      const open = S.tasks.filter((x) => isOpen(x) && inSpace(x));
+      const d0 = day(); const groups = [];
+      const late = open.filter((x) => x.due && x.due < d0);
+      if (late.length) groups.push([t('overdue'), late, true]);
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(Date.now() + 3 * 3600e3 + i * 864e5).toISOString().slice(0, 10);
+        const rows = open.filter((x) => x.due === d);
+        if (!rows.length) continue;
+        const label = i === 0 ? t('today') : i === 1 ? t('tomorrow')
+          : new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+        groups.push([label, rows, false]);
+      }
+      const undated = open.filter((x) => !x.due && x.status !== 'inbox');
+      const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--hot)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
+      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>
+        <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
+        ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
+    }
+    const lanes = LANES.map((st) => {
+      const rows = S.tasks.filter((x) => x.status === st && inSpace(x));
+      return `<section class="lane" data-lane="${st}"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
+        <div class="tasks">${rows.map((x) => taskRow(x, true)).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
+    }).join('');
+    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div><div class="board">${lanes}</div>`;
+  },
+
+  projects() {
+    const cards = S.projects.map((p) => {
+      const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      const s = spaceOf(p.space_id);
+      return `<article class="card proj"><div class="between"><span class="eyebrow">${s ? `<i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}` : ''}</span>
+          <span class="badge ${p.visibility === 'public' ? 'pub' : ''}">${t(p.visibility)}</span></div>
+        <h3 style="margin-top:8px">${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="between"><span class="num eyebrow">${p.done}/${p.total} · ${pct}%</span><span class="badge">${t(p.status)}</span></div>
+        <div class="between" style="margin-top:12px"><span class="num eyebrow">${p.due ? fmtDate(p.due) : ''}</span>
+          <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></article>`;
+    }).join('');
+    return `<header class="head"><h1>${t('projects')}</h1><button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></header>
+      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}`;
+  },
+
+  agents() {
+    const cards = S.agents.map((a) => {
+      const s = spaceOf(a.space_id);
+      const last = a.last_run_at
+        ? `<div class="last"><span class="eyebrow num">${ago(a.last_run_at)} · ${esc(a.last_status || '')}</span><br>${esc(a.last_summary || '')}</div>`
+        : `<div class="last" style="color:var(--mute)">${t('never_ran')}</div>`;
+      return `<article class="card agent ${a.enabled ? '' : 'off'}"><div class="between"><div style="display:flex;gap:10px;align-items:center">
+            <i class="pulse" style="color:${esc(a.color)};background:${esc(a.color)}"></i><h3>${esc(a.name)}</h3></div>
+          <span class="badge ${a.enabled ? '' : 'hot'}">${a.enabled ? everyLabel(a.every_minutes) : t('off')}</span></div>
+        ${a.role ? `<p>${esc(a.role)}</p>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge">${t(a.kind)}</span>
+          <span class="badge ${a.autonomy === 'act' ? 'hot' : ''}">${a.autonomy === 'act' ? t('acts') : t('proposes')}</span>
+          <span class="badge">${s ? esc(spaceName(s)) : t('all_spaces')}</span></div>
+        ${last}<div class="actions"><button class="btn sm hot" data-act="run" data-id="${a.id}">${t('run_now')}</button>
+          <button class="btn sm" data-act="agent" data-id="${a.id}">${t('edit')}</button>
+          <button class="btn sm ghost" data-act="runs" data-id="${a.id}">${t('runs')}</button></div></article>`;
+    }).join('');
+    const reports = S.reports.map((r) => `<button class="item" data-act="report" data-id="${r.id}"><div class="t"><b>${esc(r.title)}</b><small>${esc(r.agent_name || '')} · <span class="num">${ago(r.created_at)}</span></small></div><span aria-hidden="true">‹</span></button>`).join('');
+    return `<header class="head"><h1>${t('agents')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="templates">${t('templates')}</button><button class="btn hot" data-act="new-agent">+ ${t('new_agent')}</button></div></header>
+      ${S.flags.ai ? '' : `<p class="note">${t('no_ai')}</p>`}${S.flags.cron ? '' : `<p class="note">${t('no_cron')}</p>`}
+      <div class="grid">${cards}</div>
+      <section style="margin-top:30px"><div class="sec-h"><h2>${t('reports')}</h2></div>
+        <div class="list">${reports || `<p class="empty">${t('no_reports')}</p>`}</div></section>`;
+  },
+
+  approvals() {
+    const rows = S.proposals.map((p) => {
+      const c = p.payload;
+      const gacc = S.google.find((g) => g.id === c.account_id);
+      const gname = esc(gacc ? gacc.label || gacc.email : '');
+      const change = p.kind === 'create_task' ? esc(c.title)
+        : p.kind === 'create_event' ? `${esc(c.summary)}<br><span class="num why">${esc(String(c.start).replace('T', ' '))} ← ${esc(String(c.end).slice(11))}</span> <span class="why">· ${gname}</span>`
+        : p.kind === 'social_post' ? `<div class="report" style="max-height:220px">${esc(c.caption)}</div><span class="why">${(c.account_ids || []).length} · ${c.scheduled_at ? esc(String(c.scheduled_at).replace('T', ' ')) : t('publish_now')}</span>`
+        : p.kind === 'send_email' ? `${esc(c.subject)}<br><span class="why">${gname} ← <span class="num">${esc(c.to)}</span></span><div class="report" style="margin-top:8px;max-height:200px">${esc(c.body)}</div>`
+        : `${esc(p.task_title || `#${c.task_id}`)} → ${[c.status && t(c.status), c.priority && t(`p${c.priority}`), c.due && fmtDate(c.due), c.notes_append && esc(c.notes_append)].filter(Boolean).join(' · ')}`;
+      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${{ create_task: t('p_create'), create_event: t('p_event'), send_email: t('p_email'), social_post: t('p_social') }[p.kind] || t('p_update')}</span>
+          <span class="eyebrow num">${ago(p.created_at)}</span></div>
+        <p class="what">${change}</p>${p.reason ? `<p class="why">${esc(p.reason)}</p>` : ''}
+        <div style="display:flex;gap:8px"><button class="btn sm hot" data-act="approve" data-id="${p.id}">${t('approve')}</button>
+          <button class="btn sm" data-act="reject" data-id="${p.id}">${t('reject')}</button></div></article>`;
+    }).join('');
+    return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
+  },
+
+  social() {
+    if (!S.vault.some((v) => v.name === 'zernio_key')) return `<header class="head"><h1>${t('soc_h')}</h1></header><p class="empty">${t('soc_none')}</p>`;
+    return `<header class="head"><h1>${t('soc_h')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="soc-connect">+ ${t('soc_connect')}</button><button class="btn hot" data-act="soc-compose">+ ${t('soc_compose')}</button></div></header>
+      <div id="soc"><p class="hint">${t('loading')}</p></div>`;
+  },
+
+  systems() {
+    const has = (n) => S.vault.some((v) => v.name === n);
+    const box = (id, title) => `<section style="margin-bottom:30px"><div class="sec-h"><h2>${title}</h2><button class="btn sm ghost" data-act="sys-refresh" data-key="${id}">${t('refresh')}</button></div><div id="sys-${id}"><p class="hint">${t('loading')}</p></div></section>`;
+    return `<header class="head"><h1>${t('systems')}</h1></header>
+      ${has('nubl_hub_key') ? box('hub', esc(spaceName(S.spaces[0]) || 'Nubl')) : ''}${has('cloudflare_token') ? box('cloudflare', 'Cloudflare') : ''}
+      ${has('nubl_hub_key') || has('cloudflare_token') ? '' : `<p class="empty">${t('sys_none')}</p>`}`;
+  },
+
+  more() {
+    const links = S.links.map((l) => `<div class="item"><div class="t"><b>${esc(l.name)}</b><small>${esc(l.note || l.url)}</small></div>
+      <div style="display:flex;gap:6px"><a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗</a>
+      <button class="btn sm ghost danger" data-act="del-link" data-id="${l.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('');
+    const hooks = S.hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small class="num">${h.uses} ${t('uses')}</small></div>
+      <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
+    const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
+      <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+      <div class="cols"><div style="display:grid;gap:26px;align-content:start">
+        <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
+          <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
+        <section><div class="sec-h"><h2>${t('hooks_h')}</h2><button class="btn sm" data-act="new-hook">+ ${t('new_hook')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('hooks_help')}</p><div class="list">${hooks}</div></section>
+        <section><div class="sec-h"><h2>${t('out_h')}</h2><button class="btn sm" data-act="new-out">+ ${t('new_out')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('out_help')}</p><div class="list">${S.out_hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small>${esc(h.events)} · ${esc(new URL(h.url).hostname)}${h.last_status != null ? ` · <span class="num">${h.last_status || '—'}</span>` : ''}${h.fails ? ` · <span style="color:var(--hot)">${t('failing')}</span>` : ''}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="toggle-out" data-id="${h.id}">${h.enabled ? t('pause') : t('resume')}</button><button class="btn sm ghost danger" data-act="del-out" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('')}</div></section>
+        <section><div class="sec-h"><h2>${t('tokens_h')}</h2><button class="btn sm" data-act="new-token">+ ${t('new_token')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('tokens_help')}</p><div class="list">${S.tokens.map((k) => `<div class="item"><div class="t"><b>${esc(k.name)}</b><small>${t(`scope_${k.scope}`)}${k.last_used_at ? ` · <span class="num">${ago(k.last_used_at)}</span>` : ''}</small></div>
+            <button class="btn sm ghost danger" data-act="del-token" data-id="${k.id}" aria-label="${t('delete')}">✕</button></div>`).join('')}</div></section>
+      </div><div style="display:grid;gap:26px;align-content:start">
+        <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
+        <section><div class="sec-h"><h2>${t('g_h')}</h2><button class="btn sm hot" data-act="g-connect">+ ${t('g_connect')}</button></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('g_help')}</p><div class="list">
+          ${S.google.map((g) => `<div class="item"><div class="t"><b>${esc(g.label || g.email)}</b><small>${esc(g.email)}${g.space_id ? ` · ${esc(spaceName(spaceOf(g.space_id)))}` : ''}${g.status !== 'ok' ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="g-edit" data-id="${g.id}">${t('edit')}</button></div></div>`).join('')}
+          <div class="item"><div class="t"><b>${t('g_client')}</b><small>${['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n)) ? `<span class="num">${esc(S.vault.find((v) => v.name === 'google_client_id').hint)}</span>` : t('not_set')}</small></div><button class="btn sm" data-act="g-client">${t('set')}</button></div>
+          </div><p class="hint">${t('g_redirect')}</p><code class="secret" style="margin-top:6px">${esc(location.origin)}/api/google/callback</code></section>
+        <section><div class="sec-h"><h2>${t('sys_h')}</h2><div style="display:flex;gap:6px"><button class="btn sm" data-go="social">${t('social')} ‹</button><button class="btn sm" data-go="systems">${t('systems')} ‹</button></div></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('sys_help')}</p><div class="list">
+          ${[['cloudflare_token', t('cf_token')], ['nubl_hub_key', t('hub_key')], ['zernio_key', t('zernio_key')]].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
+            return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : t('not_set')}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
+        <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
+          ${[['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
+            return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : id === 'anthropic' ? t('not_set') : t('soon')}</small></div>
+            <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
+        <section><div class="sec-h"><h2>${t('settings')}</h2></div><div class="list">
+          <div class="item"><div class="t"><b>${t('language')}</b></div><button class="btn sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
+          <div class="item"><div class="t"><b>${t('install')}</b><small>${t('install_ios')}</small></div><button class="btn sm" data-act="install" ${installEvent ? '' : 'hidden'}>${t('install')}</button></div>
+          <div class="item"><div class="t"><b>${t('export')}</b></div><button class="btn sm" data-act="export">${t('export_btn')}</button></div>
+          <div class="item"><div class="t"><b>${t('twofa')}</b><small style="color:${S.flags.totp ? 'var(--ok)' : 'var(--hot)'}">${S.flags.totp ? t('twofa_on') : t('twofa_off')}</small></div><button class="btn sm" data-act="twofa">${S.flags.totp ? t('disable') : t('enable')}</button></div>
+          <div class="item"><div class="t"><b>${t('password')}</b></div><button class="btn sm" data-act="password">${t('change')}</button></div>
+          <div class="item"><div class="t"><b>${t('logout')}</b></div><button class="btn sm danger" data-act="logout">${t('logout')}</button></div>
+        </div></section></div></div>`;
+  },
+};
+
+const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'social', 'systems', 'more'];
+function navHtml(items) {
+  return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
+}
+
+function render() {
+  if (!S) return;
+  scene?.dispose(); scene = null;
+  $('#root').innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="/app/">${MARK}<span>EYAX</span></a>
+      <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
+      <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
+    <main class="main" id="main">${VIEWS[view]()}</main>
+    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
+  if (view === 'command') { mountOrbit(); loadGoogle(); }
+  if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
+  if (view === 'social') loadSocial();
+}
+
+let soc = null;
+const stColor = (st) => ({ published: 'var(--ok)', scheduled: 'var(--sky)', failed: 'var(--hot)', partial: 'var(--warn)', cancelled: 'var(--dim)' }[st] || 'var(--warn)');
+async function loadSocial(force) {
+  if (!$('#soc')) return;
+  try {
+    if (force || !soc || Date.now() - soc.at > 60000) soc = { at: Date.now(), ...(await api('GET', 'social/overview')) };
+  } catch (e) { if ($('#soc')) $('#soc').innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const box = $('#soc');
+  if (!box) return;
+  const accs = soc.accounts.map((a) => `<div class="item"><div class="t"><b><i class="dot" style="background:${a.active && !a.reconnect ? 'var(--ok)' : 'var(--hot)'}"></i>${esc(a.name || a.username || a.platform)}</b><small>${esc(a.platform)}${a.username ? ` · <span class="num">@${esc(a.username)}</span>` : ''}${a.reconnect ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+    <button class="btn sm ghost danger" data-act="soc-disconnect" data-key="${esc(a.id)}" aria-label="${t('delete')}">✕</button></div>`).join('');
+  const posts = soc.posts.map((p) => `<article class="card"><div class="between"><span class="badge" style="color:${stColor(p.status)}">${t(`st_${p.status}`)}</span><span class="eyebrow num">${p.scheduled_at ? esc(new Date(p.scheduled_at).toLocaleString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ago(p.created_at)}</span></div>
+    <p style="margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc((p.caption || '').slice(0, 280))}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${p.targets.map((x) => { const r = p.results.find((y) => y.platform === x.platform); return r?.url ? `<a class="badge pub" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(x.platform)} ↗</a>` : `<span class="badge">${esc(x.platform)}</span>`; }).join('')}</div>
+    ${p.error ? `<p class="note" style="margin:10px 0 0">${esc(p.error)}</p>` : ''}
+    <div class="actions" style="display:flex;gap:6px;margin-top:12px">${p.provider_post_id ? `<button class="btn sm" data-act="soc-refresh" data-id="${p.id}">${t('refresh')}</button>` : ''}${p.status === 'scheduled' ? `<button class="btn sm danger" data-act="soc-cancel" data-id="${p.id}">${t('cancel_post')}</button>` : ''}</div></article>`).join('');
+  box.innerHTML = `<div class="cols"><section><div class="sec-h"><h2>${t('soc_posts')}</h2></div><div class="list">${posts || `<p class="empty">${t('soc_no_posts')}</p>`}</div></section>
+    <section><div class="sec-h"><h2>${t('soc_accounts')}</h2></div><div class="list">${accs || `<p class="empty">${t('soc_no_accounts')}</p>`}</div></section></div>`;
+}
+
+const sysCache = {};
+const stageColor = (st) => (st === 'success' ? 'var(--ok)' : st === 'failure' ? 'var(--hot)' : 'var(--warn)');
+const SYS = {
+  hub(d) {
+    const rows = (list, fn) => list.map(fn).join('') || `<p class="empty">${t('nothing')}</p>`;
+    return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"><div class="stat"><b>${d.tasks_open}</b><span>${t('open_n')}</span></div><div class="stat"><b>${d.followups.length}</b><span>${t('hub_follow')}</span></div><div class="stat"><b>${d.content.length}</b><span>${t('hub_content')}</span></div></div>
+      <div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('hub_tasks')}</p><div class="list">${rows(d.tasks, (x) => `<a class="item" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(x.title)}</b><small>${[x.number, x.client, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow ${x.due && x.due < d.today ? 'late' : ''}" ${x.due && x.due < d.today ? 'style="color:var(--hot)"' : ''}>${x.due ? fmtDate(x.due) : ''}</span></a>`)}</div></div>
+      <div><p class="eyebrow" style="margin-bottom:8px">${t('hub_follow')}</p><div class="list">${rows(d.followups, (x) => `<div class="item"><div class="t"><b>${esc(x.name)}</b><small>${[x.company, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.due ? fmtDate(x.due) : ''}</span></div>`)}</div>
+        <p class="eyebrow" style="margin:18px 0 8px">${t('hub_content')}</p><div class="list">${rows(d.content, (x) => `<div class="item"><div class="t"><b>${esc(x.title || x.platform)}</b><small>${[x.client, x.platform, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.date ? fmtDate(x.date) : ''}</span></div>`)}</div></div></div>`;
+  },
+  cloudflare(d) {
+    const err = (x) => `<p class="note">${esc(x.error)}</p>`;
+    const sites = d.pages.error ? err(d.pages) : d.pages.map((p) => `<div class="item"><div class="t"><b><i class="dot" style="background:${p.last ? stageColor(p.last.status) : 'var(--dim)'}"></i>${esc(p.domains[0] || p.name)}</b><small>${esc(p.name)}${p.last ? ` · <span class="num">${ago(p.last.at.replace('T', ' ').slice(0, 19))}</span> · ${esc(p.last.status || '')}${p.last.commit ? ` · ${esc(p.last.commit)}` : ''}` : ''}</small></div>${p.git ? `<button class="btn sm" data-act="cf-deploy" data-key="${esc(p.name)}">${t('redeploy')}</button>` : ''}</div>`).join('');
+    const zones = d.zones.error ? err(d.zones) : d.zones.map((z) => `<div class="item"><div class="t"><b><i class="dot" style="background:${z.status === 'active' ? 'var(--ok)' : 'var(--warn)'}"></i><span class="num">${esc(z.name)}</span></b></div><span class="eyebrow">${esc(z.status)}</span></div>`).join('');
+    const workers = d.workers.error ? err(d.workers) : d.workers.map((w) => `<div class="item"><div class="t"><b class="num">${esc(w.name)}</b></div></div>`).join('');
+    return `<div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('sites')}</p><div class="list">${sites}</div></div>
+      <div><p class="eyebrow" style="margin-bottom:8px">${t('zones')}</p><div class="list">${zones}</div><p class="eyebrow" style="margin:18px 0 8px">${t('workers')}</p><div class="list">${workers}</div></div></div>`;
+  },
+};
+async function loadSystem(id, force) {
+  if (!$(`#sys-${id}`)) return;
+  try {
+    if (force || !sysCache[id] || Date.now() - sysCache[id].at > 120000) sysCache[id] = { at: Date.now(), data: await api('GET', `systems/${id}`) };
+    if ($(`#sys-${id}`)) $(`#sys-${id}`).innerHTML = SYS[id](sysCache[id].data);
+  } catch (e) { if ($(`#sys-${id}`)) $(`#sys-${id}`).innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+}
+
+let gCache = null;
+const hhmm = (iso) => (iso && iso.length > 10 ? iso.slice(11, 16) : t('all_day'));
+async function loadGoogle() {
+  if (!$('#gtoday')) return;
+  try {
+    if (!gCache || Date.now() - gCache.at > 120000) gCache = { at: Date.now(), ...(await api('GET', 'google/today')) };
+  } catch (e) { if ($('#gtoday')) $('#gtoday').innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const box = $('#gtoday');
+  if (!box) return;
+  const d0 = day();
+  const ev = gCache.events.map((e) => `<a class="item" href="${esc(e.link || '#')}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(e.summary)}</b><small>${esc(e.account)}${e.location ? ` · ${esc(e.location)}` : ''}</small></div><span class="num eyebrow">${String(e.start).slice(0, 10) === d0 ? '' : `${fmtDate(String(e.start).slice(0, 10))} `}${esc(hhmm(e.start))}</span></a>`).join('');
+  const ml = gCache.mail.map((m, i) => `<div class="item"><a class="t" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><b>${esc(m.subject)}</b><small>${esc(m.from.replace(/<.*>/, '').trim() || m.from)} · ${esc(m.account)}</small></a><button class="btn sm" data-act="mail-task" data-id="${i + 1}">${t('to_task')}</button></div>`).join('');
+  box.innerHTML = `${gCache.errors.map((x) => `<p class="note">${esc(x.account)}: ${esc(x.error)}</p>`).join('')}<div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('g_events')}</p><div class="list">${ev || `<p class="empty">${t('g_none_events')}</p>`}</div></div>
+    <div><p class="eyebrow" style="margin-bottom:8px">${t('g_mail')}</p><div class="list">${ml || `<p class="empty">${t('g_none_mail')}</p>`}</div></div></div>`;
+}
+
+async function mountOrbit() {
+  const canvas = $('#orbit');
+  if (!canvas) return;
+  try {
+    const { mountScene } = await import('/vendor/scene.js');
+    if (!$('#orbit') || view !== 'command') return;
+    const projects = S.projects.map((p) => ({ ...p, open: p.total - p.done }));
+    const tip = $('#tip');
+    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: S.agents }, {
+      onHover(p, x, y) {
+        if (!p) { tip.hidden = true; return; }
+        tip.hidden = false; tip.textContent = `${p.title} · ${p.open}`;
+        tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+      },
+      onPick(p) { projectForm(projectOf(p.id)); },
+    });
+  } catch { /* بلا WebGL: تبقى اللوحة بلا مجسّم */ }
+}
+
+// ——— النماذج ———
+function sheet(title, fields, values, { onSave, onDelete, saveLabel } = {}) {
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  const input = (f) => {
+    const v = values?.[f.name] ?? f.value ?? '';
+    if (f.type === 'select') {
+      return `<select name="${f.name}">${f.options.map(([val, label]) => `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
+    }
+    if (f.type === 'textarea') return `<textarea name="${f.name}" ${f.required ? 'required' : ''}>${esc(v)}</textarea>`;
+    return `<input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.min ? `min="${f.min}"` : ''} ${f.minlength ? `minlength="${f.minlength}"` : ''} ${f.auto ? `autocomplete="${f.auto}"` : ''}>`;
+  };
+  const rows = [];
+  for (let i = 0; i < fields.length; i++) {
+    const f = fields[i];
+    const one = (x) => `<label class="field"><span>${esc(x.label)}</span>${input(x)}</label>`;
+    if (f.half && fields[i + 1]?.half) { rows.push(`<div class="row2">${one(f)}${one(fields[i + 1])}</div>`); i++; } else rows.push(one(f));
+  }
+  scrim.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${rows.join('')}
+    <div class="foot"><div>${onDelete ? `<button type="button" class="btn ghost danger" data-x="del">${t('delete')}</button>` : ''}</div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-x="close">${onSave ? t('cancel') : t('back')}</button>
+    ${onSave ? `<button class="btn hot">${saveLabel || t('save')}</button>` : ''}</div></div></form>`;
+  const close = () => { scrim.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.addEventListener('click', (e) => { if (e.target === scrim || e.target.dataset.x === 'close') close(); });
+  $('[data-x="del"]', scrim)?.addEventListener('click', guard(async () => {
+    if (!confirm(t('confirm_delete'))) return;
+    await onDelete(); close(); toast(t('deleted')); await refresh();
+  }));
+  $('form', scrim).addEventListener('submit', guard(async (e) => {
+    e.preventDefault();
+    if (!onSave) return close();
+    const data = Object.fromEntries(new FormData(e.target));
+    const keep = await onSave(data, scrim);
+    if (keep === 'keep') return;
+    close(); toast(t('saved')); await refresh();
+  }));
+  document.body.append(scrim);
+  $('input,textarea,select', scrim)?.focus();
+  return scrim;
+}
+
+const opt = (list, label, none = true) => [...(none ? [['', t('none')]] : []), ...list.map((x) => [x.id, label(x)])];
+const spaceOpts = () => opt(S.spaces, spaceName);
+
+function taskForm(x) {
+  sheet(x ? t('edit') : t('task'), [
+    { name: 'title', label: t('title'), required: true },
+    { name: 'status', label: t('status'), type: 'select', half: true, options: ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'].map((s) => [s, t(s)]) },
+    { name: 'priority', label: t('priority'), type: 'select', half: true, options: [1, 2, 3, 4].map((p) => [p, t(`p${p}`)]) },
+    { name: 'due', label: t('due'), type: 'date', half: true },
+    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => !['done', 'cancelled'].includes(p.status) || p.id === x?.project_id), (p) => p.title) },
+    { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
+    { name: 'agent_id', label: t('assignee'), type: 'select', half: true, options: opt(S.agents, (a) => a.name) },
+    { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
+    { name: 'notes', label: t('notes'), type: 'textarea' },
+  ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
+    onSave: (d) => (x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d)),
+    onDelete: x ? () => api('DELETE', `tasks/${x.id}`) : null,
+  });
+}
+
+function projectForm(x) {
+  sheet(x ? t('edit') : t('new_project'), [
+    { name: 'title', label: t('title'), required: true },
+    { name: 'summary', label: t('summary'), type: 'textarea' },
+    { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
+    { name: 'status', label: t('status'), type: 'select', half: true, options: ['idea', 'active', 'paused', 'done', 'cancelled'].map((s) => [s, t(s)]) },
+    { name: 'visibility', label: t('visibility'), type: 'select', half: true, options: [['private', t('private')], ['public', t('public')]] },
+    { name: 'due', label: t('due'), type: 'date', half: true },
+    { name: 'url', label: t('url'), type: 'url' },
+  ], x || { status: 'active', visibility: 'private' }, {
+    onSave: (d) => (x ? api('PUT', `projects/${x.id}`, d) : api('POST', 'projects', d)),
+    onDelete: x ? () => api('DELETE', `projects/${x.id}`) : null,
+  });
+}
+
+const TEMPLATES = [
+  { name: 'مخطِّط اليوم', role: 'يكتب خطة يومك كل صباح', every_minutes: 1440, color: '#F2B84B',
+    mission: 'اكتب لي موجز الصباح في تقرير: أهم ثلاث مهام لليوم بترتيب التنفيذ ولماذا، ما تأخر، وما يستحق في الأيام الثلاثة القادمة. إن كان الوارد مزدحماً فاقترح ما يُنقل إلى «التالي».' },
+  { name: 'مراجِع الأسبوع', role: 'مراجعة أسبوعية شاملة', every_minutes: 10080, color: '#7AA2FF',
+    mission: 'اكتب المراجعة الأسبوعية في تقرير: ما أُنجز، ما تعثّر ولماذا يبدو متعثراً، المشاريع التي بلا مهمة تالية، وثلاث أولويات مقترحة للأسبوع القادم.' },
+  { name: 'حارس المشاريع', role: 'لا مشروع بلا خطوة تالية', every_minutes: 720, color: '#3DDC97',
+    mission: 'افحص كل مشروع نشط. إن لم تكن له مهمة في «التالي» أو «جارية» فاقترح خطوة تالية محددة. نبّهني لأي مشروع اقترب موعده ومهامه المفتوحة كثيرة.' },
+  { name: 'فارز الوارد', role: 'يحوّل الوارد إلى مهام واضحة', every_minutes: 180, color: '#FF5A36',
+    mission: 'راجع الوارد فقط. لكل مهمة غامضة اقترح صياغة تبدأ بفعل، وأولوية، وموعداً إن كان واضحاً من النص. لا تلمس ما هو خارج الوارد.' },
+  { name: 'راصد السوق', role: 'يتابع ما يستجد في مجالي', every_minutes: 1440, color: '#C58BFF', web: 1,
+    mission: 'ابحث في الويب عن أهم ما استجد خلال اليوم في التسويق الرقمي وصناعة الإعلان في السعودية والخليج، واكتب تقريراً موجزاً بالمصادر. إن وجدت فرصة تستحق تحركاً فاقترحها مهمة.' },
+];
+
+function agentForm(x) {
+  sheet(x?.id ? t('edit') : t('new_agent'), [
+    { name: 'name', label: t('name'), required: true, half: true },
+    { name: 'role', label: t('role'), half: true },
+    { name: 'kind', label: t('kind'), type: 'select', half: true, options: [['ai', t('ai')], ['rules', t('rules')]] },
+    { name: 'space_id', label: t('scope'), type: 'select', half: true, options: [['', t('all_spaces')], ...S.spaces.map((s) => [s.id, spaceName(s)])] },
+    { name: 'mission', label: t('mission'), type: 'textarea' },
+    { name: 'every_minutes', label: t('frequency'), type: 'number', min: 15, half: true },
+    { name: 'autonomy', label: t('autonomy'), type: 'select', half: true, options: [['propose', t('proposes')], ['act', t('acts')]] },
+    { name: 'enabled', label: t('enabled'), type: 'select', half: true, options: [[1, t('enabled')], [0, t('off')]] },
+    { name: 'web', label: t('web'), type: 'select', half: true, options: [[0, t('web_off')], [1, t('web_on')]] },
+    { name: 'color', label: t('color'), type: 'color' },
+  ], { kind: 'ai', every_minutes: 360, autonomy: 'propose', enabled: 1, web: 0, color: '#7AA2FF', ...(x || {}) }, {
+    onSave: (d) => { d.enabled = d.enabled === '1'; d.web = d.web === '1'; return x?.id ? api('PUT', `agents/${x.id}`, d) : api('POST', 'agents', d); },
+    onDelete: x?.id ? () => api('DELETE', `agents/${x.id}`) : null,
+  });
+}
+
+function spaceForm(x) {
+  sheet(x ? t('edit') : t('new_space'), [
+    { name: 'name_ar', label: t('name_ar'), half: true }, { name: 'name_en', label: t('name_en'), half: true },
+    { name: 'visibility', label: t('visibility'), type: 'select', half: true, options: [['private', t('private')], ['public', t('public')]] },
+    { name: 'color', label: t('color'), type: 'color', half: true },
+  ], x || { visibility: 'private', color: '#FF5A36' }, {
+    onSave: (d) => (x ? api('PUT', `spaces/${x.id}`, d) : api('POST', 'spaces', d)),
+    onDelete: x ? () => api('DELETE', `spaces/${x.id}`) : null,
+  });
+}
+
+// يعرض قيمة سرية مرة واحدة داخل النافذة المفتوحة
+function once(scrim, title, note, value) {
+  $('form', scrim).innerHTML = `<h2>${esc(title)}</h2><p class="note">${esc(note)}</p><code class="secret">${esc(value)}</code>
+    <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+  $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(value).then(() => toast(t('copied')));
+  scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+}
+
+function palette() {
+  if ($('.palette')) return;
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim palette';
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t('search')}"><input type="search" placeholder="${t('search_ph')}" aria-label="${t('search')}" autocomplete="off"><div class="list" id="hits"></div></div>`;
+  const input = $('input', scrim); const hits = $('#hits', scrim);
+  const close = () => { scrim.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    const has = (v) => String(v || '').toLowerCase().includes(q);
+    const rows = !q ? [] : [
+      ...S.tasks.filter((x) => has(x.title) || has(x.notes)).map((x) => ['task', x.id, x.title, t(x.status)]),
+      ...S.projects.filter((x) => has(x.title) || has(x.summary)).map((x) => ['project', x.id, x.title, t('projects')]),
+      ...S.agents.filter((x) => has(x.name) || has(x.role)).map((x) => ['agent', x.id, x.name, t('agents')]),
+      ...S.reports.filter((x) => has(x.title)).map((x) => ['report', x.id, x.title, t('reports')]),
+    ].slice(0, 12);
+    hits.innerHTML = rows.map(([act, id, title, kind]) => `<button class="item" data-act="${act}" data-id="${id}"><div class="t"><b>${esc(title)}</b><small>${esc(kind)}</small></div></button>`).join('') || (q ? `<p class="empty">${t('no_results')}</p>` : '');
+  };
+  input.addEventListener('input', draw);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('.item', hits)?.click(); } });
+  scrim.addEventListener('click', (e) => { if (e.target === scrim || e.target.closest('[data-act]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(scrim);
+  input.focus();
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S) { e.preventDefault(); palette(); }
+});
+
+// سجل التحديثات: ملف ثابت يُنشر مع كل إصدار
+let news = null;
+async function loadNews() {
+  if (news) return news;
+  try {
+    const res = await fetch('/app/changelog.json', { cache: 'no-cache' });
+    const list = res.ok ? await res.json() : [];
+    news = Array.isArray(list) ? list.filter((n) => n && /^\d{4}-\d{2}-\d{2}$/.test(n.date)) : [];
+  } catch { news = []; }
+  return news;
+}
+const newsUnread = () => Boolean(news && news.length > Number(store.get('ex_news') || 0));
+
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (view === 'more') render(); });
+
+// ——— الأحداث ———
+const ACT = {
+  'new-task': () => taskForm(),
+  task: (id) => taskForm([...S.tasks, ...(S.archive || [])].find((x) => x.id === id)),
+  async tick(id) {
+    const x = [...S.tasks, ...(S.archive || [])].find((y) => y.id === id);
+    await api('PUT', `tasks/${id}`, { status: x.status === 'done' ? 'next' : 'done' });
+    await refresh();
+  },
+  async archive() {
+    showArchive = !showArchive;
+    if (showArchive) S.archive = (await api('GET', 'tasks')).tasks;
+    render();
+  },
+  'new-project': () => projectForm(),
+  project: (id) => projectForm(projectOf(id)),
+  'new-agent': () => agentForm(),
+  agent: (id) => agentForm(S.agents.find((a) => a.id === id)),
+  async run(id, btn) {
+    btn.disabled = true; btn.textContent = t('running');
+    const r = await api('POST', `agents/${id}/run`).finally(() => { btn.disabled = false; });
+    toast(r.summary || r.error || r.status, r.status === 'error');
+    await refresh();
+  },
+  async runs(id) {
+    const { runs } = await api('GET', `agents/${id}/runs`);
+    const s = sheet(t('runs'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', runs.length
+      ? `<ul class="feed">${runs.map((r) => `<li><time>${ago(r.started_at)}</time><span><span class="who">${esc(r.status)} · ${esc(r.trigger)}${r.tokens_out ? ` · <span class="num">${r.tokens_in + r.tokens_out}</span> tok` : ''}</span><br>${esc(r.summary || r.error || '')}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${t('never_ran')}</p>`);
+  },
+  async approve(id) { await api('POST', `proposals/${id}/approve`); toast(t('saved')); await refresh(); },
+  async reject(id) { await api('POST', `proposals/${id}/reject`); await refresh(); },
+  'new-link': () => sheet(t('new_link'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'url', label: t('url'), type: 'url', required: true }, { name: 'note', label: t('note') },
+  ], {}, { onSave: (d) => api('POST', 'links', d) }),
+  async 'del-link'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `links/${id}`); await refresh(); } },
+  'new-hook': () => sheet(t('new_hook'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'space_id', label: t('space'), type: 'select', options: spaceOpts() },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'hooks', d);
+      $('form', scrim).innerHTML = `<h2>${t('new_hook')}</h2><p class="note">${t('hook_once')}</p><code class="secret">${esc(r.url)}</code>
+        <code class="secret">curl -X POST '${esc(r.url)}' -H 'content-type: application/json' -d '{"title":"…"}'</code>
+        <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+      $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(r.url).then(() => toast(t('copied')));
+      scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+      return 'keep';
+    },
+  }),
+  async 'del-hook'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `hooks/${id}`); await refresh(); } },
+  templates() {
+    const s = sheet(t('pick_template'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="list">${TEMPLATES.map((tp, i) => `<button type="button" class="item" data-tpl="${i}"><div class="t"><b><i class="dot" style="background:${tp.color}"></i>${esc(tp.name)}</b><small>${esc(tp.role)} · ${everyLabel(tp.every_minutes)}${tp.web ? ` · ${t('web')}` : ''}</small></div><span aria-hidden="true">+</span></button>`).join('')}</div>`);
+    s.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tpl]');
+      if (!b) return;
+      s.remove(); agentForm({ ...TEMPLATES[Number(b.dataset.tpl)] });
+    });
+  },
+  async report(id) {
+    const { report } = await api('GET', `reports/${id}`);
+    const s = sheet(report.title, [], {}, { onDelete: () => api('DELETE', `reports/${id}`) });
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="report">${esc(report.body)}</div>`);
+  },
+  search: () => palette(),
+  'new-out': () => sheet(t('new_out'), [
+    { name: 'name', label: t('name'), required: true }, { name: 'url', label: t('url'), type: 'url', required: true },
+    { name: 'events', label: t('events'), value: '*' },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'outhooks', d);
+      once(scrim, t('new_out'), t('secret_once'), r.secret);
+      return 'keep';
+    },
+  }),
+  async 'toggle-out'(id) { const h = S.out_hooks.find((x) => x.id === id); await api('PUT', `outhooks/${id}`, { enabled: !h.enabled }); await refresh(); },
+  async 'del-out'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `outhooks/${id}`); await refresh(); } },
+  'new-token': () => sheet(t('new_token'), [
+    { name: 'name', label: t('name'), required: true },
+    { name: 'scope', label: t('autonomy'), type: 'select', options: [['read', t('scope_read')], ['write', t('scope_write')]] },
+  ], {}, {
+    async onSave(d, scrim) {
+      const r = await api('POST', 'tokens', d);
+      once(scrim, t('new_token'), t('token_once'), r.token);
+      return 'keep';
+    },
+  }),
+  async 'del-token'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `tokens/${id}`); await refresh(); } },
+  async export() {
+    const res = await fetch('/api/export', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(t('error'));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `eyax-os-${day()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  'new-space': () => spaceForm(),
+  space: (id) => spaceForm(spaceOf(id)),
+  lang() { lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); render(); },
+  async install() { await installEvent?.prompt(); installEvent = null; render(); },
+  password: () => sheet(t('password'), [
+    { name: 'current', label: t('cur_pass'), type: 'password', required: true, auto: 'current-password' },
+    { name: 'next', label: t('new_pass'), type: 'password', required: true, minlength: 10, auto: 'new-password' },
+  ], {}, { onSave: (d) => api('POST', 'password', d), saveLabel: t('change') }),
+  'g-client': () => sheet(t('g_client'), [
+    { name: 'id', label: t('g_id'), required: true, auto: 'off' },
+    { name: 'secret', label: t('g_secret'), type: 'password', required: true, auto: 'off' },
+  ], {}, { async onSave(d) { await api('POST', 'vault', { name: 'google_client_id', value: d.id }); await api('POST', 'vault', { name: 'google_client_secret', value: d.secret }); } }),
+  'g-connect'() {
+    if (!['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n))) { toast(t('g_need_client'), true); return ACT['g-client'](); }
+    return sheet(t('g_connect'), [
+      { name: 'label', label: t('g_label'), required: true }, { name: 'space', label: t('space'), type: 'select', options: spaceOpts() },
+    ], {}, { saveLabel: t('g_connect'), onSave(d) { location.href = `/api/google/connect?label=${encodeURIComponent(d.label)}&space=${encodeURIComponent(d.space)}`; return 'keep'; } });
+  },
+  'g-edit'(id) {
+    const g = S.google.find((x) => x.id === id);
+    sheet(g.email, [
+      { name: 'label', label: t('g_label') }, { name: 'space_id', label: t('space'), type: 'select', options: spaceOpts() },
+    ], g, { onSave: (d) => api('PUT', `google/${id}`, d), onDelete: () => api('DELETE', `google/${id}`) });
+  },
+  'new-event'() {
+    const ok = S.google.filter((g) => g.status === 'ok');
+    const base = new Date(Date.now() + 3 * 3600e3 + 3600e3); base.setUTCMinutes(0, 0, 0);
+    const iso = (d) => d.toISOString().slice(0, 16);
+    sheet(t('new_event'), [
+      { name: 'summary', label: t('title'), required: true },
+      { name: 'account_id', label: t('account'), type: 'select', options: ok.map((g) => [g.id, g.label || g.email]) },
+      { name: 'start', label: t('starts'), type: 'datetime-local', required: true, half: true }, { name: 'end', label: t('ends'), type: 'datetime-local', required: true, half: true },
+      { name: 'location', label: t('place') }, { name: 'description', label: t('notes'), type: 'textarea' },
+    ], { start: iso(base), end: iso(new Date(base.getTime() + 3600e3)) }, { async onSave(d) { await api('POST', 'google/event', d); gCache = null; } });
+  },
+  async 'mail-task'(n) {
+    const m = gCache?.mail[n - 1];
+    if (!m) return;
+    await api('POST', 'tasks', { title: m.subject, notes: `${m.from}\n${m.link}`, status: 'inbox' });
+    toast(t('saved')); await refresh();
+  },
+  async news() {
+    const s = sheet(t('whats_new'), [], {}, {});
+    const list = await loadNews();
+    store.set('ex_news', String(list.length));
+    $('h2', s).insertAdjacentHTML('afterend', list.length
+      ? `<ul class="feed">${list.map((n) => `<li><time>${esc(fmtDate(n.date))}</time><span>${esc(n[lang] || n.ar)}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${t('no_news')}</p>`);
+  },
+  'soc-connect'() {
+    const s = sheet(t('soc_pick'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="list">${(soc?.platforms || []).map((p) => `<button type="button" class="item" data-plat="${esc(p)}"><div class="t"><b>${esc(p)}</b></div><span aria-hidden="true">‹</span></button>`).join('')}</div>`);
+    s.addEventListener('click', guard(async (e) => {
+      const b = e.target.closest('[data-plat]');
+      if (!b) return;
+      const r = await api('GET', `social/connect?platform=${encodeURIComponent(b.dataset.plat)}`);
+      location.href = r.url;
+    }));
+  },
+  'soc-compose'() {
+    const ok = (soc?.accounts || []).filter((a) => a.active && !a.reconnect);
+    if (!ok.length) return toast(t('soc_no_accounts'), true);
+    const s = sheet(t('soc_compose'), [
+      { name: 'caption', label: t('caption'), type: 'textarea' },
+      { name: 'url', label: t('media_url'), type: 'url', half: true }, { name: 'kind', label: t('media_kind'), type: 'select', half: true, options: [['image', t('image')], ['video', t('video')]] },
+      { name: 'scheduled_at', label: t('when'), type: 'datetime-local' },
+    ], {}, {
+      saveLabel: t('publish_now'),
+      async onSave(d, scrim) {
+        const ids = [...scrim.querySelectorAll('input[name=acc]:checked')].map((x) => x.value);
+        if (!confirm(t('confirm_publish'))) return 'keep';
+        await api('POST', 'social/posts', { caption: d.caption, account_ids: ids, media: d.url ? [{ url: d.url, type: d.kind }] : [], scheduled_at: d.scheduled_at || undefined });
+        soc = null;
+      },
+    });
+    $('h2', s).insertAdjacentHTML('afterend', `<fieldset class="field" style="border:0;padding:0;margin:0"><span>${t('pick_accounts')}</span><div class="chips" style="flex-wrap:wrap;margin:0">${ok.map((a) => `<label class="chip pick"><input type="checkbox" name="acc" value="${esc(a.id)}"> ${esc(a.platform)}${a.username ? ` · @${esc(a.username)}` : ''}</label>`).join('')}</div></fieldset>`);
+    const when = $('input[name=scheduled_at]', s); const btn = $('.sheet .btn.hot', s);
+    when.addEventListener('input', () => { btn.textContent = when.value ? t('schedule') : t('publish_now'); });
+  },
+  async 'soc-refresh'(id) { await api('POST', `social/posts/${id}/refresh`); await loadSocial(true); },
+  async 'soc-cancel'(id) { if (confirm(t('confirm_delete'))) { await api('POST', `social/posts/${id}/cancel`); await loadSocial(true); } },
+  async 'soc-disconnect'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `social/accounts/${encodeURIComponent(el.dataset.key)}`); await loadSocial(true); } },
+  'sys-refresh': (_, el) => loadSystem(el.dataset.key, true),
+  async 'cf-deploy'(_, el) {
+    if (!confirm(t('confirm_deploy'))) return;
+    el.disabled = true;
+    await api('POST', 'systems/cloudflare/deploy', { project: el.dataset.key });
+    toast(t('deploy_started')); setTimeout(() => loadSystem('cloudflare', true), 4000);
+  },
+  'set-key': (_, el) => sheet(`${t('keys_h')} · ${el.dataset.key}`, [
+    { name: 'value', label: t('key_value'), type: 'password', required: true, auto: 'off' },
+  ], {}, { onSave: (d) => api('POST', 'vault', { name: el.dataset.key, value: d.value }) }),
+  async 'del-key'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `vault/${el.dataset.key}`); await refresh(); } },
+  twofa() {
+    if (S.flags.totp) {
+      return sheet(t('twofa'), [
+        { name: 'password', label: t('password'), type: 'password', required: true, auto: 'current-password' },
+        { name: 'code', label: t('code_or_recovery'), required: true, auto: 'one-time-code' },
+      ], {}, { onSave: (d) => api('POST', '2fa/disable', d), saveLabel: t('disable') });
+    }
+    return sheet(t('twofa'), [
+      { name: 'password', label: t('twofa_pass'), type: 'password', required: true, auto: 'current-password' },
+    ], {}, {
+      saveLabel: t('enable'),
+      async onSave(d, scrim) {
+        const r = await api('POST', '2fa/start', d);
+        const form = $('form', scrim);
+        form.innerHTML = `<h2>${t('twofa')}</h2><p style="color:var(--mute);font-size:14px">${t('twofa_scan')}</p>
+          <code class="secret">${esc(r.secret.match(/.{1,4}/g).join(' '))}</code>
+          <a class="btn" href="${esc(r.uri)}">${t('open_app')}</a>
+          <label class="field"><span>${t('code')}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+          <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-x="close">${t('cancel')}</button><button type="button" class="btn hot" id="verify">${t('enable')}</button></div></div>`;
+        $('#verify', scrim).onclick = guard(async () => {
+          const done = await api('POST', '2fa/enable', { code: $('input[name=code]', scrim).value });
+          form.innerHTML = `<h2>${t('recovery_h')}</h2><p class="note">${t('recovery_p')}</p>
+            <code class="secret">${done.recovery.map(esc).join('\n')}</code>
+            <div class="foot"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="cp">${t('copy')}</button><button type="button" class="btn hot" data-x="close">${t('save')}</button></div></div>`;
+          $('#cp', scrim).onclick = () => navigator.clipboard?.writeText(done.recovery.join('\n')).then(() => toast(t('copied')));
+          scrim.addEventListener('click', (e) => { if (e.target.dataset.x === 'close') refresh(); });
+        });
+        $('input[name=code]', scrim).focus();
+        return 'keep';
+      },
+    });
+  },
+  async logout() { await api('POST', 'logout'); S = null; gate(); },
+};
+
+document.addEventListener('click', guard(async (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) { view = go.dataset.go; showArchive = false; history.replaceState(null, '', `#${view}`); render(); window.scrollTo(0, 0); return; }
+  const mode = e.target.closest('[data-mode]');
+  if (mode) { taskMode = mode.dataset.mode; store.set('ex_mode', taskMode); render(); return; }
+  const chip = e.target.closest('[data-space]');
+  if (chip) { filterSpace = Number(chip.dataset.space); render(); return; }
+  const el = e.target.closest('[data-act]');
+  if (el && ACT[el.dataset.act]) await ACT[el.dataset.act](Number(el.dataset.id) || 0, el);
+}));
+// نقل مهمة بين أعمدة اللوحة: بالسحب والإفلات على الحاسب، وبقائمة صغيرة على الجوال
+async function moveTask(id, status) {
+  const x = S.tasks.find((y) => y.id === id);
+  if (!x || !LANES.includes(status) || x.status === status) return;
+  const was = x.status;
+  x.status = status; render();
+  try { await api('PUT', `tasks/${id}`, { status }); await refresh(); } catch (e) { x.status = was; render(); throw e; }
+}
+let dragId = 0;
+const clearDrop = () => document.querySelectorAll('.lane.drop').forEach((l) => l.classList.remove('drop'));
+document.addEventListener('dragstart', (e) => {
+  const el = e.target.closest?.('[data-task]');
+  if (!el) return;
+  dragId = Number(el.dataset.task); el.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId));
+});
+document.addEventListener('dragend', (e) => { dragId = 0; e.target.closest?.('[data-task]')?.classList.remove('dragging'); clearDrop(); });
+document.addEventListener('dragover', (e) => {
+  const lane = dragId && e.target.closest?.('[data-lane]');
+  if (!lane) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  if (!lane.classList.contains('drop')) { clearDrop(); lane.classList.add('drop'); }
+});
+document.addEventListener('drop', guard(async (e) => {
+  const lane = dragId && e.target.closest?.('[data-lane]');
+  if (!lane) return;
+  e.preventDefault(); const id = dragId; dragId = 0; clearDrop();
+  await moveTask(id, lane.dataset.lane);
+}));
+document.addEventListener('change', guard(async (e) => {
+  const sel = e.target.closest?.('[data-move]');
+  if (sel) await moveTask(Number(sel.dataset.move), sel.value);
+}));
+document.addEventListener('submit', guard(async (e) => {
+  if (e.target.dataset.form === 'ask') {
+    e.preventDefault();
+    const text = e.target.text.value.trim();
+    if (!text) return;
+    const btn = $('button', e.target);
+    btn.disabled = true; btn.textContent = t('thinking');
+    try {
+      const r = await api('POST', 'ask', { text });
+      await refresh();
+      const s = sheet(t('ask'), [], {}, {});
+      $('h2', s).insertAdjacentHTML('afterend', `<p class="eyebrow">${esc(text)}</p><div class="report">${esc(r.summary || r.error || r.status)}</div>`);
+    } finally { btn.disabled = false; btn.textContent = t('ask'); }
+    return;
+  }
+  if (e.target.dataset.form !== 'quick') return;
+  e.preventDefault();
+  const title = e.target.title.value.trim();
+  if (!title) return;
+  await api('POST', 'tasks', { title, space_id: filterSpace || undefined });
+  await refresh();
+  $('.quick input')?.focus();
+}));
+
+// ——— الدخول والإعداد ———
+async function gate() {
+  const st = await fetch('/api/status').then((r) => r.json()).catch(() => ({ setup: true, authed: false }));
+  if (st.authed) return refresh();
+  const first = !st.setup;
+  $('#root').innerHTML = `<div class="gate"><form><a class="brand" href="/">${MARK}<span>EYAX</span></a>
+    <div><h1>${first ? t('setup_h') : t('login_h')}</h1><p style="margin-top:6px">${first ? t('setup_p') : t('login_p')}</p></div>
+    ${first ? `<label class="field"><span>${t('setup_key')}</span><input name="key" type="password" required autocomplete="off"></label>
+      <label class="field"><span>${t('name')}</span><input name="name" value="Eyad" autocomplete="name"></label>` : ''}
+    <label class="field"><span>${first ? t('new_pass') : t('password')}</span><input name="password" type="password" required ${first ? 'minlength="10"' : ''} autocomplete="${first ? 'new-password' : 'current-password'}"></label>
+    <label class="field" id="code-field" hidden><span>${t('code_or_recovery')}</span><input name="code" autocomplete="one-time-code" inputmode="text"></label>
+    <button class="btn hot">${first ? t('save') : t('login')}</button>
+    <button type="button" class="btn ghost sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></form></div>`;
+  $('.gate form').addEventListener('submit', guard(async (e) => {
+    e.preventDefault();
+    try {
+      await api('POST', first ? 'setup' : 'login', Object.fromEntries(new FormData(e.target)));
+    } catch (err) {
+      if (err.data?.need_code) { $('#code-field').hidden = false; $('#code-field input').focus(); }
+      throw err;
+    }
+    await refresh();
+  }));
+  $('.gate [data-act="lang"]').addEventListener('click', (e) => { e.stopPropagation(); lang = lang === 'ar' ? 'en' : 'ar'; store.set('ex_lang', lang); applyLang(); gate(); });
+  $('.gate input')?.focus();
+}
+
+applyLang();
+if (NAV.includes(location.hash.slice(1))) view = location.hash.slice(1);
+const gMsg = new URLSearchParams(location.search).get('g');
+if (gMsg) { history.replaceState(null, '', `/app/${location.hash}`); setTimeout(() => toast(gMsg.slice(0, 160)), 600); }
+gate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !$('.scrim')) refresh().catch(() => {}); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

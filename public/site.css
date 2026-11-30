@@ -1,0 +1,33 @@
+.site { overflow-x: hidden; }
+.top { position: absolute; top: 0; inset-inline: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(16px, 4vw, 48px); }
+.top-r { display: flex; gap: 6px; align-items: center; }
+.hero { position: relative; min-height: min(100dvh, 860px); display: grid; align-items: end; overflow: hidden;
+  background: radial-gradient(90% 70% at 50% 105%, #22140d 0%, var(--ink) 60%); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.hero-in { position: relative; z-index: 2; padding: 0 clamp(16px, 4vw, 48px) clamp(28px, 6vh, 64px); max-width: 760px; pointer-events: none; }
+.hero h1 { font-size: clamp(40px, 8.4vw, 92px); font-weight: 620; line-height: 1.06; letter-spacing: -0.02em; margin: 12px 0 18px; }
+.lede { font-size: clamp(15.5px, 1.7vw, 19px); color: #c9c6bd; max-width: 34em; line-height: 1.75; }
+.figs { display: flex; gap: clamp(20px, 5vw, 56px); margin: 30px 0 0; flex-wrap: wrap; }
+.figs div { display: grid; gap: 2px; }
+.figs dt { font-size: clamp(26px, 3.6vw, 40px); font-weight: 600; color: var(--hot); line-height: 1; }
+.figs dd { margin: 0; font-size: 13px; color: var(--mute); }
+.hero .tip { position: absolute; z-index: 3; pointer-events: none; padding: 6px 11px; border-radius: 8px; background: rgba(11,13,12,.9);
+  border: 1px solid var(--line-2); font-size: 13px; transform: translate(-50%, -150%); white-space: nowrap; }
+.band { padding: clamp(44px, 8vw, 96px) clamp(16px, 4vw, 48px); border-top: 1px solid var(--line); }
+.band h2 { font-size: clamp(22px, 3vw, 32px); }
+.band .sec-h { margin-bottom: 22px; }
+.how ol { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.how li { display: grid; gap: 12px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line-2); }
+.how li > .num { color: var(--hot); font-size: 13px; }
+.how h3 { font-size: 18px; }
+.how p { color: var(--mute); margin-top: 6px; font-size: 14.5px; }
+.pcard { display: grid; gap: 8px; align-content: start; text-decoration: none; }
+a.pcard:hover { border-color: var(--bone); }
+.foot-site { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(16px, 4vw, 48px);
+  border-top: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .how ol { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 100svh; }
+  .hero canvas { height: 62%; }
+}

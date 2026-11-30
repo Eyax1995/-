@@ -1,0 +1,32 @@
+{
+  "name": "eyax-os",
+  "version": "1.0.0",
+  "description": "EYAX OS — personal command centre",
+  "scripts": {
+    "dev": "wrangler pages dev public --port 8788 --persist-to .d1",
+    "build": "esbuild src/scene.js --bundle --minify --format=esm --target=es2020 --outfile=public/vendor/scene.js",
+    "test": "node --no-warnings tests/run.mjs && node --no-warnings tests/phase2.mjs && node --no-warnings tests/phase3.mjs && node --no-warnings tests/phase4.mjs && node --no-warnings tests/phase5.mjs && node --no-warnings tests/phase6.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Eyax1995/-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Eyax1995/-/issues"
+  },
+  "homepage": "https://github.com/Eyax1995/-#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/readex-pro": "^5.3.0",
+    "three": "^0.187.0",
+    "wrangler": "^4.169.0"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D0C">
+<title>EYAX — غرفة عمليات إياد</title>
+<meta name="description" content="غرفة العمليات التي يدير منها إياد أعماله ومشاريعه، بمساعدة وكلاء يعملون على مدار الساعة.">
+<link rel="canonical" href="https://eyax.win/">
+<meta property="og:title" content="EYAX — غرفة عمليات إياد">
+<meta property="og:description" content="المشاريع الجارية، وما أُنجز، والوكلاء الذين يعملون على مدار الساعة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eyax.win/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/app.css?v=8">
+<link rel="stylesheet" href="/site.css?v=1">
+</head>
+<body class="site">
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" stroke="#ECE8DF" stroke-width="1.6" transform="rotate(-24 16 16)"/><circle cx="16" cy="16" r="4.2" fill="#FF5A36"/><circle cx="27.6" cy="10.6" r="1.9" fill="#3DDC97"/></svg><span>EYAX</span></a>
+  <div class="top-r">
+    <button class="btn ghost sm" id="lang" type="button">English</button>
+    <a class="btn sm" href="/app/" data-i="enter">دخول المالك</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <canvas id="orbit" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <p class="eyebrow" data-i="kicker">غرفة عمليات · جدة</p>
+      <h1 data-i="h1">كل أعمالي<br>في مدار واحد.</h1>
+      <p class="lede" data-i="lede">هنا أدير مشاريعي ومهامي، ومعي وكلاء يعملون على مدار الساعة: يراقبون المواعيد، ويرتّبون الأولويات، ويقترحون الخطوة التالية.</p>
+      <dl class="figs">
+        <div><dt class="num" id="f-projects">—</dt><dd data-i="f1">مشروعاً معلناً</dd></div>
+        <div><dt class="num" id="f-done">—</dt><dd data-i="f2">مهمة أُنجزت في 30 يوماً</dd></div>
+        <div><dt class="num" id="f-agents">—</dt><dd data-i="f3">وكيلاً يعمل الآن</dd></div>
+      </dl>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+  </section>
+
+  <section class="band">
+    <div class="sec-h"><h2 data-i="work">ما أعمل عليه</h2><span class="eyebrow num" id="count"></span></div>
+    <div class="grid" id="projects"><p class="empty" data-i="loading">جارٍ التحميل…</p></div>
+  </section>
+
+  <section class="band how">
+    <h2 data-i="how">كيف تعمل الغرفة</h2>
+    <ol>
+      <li><span class="num">01</span><div><h3 data-i="s1h">مدار لكل مساحة عمل</h3><p data-i="s1p">كل جهة أو مشروع له حلقته، فأرى الصورة كاملة في نظرة واحدة.</p></div></li>
+      <li><span class="num">02</span><div><h3 data-i="s2h">وكلاء لا ينامون</h3><p data-i="s2p">يراجعون العمل على مدار الساعة ويرفعون ما يحتاج قراراً.</p></div></li>
+      <li><span class="num">03</span><div><h3 data-i="s3h">القرار عندي</h3><p data-i="s3p">الوكيل يقترح، وأنا أوافق أو أرفض من جوالي.</p></div></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot-site"><span class="brand" style="font-size:12px">EYAX</span><span class="eyebrow num">eyax.win</span></footer>
+<script type="module" src="/site.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+name = "eyax-os-scheduler"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+TARGET = "https://eyax.win/api/cron/tick"
+# السر CRON_KEY يُضبط بـ: wrangler secret put CRON_KEY
