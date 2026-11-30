@@ -2,7 +2,7 @@
 //   node --no-warnings tests/run.mjs            ← حلقة الوكيل على SQLite محلي
 //   BASE=http://localhost:8788 node --no-warnings tests/run.mjs   ← + اختبارات HTTP على خادم التطوير
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runAgent } from '../functions/_lib/agents.js';
 
 let passed = 0; let failed = 0;
@@ -27,7 +27,7 @@ function d1(sqlite) {
 async function agentLoop() {
   console.log('حلقة الوكيل');
   const sqlite = new DatabaseSync(':memory:');
-  for (const f of ['0001_init.sql', '0002_platform.sql']) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
+  for (const f of readdirSync(new URL('../migrations/', import.meta.url)).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
   sqlite.exec(`
     INSERT INTO spaces (name_ar, name_en) VALUES ('أ', 'A'), ('ب', 'B');
     INSERT INTO tasks (space_id, title, status, due) VALUES (1, 'مهمة في النطاق', 'inbox', '2020-01-01');

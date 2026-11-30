@@ -1,8 +1,8 @@
 // اختبارات المرحلة الثانية: التكرار، الهوكات الصادرة، مفاتيح API، التقارير، التصدير
 //   node --no-warnings tests/phase2.mjs   (و BASE=http://localhost:8788 لاختبارات الخادم على قاعدة سبق إعدادها)
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
-import { nextDue, updateTask, createTask } from '../functions/_lib/work.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { nextDue, updateTask, createTask, cleanChecklist } from '../functions/_lib/work.js';
 import { dispatch, publicHttpsUrl, matches } from '../functions/_lib/outhooks.js';
 import { runAgent } from '../functions/_lib/agents.js';
 import { hmacHex } from '../functions/_lib/core.js';
@@ -20,7 +20,7 @@ function d1(sqlite) {
   return { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
 }
 const sqlite = new DatabaseSync(':memory:');
-for (const f of ['0001_init.sql', '0002_platform.sql']) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
+for (const f of readdirSync(new URL('../migrations/', import.meta.url)).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
 const db = d1(sqlite);
 
 console.log('التكرار');
@@ -81,6 +81,23 @@ check('البحث في الويب للوكيل المفعَّل له فقط', se
 seen.length = 0;
 await runAgent({}, db, ag('عادي'), 'ask', model(), 'أضف مهمة');
 check('وغير المفعَّل بلا بحث، والطلب المباشر يصل النموذج', !seen[0].tools.some((x) => x.type) && seen[0].messages[0].content.includes('أضف مهمة') && seen[0].messages[0].content.includes('asking you directly'));
+
+console.log('خطوات المهمة');
+check('تنظيف: نص فارغ يُسقط، والحالة 0/1', cleanChecklist([{ t: ' أ ', d: true }, { t: '' }, 'ب']) === JSON.stringify([{ t: 'أ', d: 1 }, { t: 'ب', d: 0 }]));
+check('قائمة فارغة أو غير صالحة = بلا خطوات', cleanChecklist([]) === null && cleanChecklist('x{') === null && cleanChecklist(5) === null);
+check('حد 30 خطوة و200 حرف', JSON.parse(cleanChecklist(Array.from({ length: 40 }, () => ({ t: 'س'.repeat(300) })))).length === 30
+  && JSON.parse(cleanChecklist([{ t: 'س'.repeat(300) }]))[0].t.length === 200);
+const cid = await createTask(db, { title: 'إطلاق حملة', checklist: [{ t: 'النص' }, { t: 'التصميم', d: 1 }], repeat: 'weekly', due: '2030-02-01' }, 'owner');
+check('الخطوات تُحفظ مع المهمة', JSON.parse(sqlite.prepare('SELECT checklist FROM tasks WHERE id = ?').get(cid).checklist).length === 2);
+await updateTask(db, cid, { checklist: [{ t: 'النص', d: 1 }, { t: 'التصميم', d: 1 }] }, 'owner');
+check('شطب الخطوات يُحفظ', JSON.parse(sqlite.prepare('SELECT checklist FROM tasks WHERE id = ?').get(cid).checklist).every((x) => x.d === 1));
+await updateTask(db, cid, { title: 'إطلاق حملة' }, 'owner');
+check('تعديل لا يمس الخطوات لا يمحوها', sqlite.prepare('SELECT checklist FROM tasks WHERE id = ?').get(cid).checklist !== null);
+await updateTask(db, cid, { status: 'done' }, 'owner');
+const nextRow = sqlite.prepare("SELECT * FROM tasks WHERE title = 'إطلاق حملة' AND id != ?").get(cid);
+check('النسخة المتكررة تبدأ بخطوات غير مشطوبة', JSON.parse(nextRow.checklist).every((x) => x.d === 0) && JSON.parse(nextRow.checklist).length === 2);
+await updateTask(db, cid, { checklist: [] }, 'owner');
+check('حذف كل الخطوات = NULL', sqlite.prepare('SELECT checklist FROM tasks WHERE id = ?').get(cid).checklist === null);
 
 if (process.env.BASE) {
   console.log('واجهة الخادم');

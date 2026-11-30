@@ -140,6 +140,17 @@ button { cursor: pointer; }
 .t-title { display: block; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .t-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; font-size: 12px; color: var(--mute); }
 .t-meta .late { color: var(--hot); }
+.t-meta .steps.all { color: var(--ok); }
+.checklist ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.checklist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-s); }
+.checklist li label { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer; }
+.checklist li span { overflow-wrap: anywhere; }
+.checklist li.done span { color: var(--dim); text-decoration: line-through; }
+.checklist input[type=checkbox] { width: 18px; height: 18px; flex: none; padding: 0; margin: 0; min-height: 0; accent-color: var(--ok); }
+.checklist .bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.checklist .bar i { display: block; height: 100%; background: var(--ok); transition: width .2s; }
+.checklist .add { display: flex; gap: 6px; margin-top: 6px; }
+.checklist .add input { flex: 1; min-width: 0; }
 
 /* ——— المشاريع والوكلاء ——— */
 .proj h3, .agent h3 { font-size: 16px; }

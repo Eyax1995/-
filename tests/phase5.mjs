@@ -1,6 +1,6 @@
 // اختبارات موصّلات الأنظمة (Cloudflare ومنصة نُبل) بمحاكٍ
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { cfOverview, cfDeploy, hubOverview } from '../functions/_lib/connectors.js';
 import { runAgent } from '../functions/_lib/agents.js';
 import { seal } from '../functions/_lib/totp.js';
@@ -17,7 +17,7 @@ function d1(sqlite) {
   return { prepare: (sql) => stmt(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } };
 }
 const sqlite = new DatabaseSync(':memory:');
-for (const f of ['0001_init.sql', '0002_platform.sql', '0003_totp.sql', '0004_google.sql']) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
+for (const f of readdirSync(new URL('../migrations/', import.meta.url)).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
 const db = d1(sqlite); const env = { ENC_KEY: 'k' };
 const reply = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
 const calls = [];

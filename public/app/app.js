@@ -57,7 +57,7 @@ const T = {
     soc_accounts: 'حساباتي', soc_connect: 'ربط حساب', soc_pick: 'اختر المنصة', soc_no_accounts: 'لا حسابات مربوطة بعد.', soc_compose: 'منشور جديد', caption: 'النص',
     media_url: 'رابط صورة أو فيديو (https، اختياري)', media_kind: 'نوع الوسائط', image: 'صورة', video: 'فيديو', when: 'موعد النشر (اتركه فارغاً للنشر الآن)',
     publish_now: 'انشر الآن', schedule: 'جدولة', soc_posts: 'المنشورات', soc_no_posts: 'لا منشورات بعد.', confirm_publish: 'سيُنشر هذا علناً باسمك على الحسابات المختارة. متابعة؟',
-    cancel_post: 'إلغاء الجدولة', move_to: 'انقل إلى', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
+    cancel_post: 'إلغاء الجدولة', move_to: 'انقل إلى', steps: 'الخطوات', add_step: 'أضف خطوة… ثم Enter', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
     st_draft: 'مسودة', st_sending: 'يُرسل', st_scheduled: 'مجدول', st_publishing: 'قيد النشر', st_published: 'منشور', st_partial: 'منشور جزئياً', st_failed: 'فشل', st_cancelled: 'ملغى', st_pending: 'بانتظار',
     whats_new: 'ما الجديد', no_news: 'لا تحديثات مسجّلة بعد.',
     systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
@@ -125,7 +125,7 @@ const T = {
     soc_accounts: 'My accounts', soc_connect: 'Connect account', soc_pick: 'Pick a platform', soc_no_accounts: 'No accounts connected yet.', soc_compose: 'New post', caption: 'Text',
     media_url: 'Image or video URL (https, optional)', media_kind: 'Media type', image: 'Image', video: 'Video', when: 'Publish time (leave empty to publish now)',
     publish_now: 'Publish now', schedule: 'Schedule', soc_posts: 'Posts', soc_no_posts: 'No posts yet.', confirm_publish: 'This will be published publicly under your name on the selected accounts. Continue?',
-    cancel_post: 'Cancel schedule', move_to: 'Move to', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
+    cancel_post: 'Cancel schedule', move_to: 'Move to', steps: 'Steps', add_step: 'Add a step… then Enter', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
     st_draft: 'Draft', st_sending: 'Sending', st_scheduled: 'Scheduled', st_publishing: 'Publishing', st_published: 'Published', st_partial: 'Partly published', st_failed: 'Failed', st_cancelled: 'Cancelled', st_pending: 'Pending',
     whats_new: 'What’s new', no_news: 'No updates logged yet.',
     systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
@@ -227,6 +227,7 @@ const FEED_VERB = {
 };
 
 const LANES = ['inbox', 'next', 'doing', 'waiting'];
+const steps = (x) => { try { const v = JSON.parse(x?.checklist || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 function taskRow(x, board) {
   board = board === true;
   const late = isOpen(x) && x.due && x.due < day();
@@ -236,6 +237,7 @@ function taskRow(x, board) {
     x.due ? `<span class="num ${late ? 'late' : ''}">${fmtDate(x.due)}</span>` : '',
     x.priority === 1 ? `<span class="late">${t('p1')}</span>` : '',
     x.repeat ? `<span>↻ ${t(x.repeat)}</span>` : '',
+    steps(x).length ? `<span class="num steps ${steps(x).every((y) => y.d) ? 'all' : ''}" aria-label="${t('steps')}">☑ ${steps(x).filter((y) => y.d).length}/${steps(x).length}</span>` : '',
     x.source !== 'owner' ? esc(actor(x.source)) : '',
   ].filter(Boolean).join('<span>·</span>');
   const mover = board ? `<select class="mv" data-move="${x.id}" aria-label="${t('move_to')}">${LANES.map((st) => `<option value="${st}" ${x.status === st ? 'selected' : ''}>${t(st)}</option>`).join('')}</select>` : '';
@@ -582,7 +584,8 @@ const opt = (list, label, none = true) => [...(none ? [['', t('none')]] : []), .
 const spaceOpts = () => opt(S.spaces, spaceName);
 
 function taskForm(x) {
-  sheet(x ? t('edit') : t('task'), [
+  const list = steps(x).map((y) => ({ ...y }));
+  const s = sheet(x ? t('edit') : t('task'), [
     { name: 'title', label: t('title'), required: true },
     { name: 'status', label: t('status'), type: 'select', half: true, options: ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'].map((s) => [s, t(s)]) },
     { name: 'priority', label: t('priority'), type: 'select', half: true, options: [1, 2, 3, 4].map((p) => [p, t(`p${p}`)]) },
@@ -593,9 +596,28 @@ function taskForm(x) {
     { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
     { name: 'notes', label: t('notes'), type: 'textarea' },
   ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
-    onSave: (d) => (x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d)),
+    onSave: (d) => { delete d.step; d.checklist = list; return x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d); },
     onDelete: x ? () => api('DELETE', `tasks/${x.id}`) : null,
   });
+  // الخطوات: تُشطب وتُضاف وتُحذف هنا، وتُحفظ مع المهمة
+  const box = document.createElement('div');
+  box.className = 'field checklist';
+  const draw = () => {
+    const done = list.filter((y) => y.d).length;
+    box.innerHTML = `<span>${t('steps')}${list.length ? ` <b class="num">${done}/${list.length}</b>` : ''}</span>
+      ${list.length ? `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${Math.round((done / list.length) * 100)}%"></i></div>` : ''}
+      <ul>${list.map((y, i) => `<li class="${y.d ? 'done' : ''}"><label><input type="checkbox" data-i="${i}" ${y.d ? 'checked' : ''}> <span>${esc(y.t)}</span></label><button type="button" class="btn sm ghost danger" data-rm="${i}" aria-label="${t('delete')}">✕</button></li>`).join('')}</ul>
+      ${list.length < 30 ? `<div class="add"><input name="step" placeholder="${t('add_step')}" autocomplete="off" aria-label="${t('add_step')}" enterkeyhint="enter" maxlength="200"><button type="button" class="btn sm" data-add>+</button></div>` : ''}`;
+  };
+  const add = () => { const inp = $('input[name=step]', box); const v = inp?.value.trim(); if (!v) return; list.push({ t: v.slice(0, 200), d: 0 }); draw(); $('input[name=step]', box)?.focus(); };
+  box.addEventListener('change', (e) => { const i = e.target.dataset?.i; if (i !== undefined) { list[i].d = e.target.checked ? 1 : 0; draw(); } });
+  box.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]'); if (rm) { list.splice(Number(rm.dataset.rm), 1); draw(); return; }
+    if (e.target.closest('[data-add]')) add();
+  });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'step') { e.preventDefault(); add(); } });
+  draw();
+  $('.field', s).after(box);
 }
 
 function projectForm(x) {
