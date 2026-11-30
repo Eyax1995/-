@@ -57,7 +57,7 @@ const T = {
     soc_accounts: 'حساباتي', soc_connect: 'ربط حساب', soc_pick: 'اختر المنصة', soc_no_accounts: 'لا حسابات مربوطة بعد.', soc_compose: 'منشور جديد', caption: 'النص',
     media_url: 'رابط صورة أو فيديو (https، اختياري)', media_kind: 'نوع الوسائط', image: 'صورة', video: 'فيديو', when: 'موعد النشر (اتركه فارغاً للنشر الآن)',
     publish_now: 'انشر الآن', schedule: 'جدولة', soc_posts: 'المنشورات', soc_no_posts: 'لا منشورات بعد.', confirm_publish: 'سيُنشر هذا علناً باسمك على الحسابات المختارة. متابعة؟',
-    cancel_post: 'إلغاء الجدولة', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
+    cancel_post: 'إلغاء الجدولة', move_to: 'انقل إلى', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
     st_draft: 'مسودة', st_sending: 'يُرسل', st_scheduled: 'مجدول', st_publishing: 'قيد النشر', st_published: 'منشور', st_partial: 'منشور جزئياً', st_failed: 'فشل', st_cancelled: 'ملغى', st_pending: 'بانتظار',
     whats_new: 'ما الجديد', no_news: 'لا تحديثات مسجّلة بعد.',
     systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
@@ -125,7 +125,7 @@ const T = {
     soc_accounts: 'My accounts', soc_connect: 'Connect account', soc_pick: 'Pick a platform', soc_no_accounts: 'No accounts connected yet.', soc_compose: 'New post', caption: 'Text',
     media_url: 'Image or video URL (https, optional)', media_kind: 'Media type', image: 'Image', video: 'Video', when: 'Publish time (leave empty to publish now)',
     publish_now: 'Publish now', schedule: 'Schedule', soc_posts: 'Posts', soc_no_posts: 'No posts yet.', confirm_publish: 'This will be published publicly under your name on the selected accounts. Continue?',
-    cancel_post: 'Cancel schedule', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
+    cancel_post: 'Cancel schedule', move_to: 'Move to', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
     st_draft: 'Draft', st_sending: 'Sending', st_scheduled: 'Scheduled', st_publishing: 'Publishing', st_published: 'Published', st_partial: 'Partly published', st_failed: 'Failed', st_cancelled: 'Cancelled', st_pending: 'Pending',
     whats_new: 'What’s new', no_news: 'No updates logged yet.',
     systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
@@ -226,7 +226,9 @@ const FEED_VERB = {
   en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
 };
 
-function taskRow(x) {
+const LANES = ['inbox', 'next', 'doing', 'waiting'];
+function taskRow(x, board) {
+  board = board === true;
   const late = isOpen(x) && x.due && x.due < day();
   const p = projectOf(x.project_id); const s = spaceOf(x.space_id);
   const meta = [
@@ -236,9 +238,10 @@ function taskRow(x) {
     x.repeat ? `<span>↻ ${t(x.repeat)}</span>` : '',
     x.source !== 'owner' ? esc(actor(x.source)) : '',
   ].filter(Boolean).join('<span>·</span>');
-  return `<div class="task p${x.priority} ${x.status === 'done' ? 'done' : ''}">
+  const mover = board ? `<select class="mv" data-move="${x.id}" aria-label="${t('move_to')}">${LANES.map((st) => `<option value="${st}" ${x.status === st ? 'selected' : ''}>${t(st)}</option>`).join('')}</select>` : '';
+  return `<div class="task p${x.priority} ${x.status === 'done' ? 'done' : ''} ${board ? 'drag' : ''}" ${board ? `draggable="true" data-task="${x.id}"` : ''}>
     <button class="tick" data-act="tick" data-id="${x.id}" aria-label="${t('done')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
-    <button class="body" data-act="task" data-id="${x.id}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ''}</button>
+    <button class="body" data-act="task" data-id="${x.id}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ''}</button>${mover}
   </div>`;
 }
 
@@ -303,10 +306,10 @@ const VIEWS = {
         <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
         ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
     }
-    const lanes = ['inbox', 'next', 'doing', 'waiting'].map((st) => {
+    const lanes = LANES.map((st) => {
       const rows = S.tasks.filter((x) => x.status === st && inSpace(x));
-      return `<section class="lane"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
-        <div class="tasks">${rows.map(taskRow).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
+      return `<section class="lane" data-lane="${st}"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
+        <div class="tasks">${rows.map((x) => taskRow(x, true)).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
     }).join('');
     return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div><div class="board">${lanes}</div>`;
   },
@@ -941,6 +944,39 @@ document.addEventListener('click', guard(async (e) => {
   if (chip) { filterSpace = Number(chip.dataset.space); render(); return; }
   const el = e.target.closest('[data-act]');
   if (el && ACT[el.dataset.act]) await ACT[el.dataset.act](Number(el.dataset.id) || 0, el);
+}));
+// نقل مهمة بين أعمدة اللوحة: بالسحب والإفلات على الحاسب، وبقائمة صغيرة على الجوال
+async function moveTask(id, status) {
+  const x = S.tasks.find((y) => y.id === id);
+  if (!x || !LANES.includes(status) || x.status === status) return;
+  const was = x.status;
+  x.status = status; render();
+  try { await api('PUT', `tasks/${id}`, { status }); await refresh(); } catch (e) { x.status = was; render(); throw e; }
+}
+let dragId = 0;
+const clearDrop = () => document.querySelectorAll('.lane.drop').forEach((l) => l.classList.remove('drop'));
+document.addEventListener('dragstart', (e) => {
+  const el = e.target.closest?.('[data-task]');
+  if (!el) return;
+  dragId = Number(el.dataset.task); el.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId));
+});
+document.addEventListener('dragend', (e) => { dragId = 0; e.target.closest?.('[data-task]')?.classList.remove('dragging'); clearDrop(); });
+document.addEventListener('dragover', (e) => {
+  const lane = dragId && e.target.closest?.('[data-lane]');
+  if (!lane) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  if (!lane.classList.contains('drop')) { clearDrop(); lane.classList.add('drop'); }
+});
+document.addEventListener('drop', guard(async (e) => {
+  const lane = dragId && e.target.closest?.('[data-lane]');
+  if (!lane) return;
+  e.preventDefault(); const id = dragId; dragId = 0; clearDrop();
+  await moveTask(id, lane.dataset.lane);
+}));
+document.addEventListener('change', guard(async (e) => {
+  const sel = e.target.closest?.('[data-move]');
+  if (sel) await moveTask(Number(sel.dataset.move), sel.value);
 }));
 document.addEventListener('submit', guard(async (e) => {
   if (e.target.dataset.form === 'ask') {

@@ -124,6 +124,12 @@ button { cursor: pointer; }
 .task { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 11px;
   border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel); }
 .task:hover { border-color: var(--line-2); }
+.task.drag { grid-template-columns: auto minmax(0, 1fr) auto; cursor: grab; }
+.task.dragging { opacity: .4; }
+.lane.drop { outline: 1.5px dashed var(--hot); outline-offset: 6px; border-radius: var(--r-s); }
+.task .mv { align-self: center; max-width: 92px; padding: 5px 8px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: none; color: var(--mute); font: inherit; font-size: 12px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) { .task .mv { display: none; } .task.drag { grid-template-columns: auto minmax(0, 1fr); } }
 .task .tick { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--dim); background: none;
   padding: 0; display: grid; place-items: center; color: transparent; }
 .task .tick:hover { border-color: var(--ok); color: var(--ok); }
