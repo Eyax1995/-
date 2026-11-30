@@ -9,6 +9,7 @@ import { dispatch, publicHttpsUrl } from '../_lib/outhooks.js';
 import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
 import { applyAny } from '../_lib/actions.js';
 import { cfOverview, cfDeploy, hubOverview } from '../_lib/connectors.js';
+import * as social from '../_lib/social.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
 } from '../_lib/google.js';
@@ -405,6 +406,25 @@ async function owned(env, db, request, method, seg, who = 'owner') {
     return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
   }
 
+  // منصات التواصل: الحسابات، الربط، النشر والجدولة
+  if (res === 'social') {
+    if (method === 'GET' && idRaw === 'overview') {
+      return json({ platforms: social.PLATFORMS, accounts: await social.accounts(env, db), posts: await social.listPosts(db) });
+    }
+    if (method === 'GET' && idRaw === 'connect') {
+      const platform = new URL(request.url).searchParams.get('platform');
+      return json({ url: await social.connectUrl(env, db, platform, `${new URL(request.url).origin}/app/?g=${encodeURIComponent('رُبط الحساب')}#social`) });
+    }
+    if (method === 'POST' && idRaw === 'posts' && !action) return json(await social.publish(env, db, body, who), 201);
+    if (method === 'POST' && idRaw === 'posts' && seg[2] && seg[3] === 'refresh') return json({ post: await social.refreshPost(env, db, intOrNull(seg[2])) });
+    if (method === 'POST' && idRaw === 'posts' && seg[2] && seg[3] === 'cancel') { await social.cancelPost(env, db, intOrNull(seg[2])); return json({ ok: true }); }
+    if (method === 'DELETE' && idRaw === 'accounts' && seg[2]) {
+      await social.disconnect(env, db, str(seg[2], 80));
+      await log(db, who, 'social.disconnect', str(seg[2], 80));
+      return json({ ok: true });
+    }
+  }
+
   // الأنظمة المربوطة: قراءة حية من كل نظام، وإعادة نشر مواقع Cloudflare
   if (res === 'systems') {
     if (method === 'GET' && idRaw === 'cloudflare') return json(await cfOverview(env, db));
@@ -469,7 +489,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
 
   // خزنة مفاتيح المزوّدين: كتابة فقط. القيمة لا تعود إلى الواجهة أبداً
   if (res === 'vault') {
-    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret', 'cloudflare_token', 'nubl_hub_key'];
+    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret', 'cloudflare_token', 'nubl_hub_key', 'zernio_key'];
     if (method === 'POST' && !idRaw) {
       if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
       const name = oneOf(body.name, names, null);

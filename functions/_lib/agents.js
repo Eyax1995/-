@@ -6,7 +6,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { str, optStr, intOrNull, dateOrNull, log, today } from './core.js';
 import { applyProposal, OPEN_STATUS, TASK_STATUS } from './work.js';
 import { unseal } from './totp.js';
-import { applyAny } from './actions.js';
+import { applyAny, ALWAYS_APPROVE } from './actions.js';
+import { accounts as socialAccounts, cleanPost } from './social.js';
 import { accountsFor, listEvents, listInbox, cleanEvent, cleanEmail } from './google.js';
 import { hubOverview, cfOverview } from './connectors.js';
 
@@ -120,6 +121,26 @@ const TOOLS = [
     },
   },
   {
+    name: 'list_social_accounts',
+    description: "List Eyad's own connected social media accounts (id, platform, username). Empty or an error when none is connected.",
+    input_schema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'propose_social_post',
+    description: "Draft a post for Eyad's own social accounts. It is public and under his name, so it always waits for his approval. Write in his voice: a senior marketing and brand strategist, direct, no hashtags walls, no emoji strings. Instagram, TikTok, Snapchat, YouTube and Pinterest need media, so only target them when you have a media URL.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        account_ids: { type: 'array', items: { type: 'string' }, description: 'From list_social_accounts.' },
+        caption: { type: 'string' },
+        media_urls: { type: 'array', items: { type: 'string' }, description: 'Public https URLs of images or videos, if any.' },
+        scheduled_at: { type: 'string', description: 'Riyadh local time YYYY-MM-DDTHH:MM. Omit to publish as soon as approved.' },
+        reason: { type: 'string' },
+      },
+      required: ['account_ids', 'caption', 'reason'],
+    },
+  },
+  {
     name: 'list_nubl_hub',
     description: "Read Eyad's day on the Nubl & Ebtikar marketing platform (his agency's own system): his tasks due, lead follow-ups and content scheduled. Returns an error object if the platform is not connected.",
     input_schema: { type: 'object', properties: {} },
@@ -189,8 +210,8 @@ async function inScope(db, agent, taskId) {
 // يحفظ مقترحاً، أو ينفّذه مباشرة لوكيل بصلاحية «ينفّذ»
 async function submit(db, agent, runId, kind, payload, reason, dedupe, env) {
   const actor = `agent:${agent.id}`;
-  // البريد لا يخرج إلا بموافقة المالك، أياً كانت صلاحية الوكيل
-  if (agent.autonomy === 'act' && kind !== 'send_email') {
+  // البريد والمنشورات العامة لا تخرج إلا بموافقة المالك، أياً كانت صلاحية الوكيل
+  if (agent.autonomy === 'act' && !ALWAYS_APPROVE.includes(kind)) {
     await applyAny(env, db, kind, payload, actor, actor);
     return { applied: true };
   }
@@ -199,7 +220,7 @@ async function submit(db, agent, runId, kind, payload, reason, dedupe, env) {
      VALUES (?, ?, ?, ?, ?, ?)`)
     .bind(agent.id, runId, kind, JSON.stringify(payload), optStr(reason, 600), dedupe).run();
   if (!res.meta.changes) return { skipped: 'already proposed' };
-  await log(db, actor, 'proposal.create', payload.title || payload.summary || payload.subject || optStr(reason, 200) || kind, `proposal:${res.meta.last_row_id}`);
+  await log(db, actor, 'proposal.create', payload.title || payload.summary || payload.subject || optStr(payload.caption, 120) || optStr(reason, 200) || kind, `proposal:${res.meta.last_row_id}`);
   return { queued_for_approval: true };
 }
 
@@ -246,6 +267,17 @@ async function googleScope(env, db, agent, accountId) {
 async function runTool(db, agent, runId, name, input, state, env) {
   const args = input && typeof input === 'object' ? input : {};
   switch (name) {
+    case 'list_social_accounts': {
+      if (agent.space_id) return { error: 'only agents without a space scope can use social accounts' };
+      try { return await socialAccounts(env, db); } catch (e) { return { error: e.message }; }
+    }
+    case 'propose_social_post': {
+      if (agent.space_id) return { error: 'only agents without a space scope can use social accounts' };
+      const input = { account_ids: args.account_ids, caption: args.caption, media: (Array.isArray(args.media_urls) ? args.media_urls : []).map((url) => ({ url })), scheduled_at: args.scheduled_at };
+      const post = cleanPost(input, await socialAccounts(env, db));
+      return submit(db, agent, runId, 'social_post', input, args.reason,
+        `s:${agent.id}:${post.targets.map((t) => t.account_id).join(',')}:${String(post.caption || '').slice(0, 80).toLowerCase()}`, env);
+    }
     // الأنظمة الخارجية للوكلاء بلا نطاق فقط: بياناتها تخص كل الأعمال
     case 'list_nubl_hub':
     case 'list_cloudflare': {

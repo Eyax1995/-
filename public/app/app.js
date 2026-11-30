@@ -53,6 +53,12 @@ const T = {
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
     keys_h: 'مفاتيح الذكاء', keys_help: 'تُحفظ مشفّرة ولا تُعرض بعد حفظها. مفتاح Claude يشغّل الوكلاء والمساعد.', key_value: 'المفتاح', set: 'ضبط', replace: 'استبدال', not_set: 'غير مضبوط', soon: 'يُحفظ الآن ويُفعَّل مع دعم المزوّد',
+    social: 'التواصل', soc_h: 'منصات التواصل', soc_none: 'أضف مفتاح محرّك النشر (Zernio) من «المزيد» ← ربط الأنظمة، ثم اربط حساباتك.', zernio_key: 'مفتاح محرّك النشر (Zernio)',
+    soc_accounts: 'حساباتي', soc_connect: 'ربط حساب', soc_pick: 'اختر المنصة', soc_no_accounts: 'لا حسابات مربوطة بعد.', soc_compose: 'منشور جديد', caption: 'النص',
+    media_url: 'رابط صورة أو فيديو (https، اختياري)', media_kind: 'نوع الوسائط', image: 'صورة', video: 'فيديو', when: 'موعد النشر (اتركه فارغاً للنشر الآن)',
+    publish_now: 'انشر الآن', schedule: 'جدولة', soc_posts: 'المنشورات', soc_no_posts: 'لا منشورات بعد.', confirm_publish: 'سيُنشر هذا علناً باسمك على الحسابات المختارة. متابعة؟',
+    cancel_post: 'إلغاء الجدولة', p_social: 'منشور للنشر', pick_accounts: 'اختر الحسابات',
+    st_draft: 'مسودة', st_sending: 'يُرسل', st_scheduled: 'مجدول', st_publishing: 'قيد النشر', st_published: 'منشور', st_partial: 'منشور جزئياً', st_failed: 'فشل', st_cancelled: 'ملغى', st_pending: 'بانتظار',
     whats_new: 'ما الجديد', no_news: 'لا تحديثات مسجّلة بعد.',
     systems: 'الأنظمة', sys_h: 'ربط الأنظمة', sys_help: 'مفتاح لكل نظام، يُحفظ مشفّراً. بعد الحفظ تظهر بياناته في صفحة «الأنظمة» ويقرؤها الوكلاء.',
     cf_token: 'رمز Cloudflare API', hub_key: 'مفتاح منصة نُبل وابتكار', sys_none: 'لم تربط نظاماً بعد. أضف المفاتيح من «المزيد» ← ربط الأنظمة.',
@@ -115,6 +121,12 @@ const T = {
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
     keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
+    social: 'Social', soc_h: 'Social media', soc_none: 'Add the publishing engine key (Zernio) under More → Connect systems, then connect your accounts.', zernio_key: 'Publishing engine key (Zernio)',
+    soc_accounts: 'My accounts', soc_connect: 'Connect account', soc_pick: 'Pick a platform', soc_no_accounts: 'No accounts connected yet.', soc_compose: 'New post', caption: 'Text',
+    media_url: 'Image or video URL (https, optional)', media_kind: 'Media type', image: 'Image', video: 'Video', when: 'Publish time (leave empty to publish now)',
+    publish_now: 'Publish now', schedule: 'Schedule', soc_posts: 'Posts', soc_no_posts: 'No posts yet.', confirm_publish: 'This will be published publicly under your name on the selected accounts. Continue?',
+    cancel_post: 'Cancel schedule', p_social: 'Post to publish', pick_accounts: 'Pick accounts',
+    st_draft: 'Draft', st_sending: 'Sending', st_scheduled: 'Scheduled', st_publishing: 'Publishing', st_published: 'Published', st_partial: 'Partly published', st_failed: 'Failed', st_cancelled: 'Cancelled', st_pending: 'Pending',
     whats_new: 'What’s new', no_news: 'No updates logged yet.',
     systems: 'Systems', sys_h: 'Connect systems', sys_help: 'One key per system, stored encrypted. Once saved, its data shows under “Systems” and agents can read it.',
     cf_token: 'Cloudflare API token', hub_key: 'Nubl & Ebtikar platform key', sys_none: 'No system connected yet. Add keys under More → Connect systems.',
@@ -143,6 +155,7 @@ const ICON = {
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  social: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   systems: '<rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
 };
@@ -346,15 +359,22 @@ const VIEWS = {
       const gname = esc(gacc ? gacc.label || gacc.email : '');
       const change = p.kind === 'create_task' ? esc(c.title)
         : p.kind === 'create_event' ? `${esc(c.summary)}<br><span class="num why">${esc(String(c.start).replace('T', ' '))} ← ${esc(String(c.end).slice(11))}</span> <span class="why">· ${gname}</span>`
+        : p.kind === 'social_post' ? `<div class="report" style="max-height:220px">${esc(c.caption)}</div><span class="why">${(c.account_ids || []).length} · ${c.scheduled_at ? esc(String(c.scheduled_at).replace('T', ' ')) : t('publish_now')}</span>`
         : p.kind === 'send_email' ? `${esc(c.subject)}<br><span class="why">${gname} ← <span class="num">${esc(c.to)}</span></span><div class="report" style="margin-top:8px;max-height:200px">${esc(c.body)}</div>`
         : `${esc(p.task_title || `#${c.task_id}`)} → ${[c.status && t(c.status), c.priority && t(`p${c.priority}`), c.due && fmtDate(c.due), c.notes_append && esc(c.notes_append)].filter(Boolean).join(' · ')}`;
-      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${{ create_task: t('p_create'), create_event: t('p_event'), send_email: t('p_email') }[p.kind] || t('p_update')}</span>
+      return `<article class="card prop"><div class="between"><span class="eyebrow">${esc(p.agent_name || '')} · ${{ create_task: t('p_create'), create_event: t('p_event'), send_email: t('p_email'), social_post: t('p_social') }[p.kind] || t('p_update')}</span>
           <span class="eyebrow num">${ago(p.created_at)}</span></div>
         <p class="what">${change}</p>${p.reason ? `<p class="why">${esc(p.reason)}</p>` : ''}
         <div style="display:flex;gap:8px"><button class="btn sm hot" data-act="approve" data-id="${p.id}">${t('approve')}</button>
           <button class="btn sm" data-act="reject" data-id="${p.id}">${t('reject')}</button></div></article>`;
     }).join('');
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
+  },
+
+  social() {
+    if (!S.vault.some((v) => v.name === 'zernio_key')) return `<header class="head"><h1>${t('soc_h')}</h1></header><p class="empty">${t('soc_none')}</p>`;
+    return `<header class="head"><h1>${t('soc_h')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="soc-connect">+ ${t('soc_connect')}</button><button class="btn hot" data-act="soc-compose">+ ${t('soc_compose')}</button></div></header>
+      <div id="soc"><p class="hint">${t('loading')}</p></div>`;
   },
 
   systems() {
@@ -373,7 +393,7 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -393,8 +413,8 @@ const VIEWS = {
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="g-edit" data-id="${g.id}">${t('edit')}</button></div></div>`).join('')}
           <div class="item"><div class="t"><b>${t('g_client')}</b><small>${['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n)) ? `<span class="num">${esc(S.vault.find((v) => v.name === 'google_client_id').hint)}</span>` : t('not_set')}</small></div><button class="btn sm" data-act="g-client">${t('set')}</button></div>
           </div><p class="hint">${t('g_redirect')}</p><code class="secret" style="margin-top:6px">${esc(location.origin)}/api/google/callback</code></section>
-        <section><div class="sec-h"><h2>${t('sys_h')}</h2><button class="btn sm" data-go="systems">${t('systems')} ‹</button></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('sys_help')}</p><div class="list">
-          ${[['cloudflare_token', t('cf_token')], ['nubl_hub_key', t('hub_key')]].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
+        <section><div class="sec-h"><h2>${t('sys_h')}</h2><div style="display:flex;gap:6px"><button class="btn sm" data-go="social">${t('social')} ‹</button><button class="btn sm" data-go="systems">${t('systems')} ‹</button></div></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('sys_help')}</p><div class="list">
+          ${[['cloudflare_token', t('cf_token')], ['nubl_hub_key', t('hub_key')], ['zernio_key', t('zernio_key')]].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
             return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : t('not_set')}</small></div>
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
         <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
@@ -412,7 +432,7 @@ const VIEWS = {
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'systems', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'social', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -427,6 +447,27 @@ function render() {
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
+  if (view === 'social') loadSocial();
+}
+
+let soc = null;
+const stColor = (st) => ({ published: 'var(--ok)', scheduled: 'var(--sky)', failed: 'var(--hot)', partial: 'var(--warn)', cancelled: 'var(--dim)' }[st] || 'var(--warn)');
+async function loadSocial(force) {
+  if (!$('#soc')) return;
+  try {
+    if (force || !soc || Date.now() - soc.at > 60000) soc = { at: Date.now(), ...(await api('GET', 'social/overview')) };
+  } catch (e) { if ($('#soc')) $('#soc').innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const box = $('#soc');
+  if (!box) return;
+  const accs = soc.accounts.map((a) => `<div class="item"><div class="t"><b><i class="dot" style="background:${a.active && !a.reconnect ? 'var(--ok)' : 'var(--hot)'}"></i>${esc(a.name || a.username || a.platform)}</b><small>${esc(a.platform)}${a.username ? ` · <span class="num">@${esc(a.username)}</span>` : ''}${a.reconnect ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+    <button class="btn sm ghost danger" data-act="soc-disconnect" data-key="${esc(a.id)}" aria-label="${t('delete')}">✕</button></div>`).join('');
+  const posts = soc.posts.map((p) => `<article class="card"><div class="between"><span class="badge" style="color:${stColor(p.status)}">${t(`st_${p.status}`)}</span><span class="eyebrow num">${p.scheduled_at ? esc(new Date(p.scheduled_at).toLocaleString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ago(p.created_at)}</span></div>
+    <p style="margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc((p.caption || '').slice(0, 280))}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${p.targets.map((x) => { const r = p.results.find((y) => y.platform === x.platform); return r?.url ? `<a class="badge pub" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(x.platform)} ↗</a>` : `<span class="badge">${esc(x.platform)}</span>`; }).join('')}</div>
+    ${p.error ? `<p class="note" style="margin:10px 0 0">${esc(p.error)}</p>` : ''}
+    <div class="actions" style="display:flex;gap:6px;margin-top:12px">${p.provider_post_id ? `<button class="btn sm" data-act="soc-refresh" data-id="${p.id}">${t('refresh')}</button>` : ''}${p.status === 'scheduled' ? `<button class="btn sm danger" data-act="soc-cancel" data-id="${p.id}">${t('cancel_post')}</button>` : ''}</div></article>`).join('');
+  box.innerHTML = `<div class="cols"><section><div class="sec-h"><h2>${t('soc_posts')}</h2></div><div class="list">${posts || `<p class="empty">${t('soc_no_posts')}</p>`}</div></section>
+    <section><div class="sec-h"><h2>${t('soc_accounts')}</h2></div><div class="list">${accs || `<p class="empty">${t('soc_no_accounts')}</p>`}</div></section></div>`;
 }
 
 const sysCache = {};
@@ -812,6 +853,39 @@ const ACT = {
       ? `<ul class="feed">${list.map((n) => `<li><time>${esc(fmtDate(n.date))}</time><span>${esc(n[lang] || n.ar)}</span></li>`).join('')}</ul>`
       : `<p class="empty">${t('no_news')}</p>`);
   },
+  'soc-connect'() {
+    const s = sheet(t('soc_pick'), [], {}, {});
+    $('h2', s).insertAdjacentHTML('afterend', `<div class="list">${(soc?.platforms || []).map((p) => `<button type="button" class="item" data-plat="${esc(p)}"><div class="t"><b>${esc(p)}</b></div><span aria-hidden="true">‹</span></button>`).join('')}</div>`);
+    s.addEventListener('click', guard(async (e) => {
+      const b = e.target.closest('[data-plat]');
+      if (!b) return;
+      const r = await api('GET', `social/connect?platform=${encodeURIComponent(b.dataset.plat)}`);
+      location.href = r.url;
+    }));
+  },
+  'soc-compose'() {
+    const ok = (soc?.accounts || []).filter((a) => a.active && !a.reconnect);
+    if (!ok.length) return toast(t('soc_no_accounts'), true);
+    const s = sheet(t('soc_compose'), [
+      { name: 'caption', label: t('caption'), type: 'textarea' },
+      { name: 'url', label: t('media_url'), type: 'url', half: true }, { name: 'kind', label: t('media_kind'), type: 'select', half: true, options: [['image', t('image')], ['video', t('video')]] },
+      { name: 'scheduled_at', label: t('when'), type: 'datetime-local' },
+    ], {}, {
+      saveLabel: t('publish_now'),
+      async onSave(d, scrim) {
+        const ids = [...scrim.querySelectorAll('input[name=acc]:checked')].map((x) => x.value);
+        if (!confirm(t('confirm_publish'))) return 'keep';
+        await api('POST', 'social/posts', { caption: d.caption, account_ids: ids, media: d.url ? [{ url: d.url, type: d.kind }] : [], scheduled_at: d.scheduled_at || undefined });
+        soc = null;
+      },
+    });
+    $('h2', s).insertAdjacentHTML('afterend', `<fieldset class="field" style="border:0;padding:0;margin:0"><span>${t('pick_accounts')}</span><div class="chips" style="flex-wrap:wrap;margin:0">${ok.map((a) => `<label class="chip pick"><input type="checkbox" name="acc" value="${esc(a.id)}"> ${esc(a.platform)}${a.username ? ` · @${esc(a.username)}` : ''}</label>`).join('')}</div></fieldset>`);
+    const when = $('input[name=scheduled_at]', s); const btn = $('.sheet .btn.hot', s);
+    when.addEventListener('input', () => { btn.textContent = when.value ? t('schedule') : t('publish_now'); });
+  },
+  async 'soc-refresh'(id) { await api('POST', `social/posts/${id}/refresh`); await loadSocial(true); },
+  async 'soc-cancel'(id) { if (confirm(t('confirm_delete'))) { await api('POST', `social/posts/${id}/cancel`); await loadSocial(true); } },
+  async 'soc-disconnect'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `social/accounts/${encodeURIComponent(el.dataset.key)}`); await loadSocial(true); } },
   'sys-refresh': (_, el) => loadSystem(el.dataset.key, true),
   async 'cf-deploy'(_, el) {
     if (!confirm(t('confirm_deploy'))) return;

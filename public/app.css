@@ -201,6 +201,13 @@ button.item:hover { border-color: var(--line-2); }
 a.item { text-decoration: none; }
 a.item:hover { border-color: var(--line-2); }
 
+.chip.pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chip.pick:has(input:checked) { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.chip.pick { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; position: relative; }
+.chip.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; pointer-events: none; }
+.chip.pick:has(input:focus-visible) { outline: 2px solid var(--hot); outline-offset: 2px; }
+.chip.pick:has(input:checked)::before { content: '✓ '; font-weight: 600; }
+
 /* ——— الدخول ——— */
 .gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
 .gate form { width: min(400px, 100%); display: grid; gap: 16px; }
