@@ -604,16 +604,40 @@ async function mountOrbit() {
     if (!$('#orbit') || view !== 'command') return;
     const projects = S.projects.filter((p) => !p.archived).map((p) => ({ ...p, open: p.total - p.done }));
     const tip = $('#tip');
-    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: S.agents }, {
-      onHover(p, x, y) {
-        if (!p) { tip.hidden = true; return; }
-        tip.hidden = false; tip.textContent = `${p.title} · ${p.open}`;
+    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: orbitAgents() }, {
+      onHover(p, x, y, a) {
+        if (!p && !a) { tip.hidden = true; return; }
+        tip.hidden = false;
+        tip.textContent = a ? `${a.name} · ${a.running ? t('running') : a.last_run_at ? ago(a.last_run_at) : t('never_ran')}` : `${p.title} · ${p.open}`;
         tip.style.left = `${x}px`; tip.style.top = `${y}px`;
       },
       onPick(p) { projectForm(projectOf(p.id)); },
+      onPickAgent(a) { tip.hidden = true; ACT.runs(a.id); },
     });
   } catch { /* بلا WebGL: تبقى اللوحة بلا مجسّم */ }
 }
+
+// الوكلاء على المدار: يومض من شُغّل منذ آخر مرة رأيناه، وينبض من يعمل الآن
+const seenRuns = new Map();
+function orbitAgents() {
+  const first = seenRuns.size === 0;
+  return S.agents.map((a) => {
+    const prev = seenRuns.get(a.id);
+    seenRuns.set(a.id, a.last_run_at || '');
+    return { ...a, running: a.last_status === 'running', flash: !first && prev !== undefined && (a.last_run_at || '') !== prev };
+  });
+}
+// متابعة هادئة كل 45 ثانية ما دامت القيادة ظاهرة: تحدّث المدار وحده (لا تمسّ ما يُكتب في الصفحة)
+// ليظهر تشغيل الوكلاء المجدول ومضةً على المدار
+async function pollOrbit() {
+  if (!S || view !== 'command' || document.hidden || !scene) return;
+  const next = await api('GET', 'state');
+  const sig = (st) => st.agents.map((a) => `${a.id}:${a.last_run_at || ''}:${a.last_status || ''}`).join('|');
+  if (sig(next) === sig(S)) return;
+  S = { ...S, agents: next.agents, projects: next.projects, spaces: next.spaces, proposals: next.proposals, feed: next.feed };
+  scene?.update({ spaces: S.spaces, projects: S.projects.filter((p) => !p.archived).map((p) => ({ ...p, open: p.total - p.done })), agents: orbitAgents() });
+}
+setInterval(() => { pollOrbit().catch(() => {}); }, 45000);
 
 // ——— النماذج ———
 function sheet(title, fields, values, { onSave, onDelete, saveLabel } = {}) {
