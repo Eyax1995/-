@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -155,6 +155,7 @@ const ICON = {
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  stats: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
   social: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   systems: '<rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
@@ -377,6 +378,10 @@ const VIEWS = {
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
   },
 
+  stats() {
+    return `<header class="head"><h1>${t('stats')}</h1><button class="btn sm ghost" data-act="stats-refresh">${t('refresh')}</button></header><div id="stats"><p class="hint">${t('loading')}</p></div>`;
+  },
+
   social() {
     if (!S.vault.some((v) => v.name === 'zernio_key')) return `<header class="head"><h1>${t('soc_h')}</h1></header><p class="empty">${t('soc_none')}</p>`;
     return `<header class="head"><h1>${t('soc_h')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="soc-connect">+ ${t('soc_connect')}</button><button class="btn hot" data-act="soc-compose">+ ${t('soc_compose')}</button></div></header>
@@ -399,7 +404,7 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -438,7 +443,7 @@ const VIEWS = {
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'social', 'systems', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -454,6 +459,56 @@ function render() {
   if (view === 'command') { mountOrbit(); loadGoogle(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
+  if (view === 'stats') loadStats();
+}
+
+// لوحة الأداء: رسوم SVG بسيطة بلا مكتبات
+let statsData = null;
+async function loadStats(force) {
+  const box = $('#stats');
+  if (!box) return;
+  try {
+    if (force || !statsData || Date.now() - statsData.at > 60000) statsData = { at: Date.now(), ...(await api('GET', 'stats')) };
+  } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  if (!$('#stats')) return;
+  const d = statsData;
+  const n = (v) => (v === null || v === undefined ? '—' : String(v));
+  const delta = d.done_7 - d.done_prev_7;
+  const tile = (label, value, sub, warn) => `<div class="tile"><span class="eyebrow">${label}</span><b class="num ${warn ? 'warn' : ''}">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const tiles = `<div class="tiles">
+    ${tile(t('st_done7'), n(d.done_7), `${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${Math.abs(delta)} · ${t('st_vs')} <span class="num">${d.done_prev_7}</span>`)}
+    ${tile(t('st_cycle'), d.cycle_days.median === null ? '—' : `${d.cycle_days.median} <small>${t('days')}</small>`, t('st_cycle_n').replace('{n}', d.cycle_days.n))}
+    ${tile(t('st_age'), d.open.avg_age === null ? '—' : `${d.open.avg_age} <small>${t('days')}</small>`, t('st_open').replace('{n}', d.open.count))}
+    ${tile(t('st_stale'), n(d.open.stale_14), '', d.open.stale_14 > 0)}
+    ${tile(t('st_overdue'), n(d.open.overdue), '', d.open.overdue > 0)}
+  </div>`;
+  // أعمدة المنجز أسبوعياً: سلسلة واحدة، خط أساس واحد
+  const W = 560; const H = 180; const pad = { t: 18, b: 26, x: 8 };
+  const max = Math.max(1, ...d.weeks.map((w) => w.done));
+  const slot = (W - pad.x * 2) / d.weeks.length; const bw = Math.min(40, slot * 0.56);
+  const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+  const fmt = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const bars = d.weeks.map((w, i) => {
+    const x = pad.x + slot * i + (slot - bw) / 2; const top = y(w.done); const h = H - pad.b - top;
+    const last = i === d.weeks.length - 1;
+    return `<g class="bar ${last ? 'now' : ''}" tabindex="0"><title>${t('st_week_of')} ${fmt(w.start)}: ${w.done} ${t('st_done_l')} · ${w.created} ${t('st_created')}</title>
+      <rect class="hit" x="${pad.x + slot * i}" y="${pad.t}" width="${slot}" height="${H - pad.t - pad.b}"/>
+      ${w.done ? `<path d="M${x},${H - pad.b} v${-(h - 4)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${h - 4} z"/>` : ''}
+      ${w.done && (last || w.done === max) ? `<text x="${x + bw / 2}" y="${top - 6}" text-anchor="middle" class="num">${w.done}</text>` : ''}
+      ${i % 2 === d.weeks.length % 2 || last ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" class="ax">${fmt(w.start)}</text>` : ''}</g>`;
+  }).join('');
+  const weekly = `<section class="card chart"><h3>${t('st_weekly')}</h3><p class="hint">${t('st_weekly_sub')}</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('st_weekly')}"><line x1="${pad.x}" x2="${W - pad.x}" y1="${H - pad.b}" y2="${H - pad.b}" class="base"/>${bars}</svg>
+    <table class="sr"><caption>${t('st_weekly')}</caption><tr><th>${t('st_week_of')}</th><th>${t('st_done_l')}</th><th>${t('st_created')}</th></tr>${d.weeks.map((w) => `<tr><td>${w.start}</td><td>${w.done}</td><td>${w.created}</td></tr>`).join('')}</table></section>`;
+  // توزيع المساحات: أشرطة أفقية بلون المساحة، والاسم والعدد نصاً
+  const smax = Math.max(1, ...d.spaces.map((s) => s.open));
+  const rows = d.spaces.map((s) => `<div class="srow" title="${esc(spaceName(s))}: ${s.open} ${t('st_open_l')} · ${s.done_30} ${t('st_done_l')}">
+      <span class="nm"><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</span>
+      <span class="track"><i style="width:${(s.open / smax) * 100}%;background:${esc(s.color)}"></i></span>
+      <span class="num v">${s.open} <small>${t('st_open_l')}</small></span><span class="num v dim">${s.done_30} <small>${t('st_done_l')}</small></span></div>`).join('');
+  const spaces = `<section class="card chart"><h3>${t('st_spaces')}</h3><p class="hint">${t('st_spaces_sub')}</p>${rows || `<p class="empty">${t('st_empty')}</p>`}</section>`;
+  const empty = !d.weeks.some((w) => w.done || w.created) && !d.open.count;
+  $('#stats').innerHTML = empty ? `<p class="empty">${t('st_empty')}</p>` : `${tiles}<div class="charts">${weekly}${spaces}</div>`;
 }
 
 let soc = null;
@@ -946,6 +1001,7 @@ const ACT = {
     const when = $('input[name=scheduled_at]', s); const btn = $('.sheet .btn.hot', s);
     when.addEventListener('input', () => { btn.textContent = when.value ? t('schedule') : t('publish_now'); });
   },
+  async 'stats-refresh'() { await loadStats(true); },
   async 'soc-refresh'(id) { await api('POST', `social/posts/${id}/refresh`); await loadSocial(true); },
   async 'soc-cancel'(id) { if (confirm(t('confirm_delete'))) { await api('POST', `social/posts/${id}/cancel`); await loadSocial(true); } },
   async 'soc-disconnect'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `social/accounts/${encodeURIComponent(el.dataset.key)}`); await loadSocial(true); } },

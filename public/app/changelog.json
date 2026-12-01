@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-01", "ar": "صفحة «الأداء»: المنجز أسبوعياً لآخر ثمانية أسابيع، ومدة إنجاز المهمة، وعمر المفتوح والراكد والمتأخر، وتوزيع العمل على المساحات.", "en": "Performance page: tasks done per week over the last eight weeks, time to done, open-task age, stale and overdue counts, and work by space." },
   { "date": "2026-12-01", "ar": "دفتر لكل مشروع: ملاحظات سريعة تضيفها وتثبّتها من بطاقة المشروع، ووكلاؤك يقرؤونها ليفهموا السياق دون أن يعدّلوها.", "en": "A notebook for every project: quick notes you add and pin from the project card; your agents read them for context but never edit them." },
   { "date": "2026-11-30", "ar": "خطوات داخل المهمة: قسّم أي مهمة إلى خطوات تشطبها واحدة واحدة، ونسبة الإنجاز تظهر على بطاقتها.", "en": "Steps inside a task: break any task into steps you tick off one by one, with progress shown on its card." },
   { "date": "2026-11-30", "ar": "لوحة المهام: اسحب المهمة وأفلتها في أي عمود على الحاسب، وعلى الجوال انقلها من القائمة الصغيرة بجانبها.", "en": "Task board: drag a task and drop it into any column on desktop; on mobile, move it with the small picker beside it." },
