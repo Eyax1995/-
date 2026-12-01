@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -222,8 +222,8 @@ function actor(a) {
   return t('hook');
 }
 const FEED_VERB = {
-  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
-  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
+  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'note.create': 'كتب ملاحظة في', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
+  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'note.create': 'wrote a note in', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
 };
 
 const LANES = ['inbox', 'next', 'doing', 'waiting'];
@@ -326,7 +326,8 @@ const VIEWS = {
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="between"><span class="num eyebrow">${p.done}/${p.total} · ${pct}%</span><span class="badge">${t(p.status)}</span></div>
         <div class="between" style="margin-top:12px"><span class="num eyebrow">${p.due ? fmtDate(p.due) : ''}</span>
-          <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></article>`;
+          <div style="display:flex;gap:6px"><button class="btn sm ghost" data-act="notes" data-id="${p.id}">${t('notebook')}${p.notes ? ` <b class="num">${p.notes}</b>` : ''}</button>
+          <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></div></article>`;
     }).join('');
     return `<header class="head"><h1>${t('projects')}</h1><button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></header>
       ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}`;
@@ -635,6 +636,42 @@ function projectForm(x) {
   });
 }
 
+// دفتر المشروع: ملاحظات سريعة تُضاف وتُعدّل وتُثبّت هنا
+function notebook(p) {
+  if (!p) return;
+  const s = sheet(`${t('notebook')} · ${p.title}`, [], {}, {});
+  const box = document.createElement('div');
+  box.className = 'notebook';
+  let list = [];
+  let editing = null;
+  const draw = () => {
+    box.innerHTML = `<p class="hint">${t('notebook_hint')}</p>
+      <div class="add"><textarea name="note" rows="3" maxlength="4000" placeholder="${t('add_note')}" aria-label="${t('add_note')}"></textarea><button type="button" class="btn hot sm" data-nadd>${t('save')}</button></div>
+      ${list.length ? `<ul>${list.map((n) => `<li class="${n.pinned ? 'pinned' : ''}">${editing === n.id
+        ? `<textarea data-ned="${n.id}" rows="4" maxlength="4000">${esc(n.body)}</textarea><div class="acts"><button type="button" class="btn sm hot" data-nsave="${n.id}">${t('save')}</button><button type="button" class="btn sm ghost" data-ncancel>${t('cancel')}</button></div>`
+        : `<p>${esc(n.body)}</p><div class="acts"><span class="eyebrow num">${n.pinned ? '📌 ' : ''}${ago(n.updated_at)}</span><span style="display:flex;gap:4px">
+            <button type="button" class="btn sm ghost" data-npin="${n.id}">${n.pinned ? t('unpin') : t('pin')}</button>
+            <button type="button" class="btn sm ghost" data-nedit="${n.id}">${t('edit')}</button>
+            <button type="button" class="btn sm ghost danger" data-ndel="${n.id}" aria-label="${t('delete')}">✕</button></span></div>`}</li>`).join('')}</ul>`
+      : `<p class="empty">${t('no_notes')}</p>`}`;
+  };
+  const load = async () => { list = (await api('GET', `notes?project_id=${p.id}`)).notes; draw(); };
+  const changed = async () => { await load(); refresh().catch(() => {}); };
+  box.addEventListener('click', guard(async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if ('nadd' in d) { const v = $('textarea[name=note]', box).value.trim(); if (!v) return; await api('POST', 'notes', { project_id: p.id, body: v }); await changed(); $('textarea[name=note]', box)?.focus(); }
+    else if (d.npin) { const n = list.find((x) => x.id === Number(d.npin)); await api('PUT', `notes/${n.id}`, { pinned: n.pinned ? 0 : 1 }); await changed(); }
+    else if (d.nedit) { editing = Number(d.nedit); draw(); $(`[data-ned="${editing}"]`, box)?.focus(); }
+    else if ('ncancel' in d) { editing = null; draw(); }
+    else if (d.nsave) { const v = $(`[data-ned="${d.nsave}"]`, box).value.trim(); if (!v) return; await api('PUT', `notes/${d.nsave}`, { body: v }); editing = null; await changed(); }
+    else if (d.ndel) { if (!confirm(t('confirm_delete'))) return; await api('DELETE', `notes/${d.ndel}`); await changed(); }
+  }));
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.name === 'note') { e.preventDefault(); $('[data-nadd]', box).click(); } });
+  $('h2', s).after(box);
+  draw(); load().catch((err) => toast(err.message));
+}
+
 const TEMPLATES = [
   { name: 'مخطِّط اليوم', role: 'يكتب خطة يومك كل صباح', every_minutes: 1440, color: '#F2B84B',
     mission: 'اكتب لي موجز الصباح في تقرير: أهم ثلاث مهام لليوم بترتيب التنفيذ ولماذا، ما تأخر، وما يستحق في الأيام الثلاثة القادمة. إن كان الوارد مزدحماً فاقترح ما يُنقل إلى «التالي».' },
@@ -747,6 +784,7 @@ const ACT = {
   },
   'new-project': () => projectForm(),
   project: (id) => projectForm(projectOf(id)),
+  notes: (id) => notebook(projectOf(id)),
   'new-agent': () => agentForm(),
   agent: (id) => agentForm(S.agents.find((a) => a.id === id)),
   async run(id, btn) {
