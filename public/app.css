@@ -296,3 +296,14 @@ a.item:hover { border-color: var(--line-2); }
 .srow .dim { color: var(--mute); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 520px) { .srow { grid-template-columns: minmax(0, 1fr) auto auto; } .srow .track { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ترتيب المساحات والمشاريع، والمؤرشفة */
+.ord { display: inline-flex; gap: 2px; }
+.ord .btn { min-width: 32px; padding-inline: 8px; }
+.ord .btn[disabled] { opacity: .3; pointer-events: none; }
+details.archived { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+details.archived summary { cursor: pointer; color: var(--mute); font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.archived summary::-webkit-details-marker { display: none; }
+details.archived summary::before { content: '›'; display: inline-block; transition: transform .15s; }
+details.archived[open] summary::before { transform: rotate(90deg); }
+details.archived .list { margin-top: 10px; }

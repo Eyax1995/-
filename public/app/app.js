@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -223,8 +223,8 @@ function actor(a) {
   return t('hook');
 }
 const FEED_VERB = {
-  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'note.create': 'كتب ملاحظة في', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
-  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'note.create': 'wrote a note in', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
+  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'project.archive': 'أرشف', 'project.restore': 'استعاد مشروع', 'note.create': 'كتب ملاحظة في', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
+  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'project.archive': 'archived', 'project.restore': 'restored project', 'note.create': 'wrote a note in', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
 };
 
 const LANES = ['inbox', 'next', 'doing', 'waiting'];
@@ -318,7 +318,10 @@ const VIEWS = {
   },
 
   projects() {
-    const cards = S.projects.map((p) => {
+    const live = S.projects.filter((p) => !p.archived);
+    const archived = S.projects.filter((p) => p.archived);
+    const finished = live.filter((p) => ['done', 'cancelled'].includes(p.status)).length;
+    const cards = live.map((p, i) => {
       const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
       const s = spaceOf(p.space_id);
       return `<article class="card proj"><div class="between"><span class="eyebrow">${s ? `<i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}` : ''}</span>
@@ -327,11 +330,17 @@ const VIEWS = {
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="between"><span class="num eyebrow">${p.done}/${p.total} · ${pct}%</span><span class="badge">${t(p.status)}</span></div>
         <div class="between" style="margin-top:12px"><span class="num eyebrow">${p.due ? fmtDate(p.due) : ''}</span>
-          <div style="display:flex;gap:6px"><button class="btn sm ghost" data-act="notes" data-id="${p.id}">${t('notebook')}${p.notes ? ` <b class="num">${p.notes}</b>` : ''}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <span class="ord"><button class="btn sm ghost" data-act="proj-move" data-id="${p.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="proj-move" data-id="${p.id}" data-dir="1" ${i === live.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span>
+          ${['done', 'cancelled'].includes(p.status) ? `<button class="btn sm ghost" data-act="proj-archive" data-id="${p.id}">${t('archive_it')}</button>` : ''}
+          <button class="btn sm ghost" data-act="notes" data-id="${p.id}">${t('notebook')}${p.notes ? ` <b class="num">${p.notes}</b>` : ''}</button>
           <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></div></article>`;
     }).join('');
-    return `<header class="head"><h1>${t('projects')}</h1><button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></header>
-      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}`;
+    const arch = archived.map((p) => `<div class="item"><div class="t"><b>${esc(p.title)}</b><small>${t(p.status)} · <span class="num">${p.done}/${p.total}</span></small></div>
+      <button class="btn sm" data-act="proj-restore" data-id="${p.id}">${t('restore')}</button></div>`).join('');
+    return `<header class="head"><h1>${t('projects')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap">${finished ? `<button class="btn ghost sm" data-act="proj-archive-done">${t('archive_done')} <b class="num">${finished}</b></button>` : ''}<button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></div></header>
+      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}
+      ${arch ? `<details class="archived"><summary>${t('archived_projects')} <b class="num">${archived.length}</b></summary><div class="list">${arch}</div></details>` : ''}`;
   },
 
   agents() {
@@ -402,8 +411,8 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-link" data-id="${l.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('');
     const hooks = S.hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small class="num">${h.uses} ${t('uses')}</small></div>
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
-    const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
-      <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
+    const spaces = S.spaces.map((s, i) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
+      <small>${t(s.visibility)}</small></div><div style="display:flex;gap:6px"><span class="ord"><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="1" ${i === S.spaces.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div></div>`).join('');
     return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
@@ -511,6 +520,19 @@ async function loadStats(force) {
   $('#stats').innerHTML = empty ? `<p class="empty">${t('st_empty')}</p>` : `${tiles}<div class="charts">${weekly}${spaces}</div>`;
 }
 
+async function moveIn(kind, list, id, dir) {
+  const ids = list.map((x) => x.id);
+  const i = ids.indexOf(id); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const all = kind === 'spaces' ? S.spaces : S.projects;
+  ids.forEach((x, k) => { const o = all.find((y) => y.id === x); if (o) o.sort = k + 1; });
+  all.sort((a, b) => (a.archived || 0) - (b.archived || 0) || ids.indexOf(a.id) - ids.indexOf(b.id));
+  render();
+  $(`[data-act="${kind === 'spaces' ? 'space-move' : 'proj-move'}"][data-id="${id}"][data-dir="${dir}"]:not([disabled])`)?.focus();
+  try { await api('POST', `${kind}/order`, { ids }); } catch (e) { await refresh(); throw e; }
+}
+
 let soc = null;
 const stColor = (st) => ({ published: 'var(--ok)', scheduled: 'var(--sky)', failed: 'var(--hot)', partial: 'var(--warn)', cancelled: 'var(--dim)' }[st] || 'var(--warn)');
 async function loadSocial(force) {
@@ -580,7 +602,7 @@ async function mountOrbit() {
   try {
     const { mountScene } = await import('/vendor/scene.js');
     if (!$('#orbit') || view !== 'command') return;
-    const projects = S.projects.map((p) => ({ ...p, open: p.total - p.done }));
+    const projects = S.projects.filter((p) => !p.archived).map((p) => ({ ...p, open: p.total - p.done }));
     const tip = $('#tip');
     scene = mountScene(canvas, { spaces: S.spaces, projects, agents: S.agents }, {
       onHover(p, x, y) {
@@ -646,7 +668,7 @@ function taskForm(x) {
     { name: 'status', label: t('status'), type: 'select', half: true, options: ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'].map((s) => [s, t(s)]) },
     { name: 'priority', label: t('priority'), type: 'select', half: true, options: [1, 2, 3, 4].map((p) => [p, t(`p${p}`)]) },
     { name: 'due', label: t('due'), type: 'date', half: true },
-    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => !['done', 'cancelled'].includes(p.status) || p.id === x?.project_id), (p) => p.title) },
+    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => (!p.archived && !['done', 'cancelled'].includes(p.status)) || p.id === x?.project_id), (p) => p.title) },
     { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
     { name: 'agent_id', label: t('assignee'), type: 'select', half: true, options: opt(S.agents, (a) => a.name) },
     { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
@@ -1001,6 +1023,12 @@ const ACT = {
     const when = $('input[name=scheduled_at]', s); const btn = $('.sheet .btn.hot', s);
     when.addEventListener('input', () => { btn.textContent = when.value ? t('schedule') : t('publish_now'); });
   },
+  // الترتيب: تبديل مع الجار ثم حفظ الترتيب كاملاً، مع تحديث فوري للواجهة
+  async 'proj-move'(id, el) { await moveIn('projects', S.projects.filter((p) => !p.archived), id, Number(el.dataset.dir)); },
+  async 'space-move'(id, el) { await moveIn('spaces', S.spaces, id, Number(el.dataset.dir)); },
+  async 'proj-archive'(id) { await api('POST', `projects/${id}/archive`, { archived: 1 }); toast(t('archived_n').replace('{n}', 1)); await refresh(); },
+  async 'proj-restore'(id) { await api('POST', `projects/${id}/archive`, { archived: 0 }); await refresh(); },
+  async 'proj-archive-done'() { const r = await api('POST', 'projects/archive-done'); toast(t('archived_n').replace('{n}', r.archived)); await refresh(); },
   async 'stats-refresh'() { await loadStats(true); },
   async 'soc-refresh'(id) { await api('POST', `social/posts/${id}/refresh`); await loadSocial(true); },
   async 'soc-cancel'(id) { if (confirm(t('confirm_delete'))) { await api('POST', `social/posts/${id}/cancel`); await loadSocial(true); } },
