@@ -145,7 +145,8 @@ async function state(env, db) {
     all(db,
       `SELECT p.*,
               (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status != 'cancelled') AS total,
-              (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') AS done
+              (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') AS done,
+              (SELECT COUNT(*) FROM notes n WHERE n.project_id = p.id) AS notes
          FROM projects p ORDER BY p.status, p.id DESC`),
     all(db,
       `SELECT * FROM tasks WHERE status IN ('inbox','next','doing','waiting')
@@ -255,9 +256,41 @@ async function owned(env, db, request, method, seg, who = 'owner') {
       const cur = await need('projects');
       await db.batch([
         db.prepare('UPDATE tasks SET project_id = NULL WHERE project_id = ?').bind(id),
+        db.prepare('DELETE FROM notes WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM projects WHERE id = ?').bind(id),
       ]);
       await log(db, 'owner', 'project.delete', cur.title);
+      return json({ ok: true });
+    }
+  }
+
+  // دفتر المشروع: ملاحظات سريعة للمالك وحده، والوكلاء يقرؤونها بأداة list_notes
+  if (res === 'notes') {
+    const noteBody = (v) => str(v, 4000) || fail(400, 'الملاحظة فارغة');
+    if (method === 'GET' && !id) {
+      const pid = intOrNull(new URL(request.url).searchParams.get('project_id'));
+      if (!pid) fail(400, 'حدّد المشروع');
+      return json({ notes: await all(db, 'SELECT * FROM notes WHERE project_id = ? ORDER BY pinned DESC, updated_at DESC, id DESC LIMIT 200', pid) });
+    }
+    if (method === 'POST' && !id) {
+      const pid = intOrNull(body.project_id);
+      const p = pid && await first(db, 'SELECT id, title FROM projects WHERE id = ?', pid);
+      if (!p) fail(400, 'المشروع غير موجود');
+      const n = await first(db, 'SELECT COUNT(*) AS c FROM notes WHERE project_id = ?', pid);
+      if (n.c >= 500) fail(400, 'بلغ دفتر المشروع حده (500 ملاحظة)');
+      const r = await run(db, 'INSERT INTO notes (project_id, body, pinned) VALUES (?, ?, ?)', pid, noteBody(body.body), body.pinned && body.pinned !== '0' ? 1 : 0);
+      await log(db, who, 'note.create', p.title, `project:${pid}`);
+      return json({ id: r.meta.last_row_id }, 201);
+    }
+    if (method === 'PUT' && id) {
+      const cur = await need('notes');
+      await run(db, "UPDATE notes SET body = ?, pinned = ?, updated_at = datetime('now') WHERE id = ?",
+        'body' in body ? noteBody(body.body) : cur.body, 'pinned' in body ? (body.pinned && body.pinned !== '0' ? 1 : 0) : cur.pinned, id);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE' && id) {
+      await need('notes');
+      await run(db, 'DELETE FROM notes WHERE id = ?', id);
       return json({ ok: true });
     }
   }
@@ -400,7 +433,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
 
   if (res === 'export' && method === 'GET') {
     const out = { exported_at: new Date().toISOString() };
-    for (const table of ['spaces', 'projects', 'tasks', 'agents', 'runs', 'proposals', 'reports', 'feed', 'links']) {
+    for (const table of ['spaces', 'projects', 'tasks', 'agents', 'runs', 'proposals', 'reports', 'feed', 'links', 'notes']) {
       out[table] = await all(db, `SELECT * FROM ${table}`);
     }
     return json(out, 200, { 'content-disposition': `attachment; filename="eyax-os-${new Date().toISOString().slice(0, 10)}.json"` });
