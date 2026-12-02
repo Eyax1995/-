@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', shortcuts: 'اختصارات لوحة المفاتيح', k_new: 'مهمة جديدة', k_help: 'هذه القائمة', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', any_prio: 'كل الأولويات', any_due: 'كل المواعيد', this_week: 'هذا الأسبوع', clear: 'مسح', shortcuts: 'اختصارات لوحة المفاتيح', k_new: 'مهمة جديدة', k_help: 'هذه القائمة', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', shortcuts: 'Keyboard shortcuts', k_new: 'New task', k_help: 'This list', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', any_prio: 'Any priority', any_due: 'Any date', this_week: 'This week', clear: 'Clear', shortcuts: 'Keyboard shortcuts', k_new: 'New task', k_help: 'This list', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -346,14 +346,15 @@ const VIEWS = {
   },
 
   tasks() {
-    const inSpace = (x) => !filterSpace || x.space_id === filterSpace;
+    const inSpace = (x) => (!filterSpace || x.space_id === filterSpace) && taskMatch(x);
     const chips = [`<button class="chip ${!filterSpace ? 'on' : ''}" data-space="0">${t('all')}</button>`,
       ...S.spaces.map((s) => `<button class="chip ${filterSpace === s.id ? 'on' : ''}" data-space="${s.id}">${esc(spaceName(s))}</button>`)].join('');
+    const bar = filterBar();
     const head = `<header class="head"><div><h1>${showArchive ? t('archive') : t('tasks')}</h1></div>
       <button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></header>`;
     if (showArchive) {
       const closed = (S.archive || []).filter(inSpace);
-      return `${head}<div class="chips">${chips}</div>${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
+      return `${head}<div class="chips">${chips}</div>${bar}${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
     }
     const modes = `<div class="seg" role="tablist"><button class="${taskMode === 'board' ? 'on' : ''}" data-mode="board">${t('board')}</button><button class="${taskMode === 'agenda' ? 'on' : ''}" data-mode="agenda">${t('agenda')}</button></div>`;
     const quick = `<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>`;
@@ -372,7 +373,7 @@ const VIEWS = {
       }
       const undated = open.filter((x) => !x.due && x.status !== 'inbox');
       const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--hot)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
-      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>
+      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>${bar}
         <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
         ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
     }
@@ -381,7 +382,7 @@ const VIEWS = {
       return `<section class="lane" data-lane="${st}"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
         <div class="tasks">${rows.map((x) => taskRow(x, true)).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
     }).join('');
-    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div><div class="board">${lanes}</div>`;
+    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>${bar}<div class="board">${lanes}</div>`;
   },
 
   projects() {
@@ -685,6 +686,35 @@ async function mountOrbit() {
 }
 
 // الوكلاء على المدار: يومض من شُغّل منذ آخر مرة رأيناه، وينبض من يعمل الآن
+// فلترة المهام بالأولوية والموعد، تُحفظ على الجهاز
+let filterPrio = Number(store.get('ex_fp')) || 0;
+let filterDue = ['overdue', 'today', 'week', 'none'].includes(store.get('ex_fd')) ? store.get('ex_fd') : '';
+function taskMatch(x) {
+  if (filterPrio && x.priority !== filterPrio) return false;
+  if (!filterDue) return true;
+  const d0 = day();
+  const week = new Date(Date.now() + 3 * 3600e3 + 7 * 864e5).toISOString().slice(0, 10);
+  if (filterDue === 'none') return !x.due;
+  if (!x.due) return false;
+  if (filterDue === 'overdue') return x.due < d0;
+  if (filterDue === 'today') return x.due === d0;
+  return x.due >= d0 && x.due <= week;
+}
+function filterBar() {
+  const opt = (v, cur, label) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
+  const active = filterPrio || filterDue;
+  return `<div class="filters"><select data-filter="prio" aria-label="${t('priority')}" class="${filterPrio ? 'on' : ''}">${opt(0, filterPrio, t('any_prio'))}${[1, 2, 3, 4].map((p) => opt(p, filterPrio, t(`p${p}`))).join('')}</select>
+    <select data-filter="due" aria-label="${t('due')}" class="${filterDue ? 'on' : ''}">${opt('', filterDue, t('any_due'))}${opt('overdue', filterDue, t('overdue'))}${opt('today', filterDue, t('today'))}${opt('week', filterDue, t('this_week'))}${opt('none', filterDue, t('no_date'))}</select>
+    ${active ? `<button class="chip" data-act="clear-filters">✕ ${t('clear')}</button>` : ''}</div>`;
+}
+document.addEventListener('change', (e) => {
+  const f = e.target.dataset?.filter;
+  if (!f) return;
+  if (f === 'prio') { filterPrio = Number(e.target.value) || 0; store.set('ex_fp', String(filterPrio)); }
+  if (f === 'due') { filterDue = e.target.value; store.set('ex_fd', filterDue); }
+  render();
+});
+
 const seenRuns = new Map();
 function orbitAgents() {
   const first = seenRuns.size === 0;
@@ -1205,6 +1235,7 @@ const ACT = {
   },
   async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
   shortcuts: () => shortcutsHelp(),
+  'clear-filters'() { filterPrio = 0; filterDue = ''; store.set('ex_fp', '0'); store.set('ex_fd', ''); render(); },
   async 'retry-net'() { await refresh(); if (!offline) toast(t('back_online')); },
 };
 
