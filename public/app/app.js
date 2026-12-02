@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -165,11 +165,17 @@ const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse c
 
 // ——— الخادم ———
 async function api(method, path, body) {
-  const res = await fetch(`/api/${path}`, {
-    method, credentials: 'same-origin',
-    headers: body ? { 'content-type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`/api/${path}`, {
+      method, credentials: 'same-origin',
+      headers: body ? { 'content-type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // انقطاع الشبكة: خطأ واضح يميّزه المتصل عن رفض الخادم
+    const err = new Error(t('offline_err')); err.offline = true; throw err;
+  }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== 'login') { S = null; gate(); throw new Error(data.error || '401'); }
   if (!res.ok) { const err = new Error(data.error || t('error')); err.data = data; throw err; }
@@ -195,12 +201,73 @@ function toast(msg, bad) {
 const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
 
 async function refresh() {
-  const next = await api('GET', 'state');
+  let next;
+  try {
+    next = await api('GET', 'state');
+  } catch (e) {
+    const snap = e.offline && loadSnapshot();
+    if (!snap) throw e;
+    offline = snap.at; S = snap.s; render(); return;
+  }
+  if (offline || queued().length) { offline = 0; if (await flushQueue()) next = await api('GET', 'state'); }
+  offline = 0;
   if (!news) await loadNews();
   if (showArchive) next.archive = (await api('GET', 'tasks')).tasks;
   S = next;
+  saveSnapshot(next);
   render();
 }
+
+// ——— بلا اتصال: آخر حالة محفوظة على الجهاز، وطابور للمهام الجديدة يُرسل عند عودة الشبكة ———
+// لا تُحفظ أسماء المفاتيح ولا الهوكات ولا حسابات Google في النسخة المحلية
+let offline = 0;
+const SNAP_DROP = ['vault', 'tokens', 'out_hooks', 'hooks', 'google'];
+function saveSnapshot(st) {
+  const copy = { ...st };
+  for (const k of SNAP_DROP) copy[k] = [];
+  delete copy.archive;
+  store.set('ex_snap', JSON.stringify({ at: Date.now(), s: copy }));
+}
+function loadSnapshot() {
+  try { const v = JSON.parse(store.get('ex_snap') || 'null'); return v && v.s && Array.isArray(v.s.tasks) ? v : null; } catch { return null; }
+}
+const queued = () => { try { const q = JSON.parse(store.get('ex_queue') || '[]'); return Array.isArray(q) ? q : []; } catch { return []; } };
+const setQueue = (q) => store.set('ex_queue', JSON.stringify(q.slice(0, 100)));
+function enqueueTask(body) {
+  const q = queued();
+  if (q.length >= 100) throw new Error(t('queue_full'));
+  q.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, body, at: new Date().toISOString() });
+  setQueue(q);
+  toast(t('queued'));
+  render();
+}
+// يرسل الطابور بالترتيب؛ يتوقف عند أول انقطاع، ويُسقط ما يرفضه الخادم مع تنبيه
+let flushing = null;
+function flushQueue() {
+  // قفل: حدثان متزامنان (عودة الشبكة + تحديث) يشتركان في الإرسال نفسه فلا تتكرر مهمة
+  if (!flushing) flushing = sendQueue().finally(() => { flushing = null; });
+  return flushing;
+}
+async function sendQueue() {
+  let sent = 0;
+  for (const item of queued()) {
+    try { await api('POST', 'tasks', item.body); sent++; } catch (e) {
+      if (e.offline) break;
+      toast(`${t('queue_dropped')}: ${item.body.title}`, true);
+    }
+    setQueue(queued().filter((x) => x.id !== item.id));
+  }
+  if (sent) toast(t('queue_sent').replace('{n}', sent));
+  return sent;
+}
+function offlineBar() {
+  const q = queued();
+  if (!offline && !q.length) return '';
+  return `<div class="offbar" role="status">${offline ? `<b>${t('offline_h')}</b> <span>${t('offline_since')} ${esc(new Date(offline).toLocaleString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span>` : ''}
+    ${q.length ? `<span class="q">${t('queue_n').replace('{n}', q.length)}: ${q.slice(0, 3).map((x) => esc(x.body.title)).join('، ')}${q.length > 3 ? '…' : ''}</span>` : ''}
+    <button class="btn sm ghost" data-act="retry-net">${t('retry')}</button></div>`;
+}
+window.addEventListener('online', () => { if (S) refresh().catch(() => {}); });
 
 // ——— مساعدات عرض ———
 const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -463,7 +530,7 @@ function render() {
   $('#root').innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="/app/">${MARK}<span>EYAX</span></a>
       <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
-    <main class="main" id="main">${VIEWS[view]()}</main>
+    <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
@@ -698,7 +765,14 @@ function taskForm(x) {
     { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
     { name: 'notes', label: t('notes'), type: 'textarea' },
   ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
-    onSave: (d) => { delete d.step; d.checklist = list; return x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d); },
+    onSave: async (d, scrim) => {
+      delete d.step; d.checklist = list;
+      if (x) return api('PUT', `tasks/${x.id}`, d);
+      try { return await api('POST', 'tasks', d); } catch (err) {
+        if (!err.offline) throw err;
+        scrim.remove(); enqueueTask(d); return 'keep';
+      }
+    },
     onDelete: x ? () => api('DELETE', `tasks/${x.id}`) : null,
   });
   // الخطوات: تُشطب وتُضاف وتُحذف هنا، وتُحفظ مع المهمة
@@ -1100,7 +1174,8 @@ const ACT = {
       },
     });
   },
-  async logout() { await api('POST', 'logout'); S = null; gate(); },
+  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
+  async 'retry-net'() { await refresh(); if (!offline) toast(t('back_online')); },
 };
 
 document.addEventListener('click', guard(async (e) => {
@@ -1165,14 +1240,19 @@ document.addEventListener('submit', guard(async (e) => {
   e.preventDefault();
   const title = e.target.title.value.trim();
   if (!title) return;
-  await api('POST', 'tasks', { title, space_id: filterSpace || undefined });
-  await refresh();
+  const body = { title, space_id: filterSpace || undefined };
+  try { await api('POST', 'tasks', body); await refresh(); } catch (err) {
+    if (!err.offline) throw err;
+    enqueueTask(body);
+  }
   $('.quick input')?.focus();
 }));
 
 // ——— الدخول والإعداد ———
 async function gate() {
-  const st = await fetch('/api/status').then((r) => r.json()).catch(() => ({ setup: true, authed: false }));
+  let st = await fetch('/api/status').then((r) => r.json()).catch(() => null);
+  if (!st && loadSnapshot()) return refresh();
+  st = st || { setup: true, authed: false };
   if (st.authed) return refresh();
   const first = !st.setup;
   $('#root').innerHTML = `<div class="gate"><form><a class="brand" href="/">${MARK}<span>EYAX</span></a>

@@ -307,3 +307,10 @@ details.archived summary::-webkit-details-marker { display: none; }
 details.archived summary::before { content: '›'; display: inline-block; transition: transform .15s; }
 details.archived[open] summary::before { transform: rotate(90deg); }
 details.archived .list { margin-top: 10px; }
+
+/* بلا اتصال */
+.offbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 16px; padding: 10px 14px;
+  border: 1px solid var(--warn); border-radius: var(--r-s); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); font-size: 13.5px; }
+.offbar b { color: var(--warn); }
+.offbar .q { color: var(--mute); overflow-wrap: anywhere; min-width: 0; }
+.offbar .btn { margin-inline-start: auto; }
