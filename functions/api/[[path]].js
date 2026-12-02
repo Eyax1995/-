@@ -10,6 +10,7 @@ import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
 import { applyAny } from '../_lib/actions.js';
 import { cfOverview, cfDeploy, hubOverview } from '../_lib/connectors.js';
 import * as social from '../_lib/social.js';
+import { stats } from '../_lib/stats.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
 } from '../_lib/google.js';
@@ -47,7 +48,7 @@ async function publicData(db) {
     `SELECT p.id, p.space_id, p.title, p.summary, p.status, p.due, p.url,
             (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status != 'cancelled') AS total,
             (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') AS done
-       FROM projects p WHERE p.visibility = 'public' AND p.status != 'cancelled' ORDER BY p.status, p.id DESC`);
+       FROM projects p WHERE p.visibility = 'public' AND p.status != 'cancelled' AND p.archived = 0 ORDER BY p.status, p.sort, p.id DESC`);
   const agents = await first(db, 'SELECT COUNT(*) AS n FROM agents WHERE enabled = 1');
   const done = await first(db,
     "SELECT COUNT(*) AS n FROM tasks WHERE status = 'done' AND done_at > datetime('now', '-30 days')");
@@ -147,7 +148,7 @@ async function state(env, db) {
               (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status != 'cancelled') AS total,
               (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') AS done,
               (SELECT COUNT(*) FROM notes n WHERE n.project_id = p.id) AS notes
-         FROM projects p ORDER BY p.status, p.id DESC`),
+         FROM projects p ORDER BY p.archived, p.sort, p.id DESC`),
     all(db,
       `SELECT * FROM tasks WHERE status IN ('inbox','next','doing','waiting')
           OR (status IN ('done','cancelled') AND updated_at > datetime('now', '-14 days'))
@@ -212,6 +213,15 @@ async function agentFields(db, b, cur = {}) {
     'web' in b ? (b.web && b.web !== '0' ? 1 : 0) : cur.web ?? 0];
 }
 
+// ترتيب يدوي: قائمة معرّفات بالترتيب المطلوب، كلها يجب أن تكون موجودة
+async function reorder(db, table, ids) {
+  const list = Array.isArray(ids) ? [...new Set(ids.map(intOrNull).filter(Boolean))].slice(0, 500) : [];
+  if (!list.length) fail(400, 'الترتيب فارغ');
+  const found = await all(db, `SELECT id FROM ${table} WHERE id IN (${list.map(() => '?').join(',')})`, ...list);
+  if (found.length !== list.length) fail(400, 'عنصر غير موجود في الترتيب');
+  await db.batch(list.map((id, i) => db.prepare(`UPDATE ${table} SET sort = ? WHERE id = ?`).bind(i + 1, id)));
+}
+
 async function owned(env, db, request, method, seg, who = 'owner') {
   const [res, idRaw, action] = seg;
   const id = intOrNull(idRaw);
@@ -221,6 +231,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
   if (res === 'state' && method === 'GET') return state(env, db);
 
   if (res === 'spaces') {
+    if (method === 'POST' && idRaw === 'order') { await reorder(db, 'spaces', body.ids); return json({ ok: true }); }
     if (method === 'POST' && !id) {
       const r = await run(db, 'INSERT INTO spaces (name_ar, name_en, color, visibility) VALUES (?, ?, ?, ?)', ...spaceFields(body));
       return json({ id: r.meta.last_row_id }, 201);
@@ -238,6 +249,20 @@ async function owned(env, db, request, method, seg, who = 'owner') {
   }
 
   if (res === 'projects') {
+    if (method === 'POST' && idRaw === 'order') { await reorder(db, 'projects', body.ids); return json({ ok: true }); }
+    // الأرشفة تخفي المشروع من القائمة والمدار والصفحة العامة دون حذف شيء
+    if (method === 'POST' && idRaw === 'archive-done') {
+      const r = await run(db, "UPDATE projects SET archived = 1 WHERE archived = 0 AND status IN ('done','cancelled')");
+      if (r.meta.changes) await log(db, who, 'project.archive', String(r.meta.changes));
+      return json({ archived: r.meta.changes });
+    }
+    if (method === 'POST' && id && action === 'archive') {
+      const cur = await need('projects');
+      const on = body.archived === undefined ? 1 : (body.archived && body.archived !== '0' ? 1 : 0);
+      await run(db, "UPDATE projects SET archived = ?, updated_at = datetime('now') WHERE id = ?", on, id);
+      await log(db, who, on ? 'project.archive' : 'project.restore', cur.title, `project:${id}`);
+      return json({ ok: true });
+    }
     if (method === 'POST' && !id) {
       const f = await projectFields(db, body);
       const r = await run(db,
@@ -263,6 +288,9 @@ async function owned(env, db, request, method, seg, who = 'owner') {
       return json({ ok: true });
     }
   }
+
+  // لوحة الأداء: للمالك وحده (لا تصلها مفاتيح API)
+  if (res === 'stats' && method === 'GET' && !idRaw) return json(await stats(db));
 
   // دفتر المشروع: ملاحظات سريعة للمالك وحده، والوكلاء يقرؤونها بأداة list_notes
   if (res === 'notes') {

@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -81,7 +81,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -155,6 +155,7 @@ const ICON = {
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
+  stats: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
   social: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   systems: '<rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
@@ -164,11 +165,17 @@ const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse c
 
 // ——— الخادم ———
 async function api(method, path, body) {
-  const res = await fetch(`/api/${path}`, {
-    method, credentials: 'same-origin',
-    headers: body ? { 'content-type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`/api/${path}`, {
+      method, credentials: 'same-origin',
+      headers: body ? { 'content-type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // انقطاع الشبكة: خطأ واضح يميّزه المتصل عن رفض الخادم
+    const err = new Error(t('offline_err')); err.offline = true; throw err;
+  }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== 'login') { S = null; gate(); throw new Error(data.error || '401'); }
   if (!res.ok) { const err = new Error(data.error || t('error')); err.data = data; throw err; }
@@ -194,12 +201,73 @@ function toast(msg, bad) {
 const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
 
 async function refresh() {
-  const next = await api('GET', 'state');
+  let next;
+  try {
+    next = await api('GET', 'state');
+  } catch (e) {
+    const snap = e.offline && loadSnapshot();
+    if (!snap) throw e;
+    offline = snap.at; S = snap.s; render(); return;
+  }
+  if (offline || queued().length) { offline = 0; if (await flushQueue()) next = await api('GET', 'state'); }
+  offline = 0;
   if (!news) await loadNews();
   if (showArchive) next.archive = (await api('GET', 'tasks')).tasks;
   S = next;
+  saveSnapshot(next);
   render();
 }
+
+// ——— بلا اتصال: آخر حالة محفوظة على الجهاز، وطابور للمهام الجديدة يُرسل عند عودة الشبكة ———
+// لا تُحفظ أسماء المفاتيح ولا الهوكات ولا حسابات Google في النسخة المحلية
+let offline = 0;
+const SNAP_DROP = ['vault', 'tokens', 'out_hooks', 'hooks', 'google'];
+function saveSnapshot(st) {
+  const copy = { ...st };
+  for (const k of SNAP_DROP) copy[k] = [];
+  delete copy.archive;
+  store.set('ex_snap', JSON.stringify({ at: Date.now(), s: copy }));
+}
+function loadSnapshot() {
+  try { const v = JSON.parse(store.get('ex_snap') || 'null'); return v && v.s && Array.isArray(v.s.tasks) ? v : null; } catch { return null; }
+}
+const queued = () => { try { const q = JSON.parse(store.get('ex_queue') || '[]'); return Array.isArray(q) ? q : []; } catch { return []; } };
+const setQueue = (q) => store.set('ex_queue', JSON.stringify(q.slice(0, 100)));
+function enqueueTask(body) {
+  const q = queued();
+  if (q.length >= 100) throw new Error(t('queue_full'));
+  q.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, body, at: new Date().toISOString() });
+  setQueue(q);
+  toast(t('queued'));
+  render();
+}
+// يرسل الطابور بالترتيب؛ يتوقف عند أول انقطاع، ويُسقط ما يرفضه الخادم مع تنبيه
+let flushing = null;
+function flushQueue() {
+  // قفل: حدثان متزامنان (عودة الشبكة + تحديث) يشتركان في الإرسال نفسه فلا تتكرر مهمة
+  if (!flushing) flushing = sendQueue().finally(() => { flushing = null; });
+  return flushing;
+}
+async function sendQueue() {
+  let sent = 0;
+  for (const item of queued()) {
+    try { await api('POST', 'tasks', item.body); sent++; } catch (e) {
+      if (e.offline) break;
+      toast(`${t('queue_dropped')}: ${item.body.title}`, true);
+    }
+    setQueue(queued().filter((x) => x.id !== item.id));
+  }
+  if (sent) toast(t('queue_sent').replace('{n}', sent));
+  return sent;
+}
+function offlineBar() {
+  const q = queued();
+  if (!offline && !q.length) return '';
+  return `<div class="offbar" role="status">${offline ? `<b>${t('offline_h')}</b> <span>${t('offline_since')} ${esc(new Date(offline).toLocaleString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span>` : ''}
+    ${q.length ? `<span class="q">${t('queue_n').replace('{n}', q.length)}: ${q.slice(0, 3).map((x) => esc(x.body.title)).join('، ')}${q.length > 3 ? '…' : ''}</span>` : ''}
+    <button class="btn sm ghost" data-act="retry-net">${t('retry')}</button></div>`;
+}
+window.addEventListener('online', () => { if (S) refresh().catch(() => {}); });
 
 // ——— مساعدات عرض ———
 const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -222,8 +290,8 @@ function actor(a) {
   return t('hook');
 }
 const FEED_VERB = {
-  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'note.create': 'كتب ملاحظة في', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
-  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'note.create': 'wrote a note in', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
+  ar: { 'task.create': 'أضاف', 'task.done': 'أنجز', 'task.update': 'عدّل', 'task.delete': 'حذف', 'task.cancelled': 'ألغى', 'task.next': 'نقل إلى التالي', 'task.doing': 'بدأ', 'task.waiting': 'علّق', 'task.inbox': 'أعاد إلى الوارد', 'project.create': 'أنشأ مشروع', 'project.delete': 'حذف مشروع', 'project.archive': 'أرشف', 'project.restore': 'استعاد مشروع', 'note.create': 'كتب ملاحظة في', 'agent.delete': 'حذف وكيل', 'agent.note': '', 'agent.error': 'خطأ:', 'system.setup': '' },
+  en: { 'task.create': 'added', 'task.done': 'completed', 'task.update': 'edited', 'task.delete': 'deleted', 'task.cancelled': 'cancelled', 'task.next': 'moved to next', 'task.doing': 'started', 'task.waiting': 'parked', 'task.inbox': 'returned to inbox', 'project.create': 'created project', 'project.delete': 'deleted project', 'project.archive': 'archived', 'project.restore': 'restored project', 'note.create': 'wrote a note in', 'agent.delete': 'deleted agent', 'agent.note': '', 'agent.error': 'error:', 'system.setup': '' },
 };
 
 const LANES = ['inbox', 'next', 'doing', 'waiting'];
@@ -317,7 +385,10 @@ const VIEWS = {
   },
 
   projects() {
-    const cards = S.projects.map((p) => {
+    const live = S.projects.filter((p) => !p.archived);
+    const archived = S.projects.filter((p) => p.archived);
+    const finished = live.filter((p) => ['done', 'cancelled'].includes(p.status)).length;
+    const cards = live.map((p, i) => {
       const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
       const s = spaceOf(p.space_id);
       return `<article class="card proj"><div class="between"><span class="eyebrow">${s ? `<i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}` : ''}</span>
@@ -326,11 +397,17 @@ const VIEWS = {
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="between"><span class="num eyebrow">${p.done}/${p.total} · ${pct}%</span><span class="badge">${t(p.status)}</span></div>
         <div class="between" style="margin-top:12px"><span class="num eyebrow">${p.due ? fmtDate(p.due) : ''}</span>
-          <div style="display:flex;gap:6px"><button class="btn sm ghost" data-act="notes" data-id="${p.id}">${t('notebook')}${p.notes ? ` <b class="num">${p.notes}</b>` : ''}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <span class="ord"><button class="btn sm ghost" data-act="proj-move" data-id="${p.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="proj-move" data-id="${p.id}" data-dir="1" ${i === live.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span>
+          ${['done', 'cancelled'].includes(p.status) ? `<button class="btn sm ghost" data-act="proj-archive" data-id="${p.id}">${t('archive_it')}</button>` : ''}
+          <button class="btn sm ghost" data-act="notes" data-id="${p.id}">${t('notebook')}${p.notes ? ` <b class="num">${p.notes}</b>` : ''}</button>
           <button class="btn sm" data-act="project" data-id="${p.id}">${t('edit')}</button></div></div></article>`;
     }).join('');
-    return `<header class="head"><h1>${t('projects')}</h1><button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></header>
-      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}`;
+    const arch = archived.map((p) => `<div class="item"><div class="t"><b>${esc(p.title)}</b><small>${t(p.status)} · <span class="num">${p.done}/${p.total}</span></small></div>
+      <button class="btn sm" data-act="proj-restore" data-id="${p.id}">${t('restore')}</button></div>`).join('');
+    return `<header class="head"><h1>${t('projects')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap">${finished ? `<button class="btn ghost sm" data-act="proj-archive-done">${t('archive_done')} <b class="num">${finished}</b></button>` : ''}<button class="btn hot" data-act="new-project">+ ${t('new_project')}</button></div></header>
+      ${cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('no_projects')}</p>`}
+      ${arch ? `<details class="archived"><summary>${t('archived_projects')} <b class="num">${archived.length}</b></summary><div class="list">${arch}</div></details>` : ''}`;
   },
 
   agents() {
@@ -377,6 +454,10 @@ const VIEWS = {
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
   },
 
+  stats() {
+    return `<header class="head"><h1>${t('stats')}</h1><button class="btn sm ghost" data-act="stats-refresh">${t('refresh')}</button></header><div id="stats"><p class="hint">${t('loading')}</p></div>`;
+  },
+
   social() {
     if (!S.vault.some((v) => v.name === 'zernio_key')) return `<header class="head"><h1>${t('soc_h')}</h1></header><p class="empty">${t('soc_none')}</p>`;
     return `<header class="head"><h1>${t('soc_h')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="soc-connect">+ ${t('soc_connect')}</button><button class="btn hot" data-act="soc-compose">+ ${t('soc_compose')}</button></div></header>
@@ -397,9 +478,9 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-link" data-id="${l.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('');
     const hooks = S.hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small class="num">${h.uses} ${t('uses')}</small></div>
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
-    const spaces = S.spaces.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
-      <small>${t(s.visibility)}</small></div><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    const spaces = S.spaces.map((s, i) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
+      <small>${t(s.visibility)}</small></div><div style="display:flex;gap:6px"><span class="ord"><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="1" ${i === S.spaces.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div></div>`).join('');
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -438,7 +519,7 @@ const VIEWS = {
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'agents', 'approvals', 'social', 'systems', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -449,11 +530,74 @@ function render() {
   $('#root').innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="/app/">${MARK}<span>EYAX</span></a>
       <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
-    <main class="main" id="main">${VIEWS[view]()}</main>
+    <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
+  if (view === 'stats') loadStats();
+}
+
+// لوحة الأداء: رسوم SVG بسيطة بلا مكتبات
+let statsData = null;
+async function loadStats(force) {
+  const box = $('#stats');
+  if (!box) return;
+  try {
+    if (force || !statsData || Date.now() - statsData.at > 60000) statsData = { at: Date.now(), ...(await api('GET', 'stats')) };
+  } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  if (!$('#stats')) return;
+  const d = statsData;
+  const n = (v) => (v === null || v === undefined ? '—' : String(v));
+  const delta = d.done_7 - d.done_prev_7;
+  const tile = (label, value, sub, warn) => `<div class="tile"><span class="eyebrow">${label}</span><b class="num ${warn ? 'warn' : ''}">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const tiles = `<div class="tiles">
+    ${tile(t('st_done7'), n(d.done_7), `${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${Math.abs(delta)} · ${t('st_vs')} <span class="num">${d.done_prev_7}</span>`)}
+    ${tile(t('st_cycle'), d.cycle_days.median === null ? '—' : `${d.cycle_days.median} <small>${t('days')}</small>`, t('st_cycle_n').replace('{n}', d.cycle_days.n))}
+    ${tile(t('st_age'), d.open.avg_age === null ? '—' : `${d.open.avg_age} <small>${t('days')}</small>`, t('st_open').replace('{n}', d.open.count))}
+    ${tile(t('st_stale'), n(d.open.stale_14), '', d.open.stale_14 > 0)}
+    ${tile(t('st_overdue'), n(d.open.overdue), '', d.open.overdue > 0)}
+  </div>`;
+  // أعمدة المنجز أسبوعياً: سلسلة واحدة، خط أساس واحد
+  const W = 560; const H = 180; const pad = { t: 18, b: 26, x: 8 };
+  const max = Math.max(1, ...d.weeks.map((w) => w.done));
+  const slot = (W - pad.x * 2) / d.weeks.length; const bw = Math.min(40, slot * 0.56);
+  const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+  const fmt = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const bars = d.weeks.map((w, i) => {
+    const x = pad.x + slot * i + (slot - bw) / 2; const top = y(w.done); const h = H - pad.b - top;
+    const last = i === d.weeks.length - 1;
+    return `<g class="bar ${last ? 'now' : ''}" tabindex="0"><title>${t('st_week_of')} ${fmt(w.start)}: ${w.done} ${t('st_done_l')} · ${w.created} ${t('st_created')}</title>
+      <rect class="hit" x="${pad.x + slot * i}" y="${pad.t}" width="${slot}" height="${H - pad.t - pad.b}"/>
+      ${w.done ? `<path d="M${x},${H - pad.b} v${-(h - 4)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${h - 4} z"/>` : ''}
+      ${w.done && (last || w.done === max) ? `<text x="${x + bw / 2}" y="${top - 6}" text-anchor="middle" class="num">${w.done}</text>` : ''}
+      ${i % 2 === d.weeks.length % 2 || last ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" class="ax">${fmt(w.start)}</text>` : ''}</g>`;
+  }).join('');
+  const weekly = `<section class="card chart"><h3>${t('st_weekly')}</h3><p class="hint">${t('st_weekly_sub')}</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('st_weekly')}"><line x1="${pad.x}" x2="${W - pad.x}" y1="${H - pad.b}" y2="${H - pad.b}" class="base"/>${bars}</svg>
+    <table class="sr"><caption>${t('st_weekly')}</caption><tr><th>${t('st_week_of')}</th><th>${t('st_done_l')}</th><th>${t('st_created')}</th></tr>${d.weeks.map((w) => `<tr><td>${w.start}</td><td>${w.done}</td><td>${w.created}</td></tr>`).join('')}</table></section>`;
+  // توزيع المساحات: أشرطة أفقية بلون المساحة، والاسم والعدد نصاً
+  const smax = Math.max(1, ...d.spaces.map((s) => s.open));
+  const rows = d.spaces.map((s) => `<div class="srow" title="${esc(spaceName(s))}: ${s.open} ${t('st_open_l')} · ${s.done_30} ${t('st_done_l')}">
+      <span class="nm"><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</span>
+      <span class="track"><i style="width:${(s.open / smax) * 100}%;background:${esc(s.color)}"></i></span>
+      <span class="num v">${s.open} <small>${t('st_open_l')}</small></span><span class="num v dim">${s.done_30} <small>${t('st_done_l')}</small></span></div>`).join('');
+  const spaces = `<section class="card chart"><h3>${t('st_spaces')}</h3><p class="hint">${t('st_spaces_sub')}</p>${rows || `<p class="empty">${t('st_empty')}</p>`}</section>`;
+  const empty = !d.weeks.some((w) => w.done || w.created) && !d.open.count;
+  $('#stats').innerHTML = empty ? `<p class="empty">${t('st_empty')}</p>` : `${tiles}<div class="charts">${weekly}${spaces}</div>`;
+}
+
+async function moveIn(kind, list, id, dir) {
+  const ids = list.map((x) => x.id);
+  const i = ids.indexOf(id); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const all = kind === 'spaces' ? S.spaces : S.projects;
+  ids.forEach((x, k) => { const o = all.find((y) => y.id === x); if (o) o.sort = k + 1; });
+  all.sort((a, b) => (a.archived || 0) - (b.archived || 0) || ids.indexOf(a.id) - ids.indexOf(b.id));
+  render();
+  $(`[data-act="${kind === 'spaces' ? 'space-move' : 'proj-move'}"][data-id="${id}"][data-dir="${dir}"]:not([disabled])`)?.focus();
+  try { await api('POST', `${kind}/order`, { ids }); } catch (e) { await refresh(); throw e; }
 }
 
 let soc = null;
@@ -525,18 +669,42 @@ async function mountOrbit() {
   try {
     const { mountScene } = await import('/vendor/scene.js');
     if (!$('#orbit') || view !== 'command') return;
-    const projects = S.projects.map((p) => ({ ...p, open: p.total - p.done }));
+    const projects = S.projects.filter((p) => !p.archived).map((p) => ({ ...p, open: p.total - p.done }));
     const tip = $('#tip');
-    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: S.agents }, {
-      onHover(p, x, y) {
-        if (!p) { tip.hidden = true; return; }
-        tip.hidden = false; tip.textContent = `${p.title} · ${p.open}`;
+    scene = mountScene(canvas, { spaces: S.spaces, projects, agents: orbitAgents() }, {
+      onHover(p, x, y, a) {
+        if (!p && !a) { tip.hidden = true; return; }
+        tip.hidden = false;
+        tip.textContent = a ? `${a.name} · ${a.running ? t('running') : a.last_run_at ? ago(a.last_run_at) : t('never_ran')}` : `${p.title} · ${p.open}`;
         tip.style.left = `${x}px`; tip.style.top = `${y}px`;
       },
       onPick(p) { projectForm(projectOf(p.id)); },
+      onPickAgent(a) { tip.hidden = true; ACT.runs(a.id); },
     });
   } catch { /* بلا WebGL: تبقى اللوحة بلا مجسّم */ }
 }
+
+// الوكلاء على المدار: يومض من شُغّل منذ آخر مرة رأيناه، وينبض من يعمل الآن
+const seenRuns = new Map();
+function orbitAgents() {
+  const first = seenRuns.size === 0;
+  return S.agents.map((a) => {
+    const prev = seenRuns.get(a.id);
+    seenRuns.set(a.id, a.last_run_at || '');
+    return { ...a, running: a.last_status === 'running', flash: !first && prev !== undefined && (a.last_run_at || '') !== prev };
+  });
+}
+// متابعة هادئة كل 45 ثانية ما دامت القيادة ظاهرة: تحدّث المدار وحده (لا تمسّ ما يُكتب في الصفحة)
+// ليظهر تشغيل الوكلاء المجدول ومضةً على المدار
+async function pollOrbit() {
+  if (!S || view !== 'command' || document.hidden || !scene) return;
+  const next = await api('GET', 'state');
+  const sig = (st) => st.agents.map((a) => `${a.id}:${a.last_run_at || ''}:${a.last_status || ''}`).join('|');
+  if (sig(next) === sig(S)) return;
+  S = { ...S, agents: next.agents, projects: next.projects, spaces: next.spaces, proposals: next.proposals, feed: next.feed };
+  scene?.update({ spaces: S.spaces, projects: S.projects.filter((p) => !p.archived).map((p) => ({ ...p, open: p.total - p.done })), agents: orbitAgents() });
+}
+setInterval(() => { pollOrbit().catch(() => {}); }, 45000);
 
 // ——— النماذج ———
 function sheet(title, fields, values, { onSave, onDelete, saveLabel } = {}) {
@@ -591,13 +759,20 @@ function taskForm(x) {
     { name: 'status', label: t('status'), type: 'select', half: true, options: ['inbox', 'next', 'doing', 'waiting', 'done', 'cancelled'].map((s) => [s, t(s)]) },
     { name: 'priority', label: t('priority'), type: 'select', half: true, options: [1, 2, 3, 4].map((p) => [p, t(`p${p}`)]) },
     { name: 'due', label: t('due'), type: 'date', half: true },
-    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => !['done', 'cancelled'].includes(p.status) || p.id === x?.project_id), (p) => p.title) },
+    { name: 'project_id', label: t('project'), type: 'select', half: true, options: opt(S.projects.filter((p) => (!p.archived && !['done', 'cancelled'].includes(p.status)) || p.id === x?.project_id), (p) => p.title) },
     { name: 'space_id', label: t('space'), type: 'select', half: true, options: spaceOpts() },
     { name: 'agent_id', label: t('assignee'), type: 'select', half: true, options: opt(S.agents, (a) => a.name) },
     { name: 'repeat', label: t('repeat'), type: 'select', options: [['', t('r_none')], ...['daily', 'weekdays', 'weekly', 'monthly'].map((r) => [r, t(r)])] },
     { name: 'notes', label: t('notes'), type: 'textarea' },
   ], x || { status: 'inbox', priority: 2, space_id: filterSpace || '' }, {
-    onSave: (d) => { delete d.step; d.checklist = list; return x ? api('PUT', `tasks/${x.id}`, d) : api('POST', 'tasks', d); },
+    onSave: async (d, scrim) => {
+      delete d.step; d.checklist = list;
+      if (x) return api('PUT', `tasks/${x.id}`, d);
+      try { return await api('POST', 'tasks', d); } catch (err) {
+        if (!err.offline) throw err;
+        scrim.remove(); enqueueTask(d); return 'keep';
+      }
+    },
     onDelete: x ? () => api('DELETE', `tasks/${x.id}`) : null,
   });
   // الخطوات: تُشطب وتُضاف وتُحذف هنا، وتُحفظ مع المهمة
@@ -946,6 +1121,13 @@ const ACT = {
     const when = $('input[name=scheduled_at]', s); const btn = $('.sheet .btn.hot', s);
     when.addEventListener('input', () => { btn.textContent = when.value ? t('schedule') : t('publish_now'); });
   },
+  // الترتيب: تبديل مع الجار ثم حفظ الترتيب كاملاً، مع تحديث فوري للواجهة
+  async 'proj-move'(id, el) { await moveIn('projects', S.projects.filter((p) => !p.archived), id, Number(el.dataset.dir)); },
+  async 'space-move'(id, el) { await moveIn('spaces', S.spaces, id, Number(el.dataset.dir)); },
+  async 'proj-archive'(id) { await api('POST', `projects/${id}/archive`, { archived: 1 }); toast(t('archived_n').replace('{n}', 1)); await refresh(); },
+  async 'proj-restore'(id) { await api('POST', `projects/${id}/archive`, { archived: 0 }); await refresh(); },
+  async 'proj-archive-done'() { const r = await api('POST', 'projects/archive-done'); toast(t('archived_n').replace('{n}', r.archived)); await refresh(); },
+  async 'stats-refresh'() { await loadStats(true); },
   async 'soc-refresh'(id) { await api('POST', `social/posts/${id}/refresh`); await loadSocial(true); },
   async 'soc-cancel'(id) { if (confirm(t('confirm_delete'))) { await api('POST', `social/posts/${id}/cancel`); await loadSocial(true); } },
   async 'soc-disconnect'(_, el) { if (confirm(t('confirm_delete'))) { await api('DELETE', `social/accounts/${encodeURIComponent(el.dataset.key)}`); await loadSocial(true); } },
@@ -992,7 +1174,8 @@ const ACT = {
       },
     });
   },
-  async logout() { await api('POST', 'logout'); S = null; gate(); },
+  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
+  async 'retry-net'() { await refresh(); if (!offline) toast(t('back_online')); },
 };
 
 document.addEventListener('click', guard(async (e) => {
@@ -1057,14 +1240,19 @@ document.addEventListener('submit', guard(async (e) => {
   e.preventDefault();
   const title = e.target.title.value.trim();
   if (!title) return;
-  await api('POST', 'tasks', { title, space_id: filterSpace || undefined });
-  await refresh();
+  const body = { title, space_id: filterSpace || undefined };
+  try { await api('POST', 'tasks', body); await refresh(); } catch (err) {
+    if (!err.offline) throw err;
+    enqueueTask(body);
+  }
   $('.quick input')?.focus();
 }));
 
 // ——— الدخول والإعداد ———
 async function gate() {
-  const st = await fetch('/api/status').then((r) => r.json()).catch(() => ({ setup: true, authed: false }));
+  let st = await fetch('/api/status').then((r) => r.json()).catch(() => null);
+  if (!st && loadSnapshot()) return refresh();
+  st = st || { setup: true, authed: false };
   if (st.authed) return refresh();
   const first = !st.setup;
   $('#root').innerHTML = `<div class="gate"><form><a class="brand" href="/">${MARK}<span>EYAX</span></a>

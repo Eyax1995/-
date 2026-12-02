@@ -1,6 +1,6 @@
 // المدار: خريطة ثلاثية الأبعاد للأعمال.
 // النواة = إياد · كل حلقة = مساحة · كل مجسّم على الحلقة = مشروع (حجمه بعدد مهامه المفتوحة)
-// · النقاط المضيئة السريعة = الوكلاء.
+// · النقاط المضيئة السريعة = الوكلاء (الضغط على وكيل يفتح سجله، ويومض حين يعمل أو بعد تشغيل جديد).
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, LineLoop, Points, BufferGeometry, Float32BufferAttribute,
   IcosahedronGeometry, OctahedronGeometry, SphereGeometry, MeshBasicMaterial, LineBasicMaterial, PointsMaterial,
@@ -17,7 +17,7 @@ function ring(radius, color, opacity) {
   return new LineLoop(g, new LineBasicMaterial({ color, transparent: true, opacity }));
 }
 
-export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
+export function mountScene(canvas, data, { onHover, onPick, onPickAgent, shift = 0 } = {}) {
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -94,7 +94,9 @@ export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
         new MeshBasicMaterial({ color: new Color(a.color || '#3DDC97'), transparent: true, opacity: a.enabled ? 0.22 : 0.04,
           blending: AdditiveBlending, depthWrite: false }));
       sat.add(glow);
-      sat.userData = { radius: 1.05 + ai * 0.32, phase: ai * 2.1, speed: a.enabled ? 0.55 - ai * 0.06 : 0.05, lift: 0.5 + ai * 0.25 };
+      sat.userData = { agent: a, glow, glowBase: a.enabled ? 0.22 : 0.04, flash: a.flash ? 1 : 0, running: Boolean(a.running),
+        radius: 1.05 + ai * 0.32, phase: ai * 2.1, speed: a.enabled ? 0.55 - ai * 0.06 : 0.05, lift: 0.5 + ai * 0.25 };
+      glow.userData.owner = sat;
       dynamic.add(sat);
       sats.push(sat);
     });
@@ -132,7 +134,9 @@ export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
     if (dragging) { const dx = e.clientX - lastX; spin += dx * 0.006; moved += Math.abs(dx); lastX = e.clientX; }
   };
   const up = () => {
-    if (dragging && moved < 6 && hovered) onPick?.(hovered.userData.project);
+    if (dragging && moved < 6 && hovered) {
+      if (hovered.userData.agent) onPickAgent?.(hovered.userData.agent); else onPick?.(hovered.userData.project);
+    }
     dragging = false;
   };
   const leave = () => { pointer.set(9, 9); target.x = 0; target.y = 0; dragging = false; };
@@ -167,9 +171,18 @@ export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
     for (const s of sats) {
       const u = s.userData; const a = u.phase + clock * u.speed;
       s.position.set(Math.cos(a) * u.radius, Math.sin(a * 1.3) * u.lift * 0.5, Math.sin(a) * u.radius);
+      // وميض: نبضة تتلاشى بعد تشغيل جديد، ونبض مستمر ما دام الوكيل يعمل الآن
+      if (u.flash > 0) u.flash = Math.max(0, u.flash - dt * 0.35);
+      const pulse = u.running ? 0.5 + 0.5 * Math.sin(now / 160) : 0;
+      const boost = Math.max(u.flash * (0.6 + 0.4 * Math.sin(now / 90)), pulse);
+      u.glow.material.opacity = u.glowBase + boost * 0.7;
+      const k = (s === hovered ? 1.9 : 1) + boost * 1.4;
+      s.scale.x += (k - s.scale.x) * 0.2; s.scale.y = s.scale.z = s.scale.x;
     }
     ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObjects(nodes, false)[0]?.object || null;
+    // الوكيل يُلتقط من هالته (أكبر من نقطته) ليسهل الضغط عليه، خصوصاً على الجوال
+    const h = ray.intersectObjects([...nodes, ...sats.map((x) => x.userData.glow)], false)[0]?.object;
+    const hit = h ? (h.userData.owner || h) : null;
     if (hit !== hovered) {
       hovered = hit;
       canvas.style.cursor = hit ? 'pointer' : 'grab';
@@ -177,7 +190,8 @@ export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
     }
     if (hovered) {
       hovered.getWorldPosition(v).project(camera);
-      onHover?.(hovered.userData.project, (v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight);
+      const u = hovered.userData;
+      onHover?.(u.project || null, (v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight, u.agent || null);
     }
     renderer.render(scene, camera);
   }
@@ -187,6 +201,13 @@ export function mountScene(canvas, data, { onHover, onPick, shift = 0 } = {}) {
 
   return {
     update: build,
+    // موضع وكيل على الشاشة (للاختبار وللتنبيهات المستقبلية)
+    agentAt(id) {
+      const sat = sats.find((x) => x.userData.agent?.id === id);
+      if (!sat) return null;
+      sat.getWorldPosition(v).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * canvas.clientWidth, y: (-v.y * 0.5 + 0.5) * canvas.clientHeight, flash: sat.userData.flash, running: sat.userData.running };
+    },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);

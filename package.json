@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler pages dev public --port 8788 --persist-to .d1",
     "build": "esbuild src/scene.js --bundle --minify --format=esm --target=es2020 --outfile=public/vendor/scene.js",
-    "test": "node --no-warnings tests/run.mjs && node --no-warnings tests/phase2.mjs && node --no-warnings tests/phase3.mjs && node --no-warnings tests/phase4.mjs && node --no-warnings tests/phase5.mjs && node --no-warnings tests/phase6.mjs && node --no-warnings tests/phase7.mjs"
+    "test": "node --no-warnings tests/run.mjs && node --no-warnings tests/phase2.mjs && node --no-warnings tests/phase3.mjs && node --no-warnings tests/phase4.mjs && node --no-warnings tests/phase5.mjs && node --no-warnings tests/phase6.mjs && node --no-warnings tests/phase7.mjs && node --no-warnings tests/phase8.mjs && node --no-warnings tests/phase9.mjs"
   },
   "repository": {
     "type": "git",
