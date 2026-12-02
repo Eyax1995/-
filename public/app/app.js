@@ -49,6 +49,7 @@ const T = {
     tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
     new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
     export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
+    wk_h: 'ملخص الأسبوع', wk_done: 'أُنجز في 7 أيام', wk_late: 'تأخّر', wk_due: 'يستحق هذا الأسبوع', wk_done_none: 'لم يُنجز شيء بعد هذا الأسبوع', wk_late_none: 'لا متأخر. ممتاز.', wk_due_none: 'لا مواعيد خلال 7 أيام', wk_offline: 'يظهر عند عودة الاتصال',
     csv: 'تصدير CSV', csv_hint: 'تنزيل المهام الظاهرة بملف يفتح في Excel وGoogle Sheets', csv_empty: 'لا مهام ظاهرة للتصدير', csv_done: 'نُزّلت {n} مهمة',
     csv_id: 'الرقم', csv_title: 'المهمة', csv_status: 'الحالة', csv_priority: 'الأولوية', csv_due: 'الموعد', csv_project: 'المشروع', csv_space: 'المساحة', csv_notes: 'ملاحظات', csv_created_at: 'أُضيفت', csv_done_at: 'أُنجزت',
     twofa: 'التحقق بخطوتين', twofa_on: 'مفعّل', twofa_off: 'غير مفعّل', enable: 'تفعيل', disable: 'إيقاف',
@@ -119,6 +120,7 @@ const T = {
     tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
     new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
     export: 'Download a copy of my data', export_btn: 'Download',
+    wk_h: 'This week', wk_done: 'Done in 7 days', wk_late: 'Overdue', wk_due: 'Due this week', wk_done_none: 'Nothing finished yet this week', wk_late_none: 'Nothing overdue. Nice.', wk_due_none: 'Nothing due in the next 7 days', wk_offline: 'Shows when you are back online',
     csv: 'Export CSV', csv_hint: 'Download the visible tasks as a file for Excel and Google Sheets', csv_empty: 'No visible tasks to export', csv_done: '{n} tasks downloaded',
     csv_id: 'ID', csv_title: 'Task', csv_status: 'Status', csv_priority: 'Priority', csv_due: 'Due', csv_project: 'Project', csv_space: 'Space', csv_notes: 'Notes', csv_created_at: 'Created', csv_done_at: 'Done',
     twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
@@ -205,6 +207,7 @@ function toast(msg, bad) {
 const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
 
 async function refresh() {
+  if (weekData) weekData.at = 0; // أي تغيير قد يغيّر ما أُنجز هذا الأسبوع
   let next;
   try {
     next = await api('GET', 'state');
@@ -342,6 +345,7 @@ const VIEWS = {
         <button class="stat ${overdue.length ? 'alert' : ''}" data-go="tasks"><b>${overdue.length}</b><span>${t('overdue')}</span></button>
         <button class="stat ${S.proposals.length ? 'alert' : ''}" data-go="approvals"><b>${S.proposals.length}</b><span>${t('pending')}</span></button>
       </div>
+      ${weekPanel(open)}
       ${S.google.some((g) => g.status === 'ok') ? `<section class="gpanel"><div class="sec-h"><h2>${t('g_today')}</h2><button class="btn sm" data-act="new-event">+ ${t('new_event')}</button></div><div id="gtoday"><p class="hint">${t('g_loading')}</p></div></section>` : ''}
       <div class="cols"><section><div class="sec-h"><h2>${t('now')}</h2></div>
           ${now.length ? `<div class="tasks">${now.map(taskRow).join('')}</div>` : `<p class="empty">${t('nothing_now')}</p>`}</section>
@@ -537,10 +541,42 @@ function render() {
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
-  if (view === 'command') { mountOrbit(); loadGoogle(); }
+  if (view === 'command') { mountOrbit(); loadGoogle(); loadWeek(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
   if (view === 'stats') loadStats();
+}
+
+// ملخص الأسبوع في القيادة: أُنجز (من الخادم)، تأخر، ويستحق خلال 7 أيام (من المهام المفتوحة)
+let weekData = null;
+function weekPanel(open) {
+  const d0 = day();
+  const end = new Date(Date.now() + 3 * 3600e3 + 6 * 864e5).toISOString().slice(0, 10);
+  const byPrio = (a, b) => a.priority - b.priority || String(a.due).localeCompare(String(b.due));
+  const late = open.filter((x) => x.due && x.due < d0).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+  const due = open.filter((x) => x.due && x.due >= d0 && x.due <= end).sort(byPrio);
+  const li = (x, tag) => `<li><button class="wk-t" data-act="task" data-id="${x.id}">${esc(x.title)}</button>${tag ? `<small>${tag}</small>` : ''}</li>`;
+  const short = (v) => new Date(`${v}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
+  const col = (cls, title, n, body, empty) => `<div class="wk-c ${cls}"><div class="wk-h"><span class="eyebrow">${title}</span><b class="num">${n}</b></div>${n ? `<ul>${body}</ul>` : `<p class="empty">${empty}</p>`}</div>`;
+  return `<section class="week" aria-label="${t('wk_h')}"><div class="sec-h"><h2>${t('wk_h')}</h2><button class="btn sm ghost" data-go="stats">${t('stats')}</button></div>
+    <div class="wk">
+      <div id="wk-done">${weekDoneCol()}</div>
+      ${col('late', t('wk_late'), late.length, late.slice(0, 5).map((x) => li(x, short(x.due))).join(''), t('wk_late_none'))}
+      ${col('due', t('wk_due'), due.length, due.slice(0, 5).map((x) => li(x, x.due === d0 ? t('today') : short(x.due))).join(''), t('wk_due_none'))}
+    </div></section>`;
+}
+function weekDoneCol() {
+  const body = weekData ? weekData.done.map((x) => `<li><span class="wk-t">${esc(x.title)}</span></li>`).join('') : '';
+  const n = weekData ? weekData.done_n : '…';
+  const empty = weekData ? t('wk_done_none') : t('loading');
+  return `<div class="wk-c done"><div class="wk-h"><span class="eyebrow">${t('wk_done')}</span><b class="num">${n}</b></div>${weekData && weekData.done_n ? `<ul>${body}</ul>${weekData.done_n > weekData.done.length ? `<small class="wk-more">+${weekData.done_n - weekData.done.length}</small>` : ''}` : `<p class="empty">${empty}</p>`}</div>`;
+}
+async function loadWeek() {
+  if (!$('#wk-done')) return;
+  if (!weekData || Date.now() - weekData.at > 60000) {
+    try { weekData = { at: Date.now(), ...(await api('GET', 'week')) }; } catch { if ($('#wk-done') && !weekData) $('#wk-done').innerHTML = `<div class="wk-c done"><div class="wk-h"><span class="eyebrow">${t('wk_done')}</span><b class="num">—</b></div><p class="empty">${t('wk_offline')}</p></div>`; return; }
+  }
+  if ($('#wk-done')) $('#wk-done').innerHTML = weekDoneCol();
 }
 
 // لوحة الأداء: رسوم SVG بسيطة بلا مكتبات
@@ -1262,7 +1298,7 @@ const ACT = {
       },
     });
   },
-  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
+  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); weekData = null; S = null; gate(); },
   shortcuts: () => shortcutsHelp(),
   csv: () => exportCsv(),
   'clear-filters'() { filterPrio = 0; filterDue = ''; store.set('ex_fp', '0'); store.set('ex_fd', ''); render(); },

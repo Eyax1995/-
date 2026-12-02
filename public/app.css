@@ -327,3 +327,23 @@ kbd { font-family: var(--mono); font-size: 12px; direction: ltr; display: inline
 .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -6px 0 14px; }
 .filters select { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--mute); font: inherit; font-size: 13px; cursor: pointer; }
 .filters select.on { border-color: var(--hot); color: var(--bone); }
+
+/* ملخص الأسبوع في القيادة */
+.week { margin: 0 0 26px; }
+.wk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wk > #wk-done { display: contents; }
+.wk-c { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.wk-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.wk-h b { font-size: 22px; }
+.wk-c.late .wk-h b { color: var(--hot); }
+.wk-c.done .wk-h b { color: var(--ok); }
+.wk-c ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.wk-c li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.wk-c li:last-child { border-bottom: 0; }
+.wk-t { all: unset; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; cursor: default; }
+button.wk-t { cursor: pointer; }
+button.wk-t:hover, button.wk-t:focus-visible { color: var(--hot); }
+.wk-c li small { color: var(--mute); font-size: 11.5px; white-space: nowrap; }
+.wk-c .empty { margin: 4px 0 0; font-size: 13px; }
+.wk-more { color: var(--mute); font-size: 12px; }
+@media (max-width: 720px) { .wk { grid-template-columns: minmax(0, 1fr); } }

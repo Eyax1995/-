@@ -10,7 +10,7 @@ import { newSecret, verifyTotp, seal, unseal } from '../_lib/totp.js';
 import { applyAny } from '../_lib/actions.js';
 import { cfOverview, cfDeploy, hubOverview } from '../_lib/connectors.js';
 import * as social from '../_lib/social.js';
-import { stats } from '../_lib/stats.js';
+import { stats, week } from '../_lib/stats.js';
 import { wantsEnglish, tr } from '../_lib/i18n.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
@@ -292,6 +292,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
 
   // لوحة الأداء: للمالك وحده (لا تصلها مفاتيح API)
   if (res === 'stats' && method === 'GET' && !idRaw) return json(await stats(db));
+  if (res === 'week' && method === 'GET' && !idRaw) return json(await week(db));
 
   // دفتر المشروع: ملاحظات سريعة للمالك وحده، والوكلاء يقرؤونها بأداة list_notes
   if (res === 'notes') {

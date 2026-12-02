@@ -59,3 +59,14 @@ export async function stats(db, now = Date.now(), weeks = 8) {
     spaces: rows,
   };
 }
+
+// ملخص الأسبوع في القيادة: ما أُنجز في آخر 7 أيام (المتأخر والمستحق يُحسبان في الواجهة من المهام المفتوحة)
+export async function week(db, now = Date.now()) {
+  // done_at يُكتب بصيغة ISO، وقد يغيب في بيانات قديمة فيُقارن updated_at بصيغته
+  const iso = new Date(now - 7 * DAY).toISOString();
+  const sql = iso.slice(0, 19).replace('T', ' ');
+  const { results } = await db.prepare(`SELECT id, title, space_id, project_id, COALESCE(done_at, updated_at) AS done_at FROM tasks
+      WHERE status = 'done' AND (done_at >= ? OR (done_at IS NULL AND updated_at >= ?))
+      ORDER BY COALESCE(done_at, updated_at) DESC LIMIT 200`).bind(iso, sql).all();
+  return { done_n: results.length, done: results.slice(0, 6) };
+}
