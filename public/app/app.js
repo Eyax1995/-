@@ -169,7 +169,7 @@ async function api(method, path, body) {
   try {
     res = await fetch(`/api/${path}`, {
       method, credentials: 'same-origin',
-      headers: body ? { 'content-type': 'application/json' } : {},
+      headers: { 'x-lang': lang, ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
