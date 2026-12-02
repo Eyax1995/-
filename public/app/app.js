@@ -49,6 +49,8 @@ const T = {
     tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
     new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
     export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
+    csv: 'تصدير CSV', csv_hint: 'تنزيل المهام الظاهرة بملف يفتح في Excel وGoogle Sheets', csv_empty: 'لا مهام ظاهرة للتصدير', csv_done: 'نُزّلت {n} مهمة',
+    csv_id: 'الرقم', csv_title: 'المهمة', csv_status: 'الحالة', csv_priority: 'الأولوية', csv_due: 'الموعد', csv_project: 'المشروع', csv_space: 'المساحة', csv_notes: 'ملاحظات', csv_created_at: 'أُضيفت', csv_done_at: 'أُنجزت',
     twofa: 'التحقق بخطوتين', twofa_on: 'مفعّل', twofa_off: 'غير مفعّل', enable: 'تفعيل', disable: 'إيقاف',
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
@@ -117,6 +119,8 @@ const T = {
     tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
     new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
     export: 'Download a copy of my data', export_btn: 'Download',
+    csv: 'Export CSV', csv_hint: 'Download the visible tasks as a file for Excel and Google Sheets', csv_empty: 'No visible tasks to export', csv_done: '{n} tasks downloaded',
+    csv_id: 'ID', csv_title: 'Task', csv_status: 'Status', csv_priority: 'Priority', csv_due: 'Due', csv_project: 'Project', csv_space: 'Space', csv_notes: 'Notes', csv_created_at: 'Created', csv_done_at: 'Done',
     twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
@@ -351,7 +355,7 @@ const VIEWS = {
       ...S.spaces.map((s) => `<button class="chip ${filterSpace === s.id ? 'on' : ''}" data-space="${s.id}">${esc(spaceName(s))}</button>`)].join('');
     const bar = filterBar();
     const head = `<header class="head"><div><h1>${showArchive ? t('archive') : t('tasks')}</h1></div>
-      <button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></header>`;
+      <div style="display:flex;gap:8px"><button class="btn ghost sm" data-act="csv" title="${t('csv_hint')}">${t('csv')}</button><button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></div></header>`;
     if (showArchive) {
       const closed = (S.archive || []).filter(inSpace);
       return `${head}<div class="chips">${chips}</div>${bar}${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
@@ -706,6 +710,31 @@ function filterBar() {
   return `<div class="filters"><select data-filter="prio" aria-label="${t('priority')}" class="${filterPrio ? 'on' : ''}">${opt(0, filterPrio, t('any_prio'))}${[1, 2, 3, 4].map((p) => opt(p, filterPrio, t(`p${p}`))).join('')}</select>
     <select data-filter="due" aria-label="${t('due')}" class="${filterDue ? 'on' : ''}">${opt('', filterDue, t('any_due'))}${opt('overdue', filterDue, t('overdue'))}${opt('today', filterDue, t('today'))}${opt('week', filterDue, t('this_week'))}${opt('none', filterDue, t('no_date'))}</select>
     ${active ? `<button class="chip" data-act="clear-filters">✕ ${t('clear')}</button>` : ''}</div>`;
+}
+// تصدير المهام الظاهرة (بعد المساحة والفلاتر) إلى CSV يفتح في Excel وGoogle Sheets
+function tasksCsv(rows) {
+  const cell = (v) => {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // يمنع تنفيذ الصيغ عند الفتح
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ['id', 'title', 'status', 'priority', 'due', 'project', 'space', 'notes', 'created_at', 'done_at'].map((k) => t(`csv_${k}`));
+  const lines = rows.map((x) => {
+    const p = projectOf(x.project_id); const s = spaceOf(x.space_id);
+    return [x.id, x.title, t(x.status), t(`p${x.priority}`), x.due || '', p ? p.name : '', s ? spaceName(s) : '', x.notes || '', x.created_at || '', x.done_at || ''];
+  });
+  return '\ufeff' + [head, ...lines].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function exportCsv() {
+  const ok = (x) => (!filterSpace || x.space_id === filterSpace) && taskMatch(x);
+  const rows = (showArchive ? (S.archive || []) : S.tasks).filter(ok);
+  if (!rows.length) return toast(t('csv_empty'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tasksCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+  a.download = `eyax-${showArchive ? 'archive' : 'tasks'}-${day()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(t('csv_done').replace('{n}', rows.length));
 }
 document.addEventListener('change', (e) => {
   const f = e.target.dataset?.filter;
@@ -1235,6 +1264,7 @@ const ACT = {
   },
   async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
   shortcuts: () => shortcutsHelp(),
+  csv: () => exportCsv(),
   'clear-filters'() { filterPrio = 0; filterDue = ''; store.set('ex_fp', '0'); store.set('ex_fd', ''); render(); },
   async 'retry-net'() { await refresh(); if (!offline) toast(t('back_online')); },
 };
