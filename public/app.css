@@ -347,3 +347,19 @@ button.wk-t:hover, button.wk-t:focus-visible { color: var(--hot); }
 .wk-c .empty { margin: 4px 0 0; font-size: 13px; }
 .wk-more { color: var(--mute); font-size: 12px; }
 @media (max-width: 720px) { .wk { grid-template-columns: minmax(0, 1fr); } }
+
+/* الخط الزمني داخل بطاقة المشروع */
+.tl { margin-top: 12px; }
+.tl-track { position: relative; height: 32px; margin-top: 4px; }
+.tl-track::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--line-2); border-radius: 2px; }
+.tl-m { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-inline-start: -1px; border-radius: 2px; }
+.tl-m.now { background: var(--bone); opacity: .55; }
+.tl-m.due { background: var(--warn); }
+.tl-d { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: calc(-6px - var(--k, 0) * 7px); margin-inline-start: -6px; padding: 0; border-radius: 50%; border: 2px solid var(--panel); background: var(--sky); cursor: pointer; }
+.tl-d.doing { background: var(--warn); }
+.tl-d.late { background: var(--hot); }
+.tl-d.done { background: var(--ok); opacity: .6; }
+.tl-d:hover, .tl-d:focus-visible { transform: scale(1.35); z-index: 1; }
+.tl-ax { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--mute); }
+.tl-ax span:first-child, .tl-ax span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.tl-none { margin-top: 10px; font-size: 12px; color: var(--dim); }
