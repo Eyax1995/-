@@ -2,7 +2,7 @@
 //   node --no-warnings tests/phase8.mjs   (و BASE=http://localhost:8788 لاختبارات الخادم)
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
-import { stats } from '../functions/_lib/stats.js';
+import { stats, week } from '../functions/_lib/stats.js';
 
 let passed = 0; let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name} ${detail}`); } };
@@ -39,6 +39,13 @@ check('الملغاة لا تُحسب', s.open.count === 3);
 const empty = await stats({ prepare: (sql) => ({ bind: () => ({ all: async () => ({ results: [] }) }), all: async () => ({ results: [] }) }) }, now);
 check('بلا بيانات: لا قيم مختلقة', empty.cycle_days.median === null && empty.open.avg_age === null && empty.spaces.length === 0);
 
+const w = await week(db, now);
+check('ملخص الأسبوع: ما أُنجز في 7 أيام فقط، الأحدث أولاً', w.done_n === 2 && w.done[0].title === 'أُنجزت اليوم' && w.done[1].title === 'أُنجزت أمس', JSON.stringify(w));
+for (let i = 0; i < 8; i++) add.run(1, `دفعة ${i}`, 'done', at(1), iso(0.5), null);
+const w2 = await week(db, now);
+check('ملخص الأسبوع: العدد كامل والقائمة 6', w2.done_n === 10 && w2.done.length === 6, `${w2.done_n}/${w2.done.length}`);
+check('ملخص الأسبوع: لا ملغاة ولا مفتوحة', !w2.done.some((x) => ['ملغاة', 'مفتوحة حديثة'].includes(x.title)));
+
 if (process.env.BASE) {
   console.log('واجهة الخادم');
   const base = process.env.BASE; let jar = '';
@@ -50,9 +57,12 @@ if (process.env.BASE) {
   await call('POST', '/api/login', { password: process.env.PASS || 'long-password-1' });
   const r = await call('GET', '/api/stats');
   check('المسار يعيد اللوحة', r.status === 200 && r.data.weeks?.length === 8 && 'cycle_days' in r.data);
+  const wk = await call('GET', '/api/week');
+  check('مسار ملخص الأسبوع', wk.status === 200 && typeof wk.data.done_n === 'number' && Array.isArray(wk.data.done));
   const tok = await call('POST', '/api/tokens', { name: 'قراءة', scope: 'read' });
   const cj = jar; jar = '';
   check('مفتاح API لا يصل للوحة', (await call('GET', '/api/stats', null, { authorization: `Bearer ${tok.data.token}`, origin: 'https://x.example' })).status === 403);
+  check('مفتاح API لا يصل لملخص الأسبوع', (await call('GET', '/api/week', null, { authorization: `Bearer ${tok.data.token}`, origin: 'https://x.example' })).status === 403);
   jar = cj; await call('DELETE', `/api/tokens/${tok.data.id}`);
 }
 console.log(`\n${passed} نجح · ${failed} فشل`);

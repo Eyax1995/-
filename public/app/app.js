@@ -13,7 +13,7 @@ const T = {
     orbit_tag: 'المدار', orbit_help: 'كل حلقة مساحة · كل مجسّم مشروع · النقاط المضيئة وكلاؤك',
     add_task: 'مهمة جديدة… ثم Enter', add: 'إضافة', all: 'الكل', archive: 'الأرشيف', back: 'رجوع',
     inbox: 'الوارد', next: 'التالي', doing: 'جارية', waiting: 'بانتظار', done: 'منجزة', cancelled: 'ملغاة',
-    empty_lane: 'فارغ', new_project: 'مشروع جديد', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
+    empty_lane: 'فارغ', new_project: 'مشروع جديد', any_prio: 'كل الأولويات', any_due: 'كل المواعيد', this_week: 'هذا الأسبوع', clear: 'مسح', shortcuts: 'اختصارات لوحة المفاتيح', k_new: 'مهمة جديدة', k_help: 'هذه القائمة', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
     rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
@@ -49,6 +49,9 @@ const T = {
     tokens_h: 'مفاتيح API', tokens_help: 'ليعمل وكيل أو نظام خارجي على المركز. القراءة فقط، أو إضافة وتعديل المهام والمشاريع. لا حذف عبر المفتاح.',
     new_token: 'مفتاح جديد', scope_read: 'قراءة فقط', scope_write: 'قراءة وكتابة', token_once: 'انسخ المفتاح الآن: لن يظهر مرة أخرى.',
     export: 'تنزيل نسخة من بياناتي', export_btn: 'تنزيل',
+    wk_h: 'ملخص الأسبوع', wk_done: 'أُنجز في 7 أيام', wk_late: 'تأخّر', wk_due: 'يستحق هذا الأسبوع', wk_done_none: 'لم يُنجز شيء بعد هذا الأسبوع', wk_late_none: 'لا متأخر. ممتاز.', wk_due_none: 'لا مواعيد خلال 7 أيام', wk_offline: 'يظهر عند عودة الاتصال',
+    csv: 'تصدير CSV', csv_hint: 'تنزيل المهام الظاهرة بملف يفتح في Excel وGoogle Sheets', csv_empty: 'لا مهام ظاهرة للتصدير', csv_done: 'نُزّلت {n} مهمة',
+    csv_id: 'الرقم', csv_title: 'المهمة', csv_status: 'الحالة', csv_priority: 'الأولوية', csv_due: 'الموعد', csv_project: 'المشروع', csv_space: 'المساحة', csv_notes: 'ملاحظات', csv_created_at: 'أُضيفت', csv_done_at: 'أُنجزت',
     twofa: 'التحقق بخطوتين', twofa_on: 'مفعّل', twofa_off: 'غير مفعّل', enable: 'تفعيل', disable: 'إيقاف',
     twofa_pass: 'أدخل كلمة المرور للمتابعة.', twofa_scan: 'افتح تطبيق المصادقة (Google Authenticator أو غيره) وأضف هذا المفتاح، ثم أدخل الرمز المكوّن من 6 أرقام.',
     open_app: 'فتح في تطبيق المصادقة', code: 'رمز التحقق', code_or_recovery: 'رمز التحقق أو رمز استرداد',
@@ -81,7 +84,7 @@ const T = {
     orbit_tag: 'Orbit', orbit_help: 'Each ring is a space · each solid a project · the bright points are your agents',
     add_task: 'New task… then Enter', add: 'Add', all: 'All', archive: 'Archive', back: 'Back',
     inbox: 'Inbox', next: 'Next', doing: 'Doing', waiting: 'Waiting', done: 'Done', cancelled: 'Cancelled',
-    empty_lane: 'Empty', new_project: 'New project', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
+    empty_lane: 'Empty', new_project: 'New project', any_prio: 'Any priority', any_due: 'Any date', this_week: 'This week', clear: 'Clear', shortcuts: 'Keyboard shortcuts', k_new: 'New task', k_help: 'This list', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
     rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
@@ -117,6 +120,9 @@ const T = {
     tokens_h: 'API keys', tokens_help: 'Lets an outside agent or system work on the centre. Read only, or add and edit tasks and projects. No deleting through a key.',
     new_token: 'New key', scope_read: 'Read only', scope_write: 'Read and write', token_once: 'Copy the key now: it will not be shown again.',
     export: 'Download a copy of my data', export_btn: 'Download',
+    wk_h: 'This week', wk_done: 'Done in 7 days', wk_late: 'Overdue', wk_due: 'Due this week', wk_done_none: 'Nothing finished yet this week', wk_late_none: 'Nothing overdue. Nice.', wk_due_none: 'Nothing due in the next 7 days', wk_offline: 'Shows when you are back online',
+    csv: 'Export CSV', csv_hint: 'Download the visible tasks as a file for Excel and Google Sheets', csv_empty: 'No visible tasks to export', csv_done: '{n} tasks downloaded',
+    csv_id: 'ID', csv_title: 'Task', csv_status: 'Status', csv_priority: 'Priority', csv_due: 'Due', csv_project: 'Project', csv_space: 'Space', csv_notes: 'Notes', csv_created_at: 'Created', csv_done_at: 'Done',
     twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
@@ -169,7 +175,7 @@ async function api(method, path, body) {
   try {
     res = await fetch(`/api/${path}`, {
       method, credentials: 'same-origin',
-      headers: body ? { 'content-type': 'application/json' } : {},
+      headers: { 'x-lang': lang, ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -201,6 +207,7 @@ function toast(msg, bad) {
 const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, true); } };
 
 async function refresh() {
+  if (weekData) weekData.at = 0; // أي تغيير قد يغيّر ما أُنجز هذا الأسبوع
   let next;
   try {
     next = await api('GET', 'state');
@@ -338,6 +345,7 @@ const VIEWS = {
         <button class="stat ${overdue.length ? 'alert' : ''}" data-go="tasks"><b>${overdue.length}</b><span>${t('overdue')}</span></button>
         <button class="stat ${S.proposals.length ? 'alert' : ''}" data-go="approvals"><b>${S.proposals.length}</b><span>${t('pending')}</span></button>
       </div>
+      ${weekPanel(open)}
       ${S.google.some((g) => g.status === 'ok') ? `<section class="gpanel"><div class="sec-h"><h2>${t('g_today')}</h2><button class="btn sm" data-act="new-event">+ ${t('new_event')}</button></div><div id="gtoday"><p class="hint">${t('g_loading')}</p></div></section>` : ''}
       <div class="cols"><section><div class="sec-h"><h2>${t('now')}</h2></div>
           ${now.length ? `<div class="tasks">${now.map(taskRow).join('')}</div>` : `<p class="empty">${t('nothing_now')}</p>`}</section>
@@ -346,14 +354,15 @@ const VIEWS = {
   },
 
   tasks() {
-    const inSpace = (x) => !filterSpace || x.space_id === filterSpace;
+    const inSpace = (x) => (!filterSpace || x.space_id === filterSpace) && taskMatch(x);
     const chips = [`<button class="chip ${!filterSpace ? 'on' : ''}" data-space="0">${t('all')}</button>`,
       ...S.spaces.map((s) => `<button class="chip ${filterSpace === s.id ? 'on' : ''}" data-space="${s.id}">${esc(spaceName(s))}</button>`)].join('');
+    const bar = filterBar();
     const head = `<header class="head"><div><h1>${showArchive ? t('archive') : t('tasks')}</h1></div>
-      <button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></header>`;
+      <div style="display:flex;gap:8px"><button class="btn ghost sm" data-act="csv" title="${t('csv_hint')}">${t('csv')}</button><button class="btn ghost sm" data-act="archive">${showArchive ? t('back') : t('archive')}</button></div></header>`;
     if (showArchive) {
       const closed = (S.archive || []).filter(inSpace);
-      return `${head}<div class="chips">${chips}</div>${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
+      return `${head}<div class="chips">${chips}</div>${bar}${closed.length ? `<div class="tasks">${closed.map(taskRow).join('')}</div>` : `<p class="empty">${t('empty_lane')}</p>`}`;
     }
     const modes = `<div class="seg" role="tablist"><button class="${taskMode === 'board' ? 'on' : ''}" data-mode="board">${t('board')}</button><button class="${taskMode === 'agenda' ? 'on' : ''}" data-mode="agenda">${t('agenda')}</button></div>`;
     const quick = `<form class="quick" data-form="quick"><input name="title" placeholder="${t('add_task')}" autocomplete="off" aria-label="${t('add_task')}" enterkeyhint="done"><button class="btn hot">${t('add')}</button></form>`;
@@ -372,7 +381,7 @@ const VIEWS = {
       }
       const undated = open.filter((x) => !x.due && x.status !== 'inbox');
       const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--hot)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
-      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>
+      return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>${bar}
         <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
         ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
     }
@@ -381,7 +390,7 @@ const VIEWS = {
       return `<section class="lane" data-lane="${st}"><header><h2>${t(st)}</h2><span class="num eyebrow">${rows.length}</span></header>
         <div class="tasks">${rows.map((x) => taskRow(x, true)).join('') || `<p class="empty">${t('empty_lane')}</p>`}</div></section>`;
     }).join('');
-    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div><div class="board">${lanes}</div>`;
+    return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>${bar}<div class="board">${lanes}</div>`;
   },
 
   projects() {
@@ -480,7 +489,7 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s, i) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><div style="display:flex;gap:6px"><span class="ord"><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="1" ${i === S.spaces.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm ghost kb-only" data-act="shortcuts">${t('shortcuts')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -532,10 +541,42 @@ function render() {
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
     <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
-  if (view === 'command') { mountOrbit(); loadGoogle(); }
+  if (view === 'command') { mountOrbit(); loadGoogle(); loadWeek(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
   if (view === 'stats') loadStats();
+}
+
+// ملخص الأسبوع في القيادة: أُنجز (من الخادم)، تأخر، ويستحق خلال 7 أيام (من المهام المفتوحة)
+let weekData = null;
+function weekPanel(open) {
+  const d0 = day();
+  const end = new Date(Date.now() + 3 * 3600e3 + 6 * 864e5).toISOString().slice(0, 10);
+  const byPrio = (a, b) => a.priority - b.priority || String(a.due).localeCompare(String(b.due));
+  const late = open.filter((x) => x.due && x.due < d0).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+  const due = open.filter((x) => x.due && x.due >= d0 && x.due <= end).sort(byPrio);
+  const li = (x, tag) => `<li><button class="wk-t" data-act="task" data-id="${x.id}">${esc(x.title)}</button>${tag ? `<small>${tag}</small>` : ''}</li>`;
+  const short = (v) => new Date(`${v}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
+  const col = (cls, title, n, body, empty) => `<div class="wk-c ${cls}"><div class="wk-h"><span class="eyebrow">${title}</span><b class="num">${n}</b></div>${n ? `<ul>${body}</ul>` : `<p class="empty">${empty}</p>`}</div>`;
+  return `<section class="week" aria-label="${t('wk_h')}"><div class="sec-h"><h2>${t('wk_h')}</h2><button class="btn sm ghost" data-go="stats">${t('stats')}</button></div>
+    <div class="wk">
+      <div id="wk-done">${weekDoneCol()}</div>
+      ${col('late', t('wk_late'), late.length, late.slice(0, 5).map((x) => li(x, short(x.due))).join(''), t('wk_late_none'))}
+      ${col('due', t('wk_due'), due.length, due.slice(0, 5).map((x) => li(x, x.due === d0 ? t('today') : short(x.due))).join(''), t('wk_due_none'))}
+    </div></section>`;
+}
+function weekDoneCol() {
+  const body = weekData ? weekData.done.map((x) => `<li><span class="wk-t">${esc(x.title)}</span></li>`).join('') : '';
+  const n = weekData ? weekData.done_n : '…';
+  const empty = weekData ? t('wk_done_none') : t('loading');
+  return `<div class="wk-c done"><div class="wk-h"><span class="eyebrow">${t('wk_done')}</span><b class="num">${n}</b></div>${weekData && weekData.done_n ? `<ul>${body}</ul>${weekData.done_n > weekData.done.length ? `<small class="wk-more">+${weekData.done_n - weekData.done.length}</small>` : ''}` : `<p class="empty">${empty}</p>`}</div>`;
+}
+async function loadWeek() {
+  if (!$('#wk-done')) return;
+  if (!weekData || Date.now() - weekData.at > 60000) {
+    try { weekData = { at: Date.now(), ...(await api('GET', 'week')) }; } catch { if ($('#wk-done') && !weekData) $('#wk-done').innerHTML = `<div class="wk-c done"><div class="wk-h"><span class="eyebrow">${t('wk_done')}</span><b class="num">—</b></div><p class="empty">${t('wk_offline')}</p></div>`; return; }
+  }
+  if ($('#wk-done')) $('#wk-done').innerHTML = weekDoneCol();
 }
 
 // لوحة الأداء: رسوم SVG بسيطة بلا مكتبات
@@ -685,6 +726,60 @@ async function mountOrbit() {
 }
 
 // الوكلاء على المدار: يومض من شُغّل منذ آخر مرة رأيناه، وينبض من يعمل الآن
+// فلترة المهام بالأولوية والموعد، تُحفظ على الجهاز
+let filterPrio = Number(store.get('ex_fp')) || 0;
+let filterDue = ['overdue', 'today', 'week', 'none'].includes(store.get('ex_fd')) ? store.get('ex_fd') : '';
+function taskMatch(x) {
+  if (filterPrio && x.priority !== filterPrio) return false;
+  if (!filterDue) return true;
+  const d0 = day();
+  const week = new Date(Date.now() + 3 * 3600e3 + 7 * 864e5).toISOString().slice(0, 10);
+  if (filterDue === 'none') return !x.due;
+  if (!x.due) return false;
+  if (filterDue === 'overdue') return x.due < d0;
+  if (filterDue === 'today') return x.due === d0;
+  return x.due >= d0 && x.due <= week;
+}
+function filterBar() {
+  const opt = (v, cur, label) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
+  const active = filterPrio || filterDue;
+  return `<div class="filters"><select data-filter="prio" aria-label="${t('priority')}" class="${filterPrio ? 'on' : ''}">${opt(0, filterPrio, t('any_prio'))}${[1, 2, 3, 4].map((p) => opt(p, filterPrio, t(`p${p}`))).join('')}</select>
+    <select data-filter="due" aria-label="${t('due')}" class="${filterDue ? 'on' : ''}">${opt('', filterDue, t('any_due'))}${opt('overdue', filterDue, t('overdue'))}${opt('today', filterDue, t('today'))}${opt('week', filterDue, t('this_week'))}${opt('none', filterDue, t('no_date'))}</select>
+    ${active ? `<button class="chip" data-act="clear-filters">✕ ${t('clear')}</button>` : ''}</div>`;
+}
+// تصدير المهام الظاهرة (بعد المساحة والفلاتر) إلى CSV يفتح في Excel وGoogle Sheets
+function tasksCsv(rows) {
+  const cell = (v) => {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // يمنع تنفيذ الصيغ عند الفتح
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ['id', 'title', 'status', 'priority', 'due', 'project', 'space', 'notes', 'created_at', 'done_at'].map((k) => t(`csv_${k}`));
+  const lines = rows.map((x) => {
+    const p = projectOf(x.project_id); const s = spaceOf(x.space_id);
+    return [x.id, x.title, t(x.status), t(`p${x.priority}`), x.due || '', p ? p.name : '', s ? spaceName(s) : '', x.notes || '', x.created_at || '', x.done_at || ''];
+  });
+  return '\ufeff' + [head, ...lines].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function exportCsv() {
+  const ok = (x) => (!filterSpace || x.space_id === filterSpace) && taskMatch(x);
+  const rows = (showArchive ? (S.archive || []) : S.tasks).filter(ok);
+  if (!rows.length) return toast(t('csv_empty'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tasksCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+  a.download = `eyax-${showArchive ? 'archive' : 'tasks'}-${day()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(t('csv_done').replace('{n}', rows.length));
+}
+document.addEventListener('change', (e) => {
+  const f = e.target.dataset?.filter;
+  if (!f) return;
+  if (f === 'prio') { filterPrio = Number(e.target.value) || 0; store.set('ex_fp', String(filterPrio)); }
+  if (f === 'due') { filterDue = e.target.value; store.set('ex_fd', filterDue); }
+  render();
+});
+
 const seenRuns = new Map();
 function orbitAgents() {
   const first = seenRuns.size === 0;
@@ -925,6 +1020,35 @@ function palette() {
 }
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S) { e.preventDefault(); palette(); }
+});
+
+// اختصارات لوحة المفاتيح: n مهمة جديدة، / بحث، ? قائمة الاختصارات، g ثم حرف للتنقل.
+// لا تعمل أثناء الكتابة في حقل ولا ونافذة مفتوحة، وتقبل الحرف العربي المقابل على لوحة المفاتيح نفسها
+const GO_KEYS = { c: 'command', t: 'tasks', p: 'projects', s: 'stats', a: 'agents', r: 'approvals', o: 'social', y: 'systems', m: 'more' };
+const AR_KEYS = { 'ى': 'n', 'ل': 'g', 'ؤ': 'c', 'ف': 't', 'ح': 'p', 'س': 's', 'ش': 'a', 'ق': 'r', 'خ': 'o', 'غ': 'y', 'ة': 'm', '؟': '?' };
+let gPending = 0;
+function goTo(v) { view = v; showArchive = false; history.replaceState(null, '', `#${v}`); render(); window.scrollTo(0, 0); }
+function shortcutsHelp() {
+  const rows = [['n', t('k_new')], ['/', t('search')], ['?', t('k_help')],
+    ...Object.entries(GO_KEYS).map(([k, v]) => [`g ${k}`, t(v)])];
+  const s = sheet(t('shortcuts'), [], {}, {});
+  $('h2', s).insertAdjacentHTML('afterend', `<dl class="keys">${rows.map(([k, l]) => `<div><dt>${k.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join(' ')}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>`);
+}
+document.addEventListener('keydown', (e) => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const el = e.target;
+  if (el.closest?.('input, textarea, select, [contenteditable="true"]') || $('.scrim')) { gPending = 0; return; }
+  const k = AR_KEYS[e.key] || e.key.toLowerCase();
+  if (gPending && Date.now() - gPending < 1500) {
+    gPending = 0;
+    if (GO_KEYS[k]) { e.preventDefault(); goTo(GO_KEYS[k]); }
+    return;
+  }
+  gPending = 0;
+  if (k === 'g') { gPending = Date.now(); return; }
+  if (k === 'n') { e.preventDefault(); taskForm(); return; }
+  if (k === '/') { e.preventDefault(); palette(); return; }
+  if (k === '?') { e.preventDefault(); shortcutsHelp(); }
 });
 
 // سجل التحديثات: ملف ثابت يُنشر مع كل إصدار
@@ -1174,13 +1298,16 @@ const ACT = {
       },
     });
   },
-  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); S = null; gate(); },
+  async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); weekData = null; S = null; gate(); },
+  shortcuts: () => shortcutsHelp(),
+  csv: () => exportCsv(),
+  'clear-filters'() { filterPrio = 0; filterDue = ''; store.set('ex_fp', '0'); store.set('ex_fd', ''); render(); },
   async 'retry-net'() { await refresh(); if (!offline) toast(t('back_online')); },
 };
 
 document.addEventListener('click', guard(async (e) => {
   const go = e.target.closest('[data-go]');
-  if (go) { view = go.dataset.go; showArchive = false; history.replaceState(null, '', `#${view}`); render(); window.scrollTo(0, 0); return; }
+  if (go) { goTo(go.dataset.go); return; }
   const mode = e.target.closest('[data-mode]');
   if (mode) { taskMode = mode.dataset.mode; store.set('ex_mode', taskMode); render(); return; }
   const chip = e.target.closest('[data-space]');
