@@ -363,3 +363,7 @@ button.wk-t:hover, button.wk-t:focus-visible { color: var(--hot); }
 .tl-ax { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--mute); }
 .tl-ax span:first-child, .tl-ax span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .tl-none { margin-top: 10px; font-size: 12px; color: var(--dim); }
+
+/* الوسوم داخل عنوان المهمة */
+.t-title .tag { color: var(--sky); cursor: pointer; border-radius: 4px; padding: 0 2px; }
+.t-title .tag:hover, .t-title .tag.on { background: color-mix(in srgb, var(--sky) 18%, transparent); }
