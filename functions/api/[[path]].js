@@ -12,6 +12,7 @@ import { cfOverview, cfDeploy, hubOverview } from '../_lib/connectors.js';
 import * as social from '../_lib/social.js';
 import { stats, week } from '../_lib/stats.js';
 import { wantsEnglish, tr } from '../_lib/i18n.js';
+import * as ai from '../_lib/aihub.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
 } from '../_lib/google.js';
@@ -187,7 +188,7 @@ function spaceFields(b, cur = {}) {
   const name_ar = 'name_ar' in b ? str(b.name_ar, 80) : cur.name_ar;
   const name_en = 'name_en' in b ? str(b.name_en, 80) : cur.name_en;
   if (!name_ar && !name_en) fail(400, 'اسم المساحة مطلوب');
-  return [name_ar || name_en, name_en || name_ar, colorOr(b.color, cur.color || '#FF5A36'),
+  return [name_ar || name_en, name_en || name_ar, colorOr(b.color, cur.color || '#17C3B2'),
     oneOf(b.visibility, VIS, cur.visibility || 'private')];
 }
 
@@ -552,7 +553,7 @@ async function owned(env, db, request, method, seg, who = 'owner') {
 
   // خزنة مفاتيح المزوّدين: كتابة فقط. القيمة لا تعود إلى الواجهة أبداً
   if (res === 'vault') {
-    const names = ['anthropic', 'deepseek', 'openai', 'gemini', 'google_client_id', 'google_client_secret', 'cloudflare_token', 'nubl_hub_key', 'zernio_key'];
+    const names = [...ai.PROVIDER_IDS, 'google_client_id', 'google_client_secret', 'cloudflare_token', 'nubl_hub_key', 'zernio_key'];
     if (method === 'POST' && !idRaw) {
       if (!env.ENC_KEY) fail(503, 'مفتاح التشفير غير مضبوط في الخادم');
       const name = oneOf(body.name, names, null);
@@ -630,6 +631,47 @@ async function owned(env, db, request, method, seg, who = 'owner') {
   if (res === 'logout' && method === 'POST') {
     await run(db, 'DELETE FROM sessions WHERE token_hash = ?', await sha256(cookie(request, 'ex_s') || ''));
     return json({ ok: true }, 200, { 'set-cookie': 'ex_s=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
+  }
+
+  // مركز الذكاء: محادثات المزوّدين ومقارنتهم وتحويل الردود إلى عمل
+  if (res === 'ai') {
+    const [, sub, a, b] = seg;
+    if (sub === 'providers' && method === 'GET' && !a) return json({ providers: await ai.listProviders(env, db), usage: await ai.usage(db) });
+    if (sub === 'providers' && a && method === 'GET' && b === 'models') return json({ models: await ai.listModels(env, db, a) });
+    if (sub === 'providers' && a && method === 'PUT' && !b) { await ai.setModel(db, a, body.model); return json({ ok: true }); }
+    if (sub === 'chats' && !a && method === 'GET') return json({ chats: await ai.listChats(db) });
+    if (sub === 'chats' && !a && method === 'POST') {
+      const chatId = await ai.createChat(db, body);
+      let replies = [];
+      if (typeof body.text === 'string' && body.text.trim()) replies = await ai.send(env, db, await ai.chatById(db, chatId), body);
+      return json({ id: chatId, replies });
+    }
+    const chatId = intOrNull(a);
+    if (sub === 'chats' && chatId) {
+      const chat = await ai.chatById(db, chatId);
+      if (method === 'GET' && !b) return json({ chat, messages: await ai.chatMessages(db, chatId) });
+      if (method === 'POST' && b === 'send') return json({ replies: await ai.send(env, db, chat, body) });
+      if (method === 'PUT' && !b) {
+        await run(db, 'UPDATE ai_chats SET title = ? WHERE id = ?', str(body.title, 120) || chat.title, chatId);
+        return json({ ok: true });
+      }
+      // أرشفة لا حذف: المحادثة تختفي من القائمة وتبقى في القاعدة
+      if (method === 'DELETE' && !b) { await run(db, 'UPDATE ai_chats SET archived = 1 WHERE id = ?', chatId); return json({ ok: true }); }
+    }
+    // إلحاق رد بملاحظات مهمة
+    const msgId = intOrNull(a);
+    if (sub === 'messages' && msgId && b === 'to-task' && method === 'POST') {
+      const msg = await first(db, "SELECT m.content, m.provider FROM ai_messages m WHERE m.id = ? AND m.role = 'assistant' AND m.error = 0", msgId);
+      if (!msg) fail(404, 'غير موجود');
+      const taskId = intOrNull(body.task_id);
+      const task = taskId && await first(db, 'SELECT id, title, notes FROM tasks WHERE id = ?', taskId);
+      if (!task) fail(404, 'غير موجود');
+      const label = ai.PROVIDERS.find((p) => p.id === msg.provider)?.label || msg.provider;
+      const notes = `${task.notes ? `${task.notes}\n\n` : ''}— ${label}:\n${msg.content}`.slice(0, 20000);
+      await run(db, "UPDATE tasks SET notes = ?, updated_at = datetime('now') WHERE id = ?", notes, taskId);
+      await log(db, 'owner', 'ai.to_task', `رد ${label} أُضيف إلى «${task.title}»`, `task:${taskId}`);
+      return json({ ok: true });
+    }
   }
 
   fail(404, 'مسار غير معروف');

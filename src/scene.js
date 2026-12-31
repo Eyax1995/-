@@ -35,9 +35,9 @@ export function mountScene(canvas, data, { onHover, onPick, onPickAgent, shift =
   const coreGeo = new IcosahedronGeometry(0.62, 1);
   const core = new Group();
   core.add(new Mesh(coreGeo, new MeshBasicMaterial({ color: 0x1b0a05 })));
-  core.add(new LineSegments(new EdgesGeometry(coreGeo), new LineBasicMaterial({ color: 0xff5a36 })));
+  core.add(new LineSegments(new EdgesGeometry(coreGeo), new LineBasicMaterial({ color: 0x17c3b2 })));
   const halo = new Mesh(new SphereGeometry(0.95, 24, 16),
-    new MeshBasicMaterial({ color: 0xff5a36, transparent: true, opacity: 0.07, blending: AdditiveBlending, depthWrite: false }));
+    new MeshBasicMaterial({ color: 0x17c3b2, transparent: true, opacity: 0.07, blending: AdditiveBlending, depthWrite: false }));
   core.add(halo);
   world.add(core);
 

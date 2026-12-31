@@ -3,7 +3,7 @@
   padding: 18px clamp(16px, 4vw, 48px); }
 .top-r { display: flex; gap: 6px; align-items: center; }
 .hero { position: relative; min-height: min(100dvh, 860px); display: grid; align-items: end; overflow: hidden;
-  background: radial-gradient(90% 70% at 50% 105%, #22140d 0%, var(--ink) 60%); }
+  background: radial-gradient(90% 70% at 50% 105%, #062522 0%, var(--ink) 60%); }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .hero-in { position: relative; z-index: 2; padding: 0 clamp(16px, 4vw, 48px) clamp(28px, 6vh, 64px); max-width: 760px; pointer-events: none; }
 .hero h1 { font-size: clamp(40px, 8.4vw, 92px); font-weight: 620; line-height: 1.06; letter-spacing: -0.02em; margin: 12px 0 18px; }
