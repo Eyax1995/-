@@ -13,6 +13,7 @@ import * as social from '../_lib/social.js';
 import { stats, week } from '../_lib/stats.js';
 import { wantsEnglish, tr } from '../_lib/i18n.js';
 import * as ai from '../_lib/aihub.js';
+import * as life from '../_lib/life.js';
 import {
   clientConfig, makeState, readState, authUrl, connect, accountsFor, accountById, listEvents, listInbox, createEvent, revoke,
 } from '../_lib/google.js';
@@ -633,6 +634,21 @@ async function owned(env, db, request, method, seg, who = 'owner') {
     return json({ ok: true }, 200, { 'set-cookie': 'ex_s=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
   }
 
+  // «حياتي»: الصحة والعائلة والتقويم وجهات الاتصال والمتابعون
+  if (res === 'life' && life.KIND_IDS.includes(idRaw)) {
+    const rid = intOrNull(action);
+    if (method === 'GET' && !action) return json({ records: await life.listRecords(db, idRaw) });
+    if (method === 'POST' && !action) return json({ id: await life.saveRecord(db, idRaw, body) });
+    if (method === 'PUT' && rid) return json({ id: await life.saveRecord(db, idRaw, body, rid) });
+    if (method === 'DELETE' && rid) { await life.deleteRecord(db, idRaw, rid); return json({ ok: true }); }
+  }
+  if (res === 'sites') {
+    if (method === 'GET' && !idRaw) return json({ sites: await life.listSites(db) });
+    if (method === 'POST' && idRaw === 'check') return json({ sites: await life.checkSites(db) });
+    if (method === 'POST' && !idRaw) { await life.addSite(db, body); return json({ ok: true }); }
+    if (method === 'DELETE' && id) { await life.removeSite(db, id); return json({ ok: true }); }
+  }
+
   // مركز الذكاء: محادثات المزوّدين ومقارنتهم وتحويل الردود إلى عمل
   if (res === 'ai') {
     const [, sub, a, b] = seg;
@@ -685,6 +701,8 @@ function tokenAllowed(scope, method, seg) {
   if (method === 'GET') return (res === 'state' && !id) || (res === 'tasks' && !id) || (res === 'reports' && Boolean(id));
   if (scope !== 'write') return false;
   if (res === 'tasks' || res === 'projects') return (method === 'POST' && !id) || (method === 'PUT' && Boolean(id));
+  // الهاتف والساعة يرسلان القياسات بمفتاح كتابة: سجل الصحة وأعداد المتابعين فقط
+  if (res === 'life' && (id === 'health' || id === 'followers')) return method === 'POST';
   return false;
 }
 

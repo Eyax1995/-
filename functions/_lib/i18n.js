@@ -1,6 +1,14 @@
 // رسائل الخادم بالإنجليزية: تُترجم في نقطة الرد الوحيدة حين تطلب الواجهة ذلك (رأس x-lang: en).
 // الرسالة غير الموجودة هنا تبقى بالعربية كما هي.
 const EN = {
+  'قيمة رقمية خارج الحد': 'A number is out of range',
+  'الوقت غير صحيح': 'Invalid time',
+  'التاريخ مطلوب': 'The date is required',
+  'العنوان مطلوب': 'The title is required',
+  'العدد مطلوب': 'The count is required',
+  'الرابط يجب أن يكون https عاماً': 'The link must be a public https URL',
+  'الحد عشرون موقعاً': 'The limit is twenty sites',
+  'الموقع مضاف من قبل': 'This site is already added',
   'اسم النموذج غير صالح': 'Invalid model name',
   'أضف مفتاح هذا المزوّد أولاً': 'Add the key for this provider first',
   'تعذّر جلب النماذج من المزوّد': 'Could not load models from the provider',

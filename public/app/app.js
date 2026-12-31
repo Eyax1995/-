@@ -6,6 +6,15 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 // ——— اللغة ———
 const T = {
   ar: {
+    lf_date: 'التاريخ', lf_sleep_s: 'نوم',
+    life: 'حياتي', lf_health: 'الصحة', lf_family: 'العائلة', lf_cal: 'التقويم', lf_contacts: 'جهات الاتصال', lf_followers: 'المتابعون', lf_sites: 'المواقع',
+    lf_add: 'إضافة', lf_empty: 'لا شيء هنا بعد.', lf_sleep: 'النوم (ساعات)', lf_bed: 'وقت النوم', lf_wake: 'الاستيقاظ', lf_workout: 'التمرين (دقيقة)', lf_wtype: 'نوع التمرين',
+    lf_steps: 'الخطوات', lf_energy: 'الطاقة (0–100)', lf_weight: 'الوزن (كجم)', lf_water: 'الماء (لتر)', lf_log_today: 'سجّل اليوم', lf_avg_sleep: 'متوسط النوم', lf_commit: 'الالتزام الرياضي',
+    lf_avg_steps: 'متوسط الخطوات', lf_total_workout: 'دقائق التمرين', lf_7d: 'آخر 7 أيام', lf_days: 'أيام', lf_h: 'س', lf_member: 'من', lf_place: 'المكان', lf_provider: 'الجهة',
+    lf_platform: 'المنصة', lf_handle: 'الحساب', lf_count: 'عدد المتابعين', lf_phone: 'الجوال', lf_email: 'البريد', lf_relation: 'الصلة', lf_name: 'الاسم', lf_call: 'اتصال', lf_wa: 'واتساب', lf_mail: 'بريد',
+    lf_content: 'محتوى', lf_event: 'فعالية', lf_program: 'برنامج', lf_task: 'مهمة', lf_kind: 'النوع', lf_total: 'إجمالي المتابعين', lf_new_count: 'تحديث العدد', lf_site_url: 'الرابط (https)', lf_check: 'افحص الآن',
+    lf_up: 'يعمل', lf_down: 'متوقف', lf_never: 'لم يُفحص', lf_phone_h: 'ربط الهاتف والساعة', lf_phone_p: 'أنشئ مفتاح API بصلاحية الكتابة من «المزيد»، ثم أرسل قياساتك من اختصارات iPhone أو أي تطبيق أتمتة إلى هذا الرابط:',
+    idea: 'فكرة', draft: 'مسودة', scheduled: 'مجدول', published: 'منشور', upcoming: 'القادم', past: 'السابق',
     ai: 'مركز الذكاء', ai_new: 'محادثة', ai_compare: 'مقارنة', ai_chats: 'المحادثات', ai_none: 'لا محادثات بعد. اكتب أول رسالة.',
     ai_ph: 'اكتب طلبك… (Enter للإرسال، Shift+Enter لسطر جديد)', ai_send: 'إرسال', ai_ctx: 'أرفق مهامي المفتوحة', ai_link: 'اربط بمهمة', ai_pick: 'النموذج',
     ai_ready: 'جاهز', ai_setup: 'يحتاج مفتاحاً', ai_no_ready: 'لا مزوّد جاهز بعد. اضغط على أي مزوّد في الأعلى وأضف مفتاحه؛ يُحفظ مشفّراً ولا يُعرض بعدها.',
@@ -132,6 +141,15 @@ const T = {
     twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
+    lf_date: 'Date', lf_sleep_s: 'Sleep',
+    life: 'My life', lf_health: 'Health', lf_family: 'Family', lf_cal: 'Calendar', lf_contacts: 'Contacts', lf_followers: 'Followers', lf_sites: 'Sites',
+    lf_add: 'Add', lf_empty: 'Nothing here yet.', lf_sleep: 'Sleep (hours)', lf_bed: 'Bedtime', lf_wake: 'Wake time', lf_workout: 'Workout (min)', lf_wtype: 'Workout type',
+    lf_steps: 'Steps', lf_energy: 'Energy (0–100)', lf_weight: 'Weight (kg)', lf_water: 'Water (L)', lf_log_today: 'Log today', lf_avg_sleep: 'Avg sleep', lf_commit: 'Workout commitment',
+    lf_avg_steps: 'Avg steps', lf_total_workout: 'Workout minutes', lf_7d: 'Last 7 days', lf_days: 'days', lf_h: 'h', lf_member: 'Who', lf_place: 'Place', lf_provider: 'Provider',
+    lf_platform: 'Platform', lf_handle: 'Account', lf_count: 'Followers', lf_phone: 'Phone', lf_email: 'Email', lf_relation: 'Relation', lf_name: 'Name', lf_call: 'Call', lf_wa: 'WhatsApp', lf_mail: 'Email',
+    lf_content: 'Content', lf_event: 'Event', lf_program: 'Programme', lf_task: 'Task', lf_kind: 'Type', lf_total: 'Total followers', lf_new_count: 'Update count', lf_site_url: 'URL (https)', lf_check: 'Check now',
+    lf_up: 'Up', lf_down: 'Down', lf_never: 'Not checked', lf_phone_h: 'Phone and watch link', lf_phone_p: 'Create a write API key in "More", then send your measurements from iPhone Shortcuts or any automation app to this URL:',
+    idea: 'Idea', draft: 'Draft', scheduled: 'Scheduled', published: 'Published', upcoming: 'Upcoming', past: 'Past',
     ai: 'AI hub', ai_new: 'Chat', ai_compare: 'Compare', ai_chats: 'Conversations', ai_none: 'No conversations yet. Write your first message.',
     ai_ph: 'Write your request… (Enter to send, Shift+Enter for a new line)', ai_send: 'Send', ai_ctx: 'Attach my open tasks', ai_link: 'Link to a task', ai_pick: 'Model',
     ai_ready: 'Ready', ai_setup: 'Needs a key', ai_no_ready: 'No provider is ready yet. Tap any provider above and add its key; it is stored encrypted and never shown again.',
@@ -172,6 +190,7 @@ const ICON = {
   tasks: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  life: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.8c0 5.2-7 9.6-7 9.6z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
   stats: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
@@ -477,6 +496,13 @@ const VIEWS = {
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
   },
 
+  life() {
+    const tabs = ['health', 'family', 'cal', 'contacts', 'followers', 'sites'];
+    return `<header class="head"><h1>${t('life')}</h1><button class="btn hot" data-act="lf-add">+ ${t('lf_add')}</button></header>
+      <div class="chips" role="tablist">${tabs.map((x) => `<button class="chip ${lifeTab === x ? 'on' : ''}" role="tab" aria-selected="${lifeTab === x}" data-act="lf-tab" data-key="${x}">${t(`lf_${x}`)}</button>`).join('')}</div>
+      <div id="life"><p class="hint">${t('loading')}</p></div>`;
+  },
+
   ai() {
     return `<header class="head"><h1>${t('ai')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="ai-new" data-key="multi">${t('ai_compare')}</button><button class="btn hot" data-act="ai-new">+ ${t('ai_new')}</button></div></header><div id="ai"><p class="hint">${t('loading')}</p></div>`;
   },
@@ -507,7 +533,7 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s, i) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><div style="display:flex;gap:6px"><span class="ord"><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="1" ${i === S.spaces.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="agents">${t('agents')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm ghost kb-only" data-act="shortcuts">${t('shortcuts')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="approvals">${t('approvals')}${S.proposals.length ? ` <span class="num">${S.proposals.length}</span>` : ''}</button><button class="btn sm" data-go="agents">${t('agents')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm ghost kb-only" data-act="shortcuts">${t('shortcuts')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
@@ -543,7 +569,7 @@ const VIEWS = {
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'ai', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'ai', 'life', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -555,14 +581,109 @@ function render() {
       <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
-    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'ai', 'approvals', 'more'])}</nav></div>`;
+    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'ai', 'life', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); loadWeek(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
   if (view === 'stats') loadStats();
   if (view === 'ai') loadAi();
+  if (view === 'life') loadLife();
 }
 
+
+
+// ——— حياتي: الصحة والعائلة والتقويم وجهات الاتصال والمتابعون والمواقع ———
+let lifeTab = store.get('ex_life') || 'health'; const lifeData = {};
+const LF_KINDS = { health: ['health'], family: ['family'], cal: ['content', 'event', 'program'], contacts: ['contact'], followers: ['followers'] };
+const LF_PLATFORMS = ['Instagram', 'TikTok', 'X', 'LinkedIn', 'YouTube', 'Snapchat', 'Facebook', 'Threads'];
+const nf = (n) => Number(n).toLocaleString('en-US');
+async function loadLife(force) {
+  const tab = lifeTab;
+  if (tab === 'sites') { if (!lifeData.sites || force) lifeData.sites = (await api('GET', 'sites')).sites; }
+  else await Promise.all(LF_KINDS[tab].map(async (k) => { if (!lifeData[k] || force) lifeData[k] = (await api('GET', `life/${k}`)).records; }));
+  if (tab === lifeTab) drawLife();
+}
+const lfBars = (rows, key, max, color) => `<div class="lf-bars">${rows.map((r) => { const v = Number(r.data[key]) || 0; return `<i title="${fmtDate(r.date)} · ${v}" style="height:${Math.max(4, Math.min(100, (v / max) * 100))}%;background:${v ? color : 'var(--line-2)'}"></i>`; }).join('')}</div>`;
+function drawLife() {
+  const box = $('#life'); if (!box) return;
+  const none = `<p class="empty">${t('lf_empty')}</p>`;
+  const row = (r, main, sub, extra = '') => `<div class="item"><button class="t lf-open" data-act="lf-edit" data-id="${r.id}" data-key="${r.kind}"><b>${main}</b><small>${sub}</small></button><div style="display:flex;gap:6px;flex:none">${extra}</div></div>`;
+  if (lifeTab === 'health') {
+    const rows = lifeData.health || []; const d = day();
+    const last7 = Array.from({ length: 7 }, (_, i) => { const dd = new Date(Date.parse(`${d}T00:00:00Z`) - (6 - i) * 864e5).toISOString().slice(0, 10); return rows.find((r) => r.date === dd) || { date: dd, data: {} }; });
+    const has = (k) => last7.filter((r) => r.data[k] != null);
+    const avg = (k) => { const v = has(k); return v.length ? v.reduce((a, r) => a + Number(r.data[k]), 0) / v.length : 0; };
+    const active = last7.filter((r) => Number(r.data.workout) >= 20).length;
+    const totalW = last7.reduce((a, r) => a + (Number(r.data.workout) || 0), 0);
+    box.innerHTML = `<p class="eyebrow" style="margin-bottom:8px">${t('lf_7d')}</p><div class="stats">
+        <div class="stat"><b>${avg('sleep') ? avg('sleep').toFixed(1) : '—'}<small>${t('lf_h')}</small></b><span>${t('lf_avg_sleep')}</span>${lfBars(last7, 'sleep', 9, 'var(--sky)')}</div>
+        <div class="stat"><b>${active}<small>/7</small></b><span>${t('lf_commit')}</span>${lfBars(last7, 'workout', 60, 'var(--hot)')}</div>
+        <div class="stat"><b>${avg('steps') ? nf(Math.round(avg('steps'))) : '—'}</b><span>${t('lf_avg_steps')}</span>${lfBars(last7, 'steps', 10000, 'var(--ok)')}</div>
+        <div class="stat"><b>${totalW}</b><span>${t('lf_total_workout')}</span>${lfBars(last7, 'energy', 100, 'var(--warn)')}</div></div>
+      <div class="list" style="margin-top:18px">${rows.map((r) => row(r, `<span class="num">${fmtDate(r.date)}</span>${r.data.wtype ? ` · ${esc(r.data.wtype)}` : ''}`,
+        [r.data.sleep != null && `${t('lf_sleep_s')} ${r.data.sleep}${t('lf_h')}`, r.data.workout != null && `${r.data.workout} ${t('min')}`, r.data.steps != null && `${nf(r.data.steps)} ${t('lf_steps')}`, r.data.energy != null && `⚡ ${r.data.energy}`, r.data.weight != null && `${r.data.weight} kg`].filter(Boolean).map(esc).join(' · ') || esc(r.data.notes || ''))).join('') || none}</div>
+      <section class="card" style="margin-top:22px"><h2 style="font-size:15px;margin-bottom:6px">${t('lf_phone_h')}</h2><p style="color:var(--mute);font-size:13.5px">${t('lf_phone_p')}</p>
+        <code class="secret" style="margin-top:8px">POST ${esc(location.origin)}/api/life/health\nAuthorization: Bearer ex_…\n{"date":"${d}","data":{"sleep":7.5,"steps":9000,"workout":40}}</code></section>`;
+  } else if (lifeTab === 'family') {
+    const rows = lifeData.family || [];
+    box.innerHTML = `<div class="list">${rows.map((r) => row(r, `${r.status === 'done' ? '<s>' : ''}${esc(r.title)}${r.status === 'done' ? '</s>' : ''}`, [r.data.member && esc(r.data.member), r.date && `<span class="num">${fmtDate(r.date)}</span>`, r.data.notes && esc(r.data.notes.slice(0, 90))].filter(Boolean).join(' · '),
+      `<button class="btn sm ${r.status === 'done' ? 'ghost' : ''}" data-act="lf-done" data-id="${r.id}" data-key="family" aria-label="${t('done')}">✓</button>`)).join('') || none}</div>`;
+  } else if (lifeTab === 'cal') {
+    const d = day();
+    const items = [...['content', 'event', 'program'].flatMap((k) => (lifeData[k] || []).map((r) => ({ ...r, tag: t(`lf_${k}`) }))),
+      ...S.tasks.filter((x) => isOpen(x) && x.due).map((x) => ({ id: x.id, kind: 'task', title: x.title, date: x.due, data: {}, tag: t('lf_task'), status: x.status }))];
+    const line = (r) => `<div class="item"><button class="t lf-open" data-act="${r.kind === 'task' ? 'task' : 'lf-edit'}" data-id="${r.id}" data-key="${r.kind}"><b>${esc(r.title)}</b><small><span class="badge">${r.tag}</span> ${r.date ? `<span class="num">${fmtDate(r.date)}</span>` : ''}${r.data.platform || r.data.place || r.data.provider ? ` · ${esc(r.data.platform || r.data.place || r.data.provider)}` : ''}${r.kind === 'content' ? ` · ${t(r.status)}` : ''}</small></button></div>`;
+    const up = items.filter((r) => !r.date || r.date >= d).sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+    const past = items.filter((r) => r.date && r.date < d).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+    box.innerHTML = `<div class="sec-h"><h2>${t('upcoming')}</h2></div><div class="list">${up.map(line).join('') || none}</div>${past.length ? `<div class="sec-h" style="margin-top:22px"><h2>${t('past')}</h2></div><div class="list" style="opacity:.7">${past.map(line).join('')}</div>` : ''}`;
+  } else if (lifeTab === 'contacts') {
+    const rows = [...(lifeData.contact || [])].sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+    const tel = (p) => String(p || '').replace(/[^\d+]/g, '');
+    const wa = (p) => { let n = tel(p).replace(/^\+/, '').replace(/^00/, ''); if (/^05\d{8}$/.test(n)) n = `966${n.slice(1)}`; return n; };
+    box.innerHTML = `<div class="list">${rows.map((r) => row(r, esc(r.title), [r.data.relation && esc(r.data.relation), r.data.phone && `<span class="num">${esc(r.data.phone)}</span>`, r.data.email && esc(r.data.email)].filter(Boolean).join(' · '),
+      `${r.data.phone ? `<a class="btn sm" href="tel:${esc(tel(r.data.phone))}">${t('lf_call')}</a><a class="btn sm" href="https://wa.me/${esc(wa(r.data.phone))}" target="_blank" rel="noopener noreferrer">${t('lf_wa')}</a>` : ''}${r.data.email ? `<a class="btn sm" href="mailto:${esc(r.data.email)}">${t('lf_mail')}</a>` : ''}`)).join('') || none}</div>`;
+  } else if (lifeTab === 'followers') {
+    const rows = lifeData.followers || []; const acc = new Map();
+    for (const r of [...rows].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)) { const k = r.title.toLowerCase(); (acc.get(k) || acc.set(k, []).get(k)).push(r); }
+    const cards = [...acc.values()].map((h) => { const cur = h[h.length - 1]; const prev = h[h.length - 2]; const diff = prev ? cur.data.count - prev.data.count : 0; const max = Math.max(...h.map((x) => x.data.count), 1);
+      return `<article class="card"><div class="between"><span class="eyebrow">${esc(cur.data.platform || '')}</span><span class="eyebrow num">${fmtDate(cur.date)}</span></div><p style="font-weight:500;direction:ltr;text-align:start">${esc(cur.data.handle || '')}</p>
+        <p class="lf-big num">${nf(cur.data.count)} ${diff ? `<small style="color:${diff > 0 ? 'var(--ok)' : 'var(--bad)'}">${diff > 0 ? '+' : ''}${nf(diff)}</small>` : ''}</p>
+        <div class="lf-bars" style="height:34px">${h.slice(-14).map((x) => `<i title="${fmtDate(x.date)} · ${nf(x.data.count)}" style="height:${Math.max(6, (x.data.count / max) * 100)}%;background:var(--hot)"></i>`).join('')}</div>
+        <button class="btn sm" style="margin-top:10px" data-act="lf-count" data-id="${cur.id}">${t('lf_new_count')}</button></article>`; });
+    const total = [...acc.values()].reduce((a, h) => a + h[h.length - 1].data.count, 0);
+    box.innerHTML = cards.length ? `<div class="stats"><div class="stat"><b>${nf(total)}</b><span>${t('lf_total')}</span></div><div class="stat"><b>${acc.size}</b><span>${t('lf_handle')}</span></div></div><div class="grid" style="margin-top:16px">${cards.join('')}</div>` : none;
+  } else {
+    const rows = lifeData.sites || [];
+    box.innerHTML = `<div class="sec-h"><h2>${t('lf_sites')}</h2><button class="btn sm" data-act="lf-check" ${rows.length ? '' : 'disabled'}>${t('lf_check')}</button></div><div class="list">${rows.map((s) => `<div class="item"><div class="t"><b><i class="dot" style="background:${s.ok == null ? 'var(--dim)' : s.ok ? 'var(--ok)' : 'var(--bad)'}"></i>${esc(s.name)}</b><small>${s.last_at ? `${s.ok ? t('lf_up') : t('lf_down')} · <span class="num">${s.last_status || '—'} · ${s.last_ms}ms · ${ago(s.last_at)}</span>` : t('lf_never')}</small></div>
+      <div style="display:flex;gap:6px"><a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">↗</a><button class="btn sm ghost danger" data-act="lf-site-del" data-id="${s.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('') || none}</div>`;
+  }
+}
+const LF_FORM = {
+  health: () => [{ name: 'date', label: t('lf_date'), type: 'date', required: true, half: true }, { name: 'sleep', label: t('lf_sleep'), type: 'number', half: true },
+    { name: 'bed', label: t('lf_bed'), type: 'time', half: true }, { name: 'wake', label: t('lf_wake'), type: 'time', half: true },
+    { name: 'workout', label: t('lf_workout'), type: 'number', half: true }, { name: 'wtype', label: t('lf_wtype'), half: true },
+    { name: 'steps', label: t('lf_steps'), type: 'number', half: true }, { name: 'energy', label: t('lf_energy'), type: 'number', half: true },
+    { name: 'weight', label: t('lf_weight'), type: 'number', half: true }, { name: 'water', label: t('lf_water'), type: 'number', half: true }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  family: () => [{ name: 'title', label: t('title'), required: true }, { name: 'member', label: t('lf_member'), half: true }, { name: 'date', label: t('lf_date'), type: 'date', half: true }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  content: () => [{ name: 'title', label: t('title'), required: true }, { name: 'platform', label: t('lf_platform'), half: true }, { name: 'date', label: t('lf_date'), type: 'date', half: true },
+    { name: 'status', label: t('status'), type: 'select', options: ['idea', 'draft', 'scheduled', 'published'].map((x) => [x, t(x)]) }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  event: () => [{ name: 'title', label: t('title'), required: true }, { name: 'place', label: t('lf_place'), half: true }, { name: 'date', label: t('lf_date'), type: 'date', half: true }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  program: () => [{ name: 'title', label: t('title'), required: true }, { name: 'provider', label: t('lf_provider'), half: true }, { name: 'date', label: t('lf_date'), type: 'date', half: true }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  contact: () => [{ name: 'title', label: t('lf_name'), required: true }, { name: 'phone', label: t('lf_phone'), type: 'tel', half: true }, { name: 'relation', label: t('lf_relation'), half: true }, { name: 'email', label: t('lf_email'), type: 'email' }, { name: 'notes', label: t('notes'), type: 'textarea' }],
+  followers: () => [{ name: 'platform', label: t('lf_platform'), type: 'select', half: true, options: LF_PLATFORMS.map((x) => [x, x]) }, { name: 'handle', label: t('lf_handle'), required: true, half: true },
+    { name: 'count', label: t('lf_count'), type: 'number', required: true, half: true }, { name: 'date', label: t('lf_date'), type: 'date', required: true, half: true }],
+};
+function lifeForm(kind, r, preset = {}) {
+  const values = r ? { title: r.title, date: r.date || '', status: r.status, ...r.data } : { date: ['health', 'followers'].includes(kind) ? day() : '', ...preset };
+  return sheet(t(kind === 'contact' ? 'lf_contacts' : `lf_${kind}`), LF_FORM[kind](), values, {
+    async onSave(d) {
+      const { title, date, status, ...data } = d;
+      await api(r ? 'PUT' : 'POST', `life/${kind}${r ? `/${r.id}` : ''}`, { title, date, status, data });
+      delete lifeData[kind];
+    },
+    onDelete: r ? async () => { await api('DELETE', `life/${kind}/${r.id}`); delete lifeData[kind]; } : null,
+  });
+}
 
 // ——— مركز الذكاء: كل المزوّدين في مكان واحد ———
 let aiP = null; let aiChats = []; let aiCur = null; let aiMode = 'one'; let aiSeed = null; let aiBusy = false;
@@ -913,7 +1034,7 @@ function sheet(title, fields, values, { onSave, onDelete, saveLabel } = {}) {
       return `<select name="${f.name}">${f.options.map(([val, label]) => `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
     }
     if (f.type === 'textarea') return `<textarea name="${f.name}" ${f.required ? 'required' : ''}>${esc(v)}</textarea>`;
-    return `<input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.min ? `min="${f.min}"` : ''} ${f.minlength ? `minlength="${f.minlength}"` : ''} ${f.auto ? `autocomplete="${f.auto}"` : ''}>`;
+    return `<input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.min ? `min="${f.min}"` : ''} ${f.type === 'number' ? 'step="any" min="0" inputmode="decimal"' : ''} ${f.minlength ? `minlength="${f.minlength}"` : ''} ${f.auto ? `autocomplete="${f.auto}"` : ''}>`;
   };
   const rows = [];
   for (let i = 0; i < fields.length; i++) {
@@ -1152,8 +1273,8 @@ document.addEventListener('keydown', (e) => {
 
 // اختصارات لوحة المفاتيح: n مهمة جديدة، / بحث، ? قائمة الاختصارات، g ثم حرف للتنقل.
 // لا تعمل أثناء الكتابة في حقل ولا ونافذة مفتوحة، وتقبل الحرف العربي المقابل على لوحة المفاتيح نفسها
-const GO_KEYS = { i: 'ai', c: 'command', t: 'tasks', p: 'projects', s: 'stats', a: 'agents', r: 'approvals', o: 'social', y: 'systems', m: 'more' };
-const AR_KEYS = { 'ه': 'i', 'ى': 'n', 'ل': 'g', 'ؤ': 'c', 'ف': 't', 'ح': 'p', 'س': 's', 'ش': 'a', 'ق': 'r', 'خ': 'o', 'غ': 'y', 'ة': 'm', '؟': '?' };
+const GO_KEYS = { l: 'life', i: 'ai', c: 'command', t: 'tasks', p: 'projects', s: 'stats', a: 'agents', r: 'approvals', o: 'social', y: 'systems', m: 'more' };
+const AR_KEYS = { 'م': 'l', 'ه': 'i', 'ى': 'n', 'ل': 'g', 'ؤ': 'c', 'ف': 't', 'ح': 'p', 'س': 's', 'ش': 'a', 'ق': 'r', 'خ': 'o', 'غ': 'y', 'ة': 'm', '؟': '?' };
 let gPending = 0;
 function goTo(v) { view = v; showArchive = false; history.replaceState(null, '', `#${v}`); render(); window.scrollTo(0, 0); }
 function shortcutsHelp() {
@@ -1427,6 +1548,18 @@ const ACT = {
     });
   },
   async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); weekData = null; S = null; gate(); },
+  'lf-tab'(_, el) { lifeTab = el.dataset.key; store.set('ex_life', lifeTab); render(); },
+  'lf-add'() {
+    if (lifeTab === 'sites') return sheet(t('lf_sites'), [{ name: 'name', label: t('lf_name') }, { name: 'url', label: t('lf_site_url'), type: 'url', required: true, value: 'https://' }], {}, { async onSave(d) { await api('POST', 'sites', d); delete lifeData.sites; } });
+    if (lifeTab !== 'cal') return lifeForm(LF_KINDS[lifeTab][0]);
+    const s = sheet(t('lf_cal'), [{ name: 'kind', label: t('lf_kind'), type: 'select', options: ['content', 'event', 'program'].map((k) => [k, t(`lf_${k}`)]) }], {}, { saveLabel: t('lf_add'), onSave(d) { s.remove(); lifeForm(d.kind); return 'keep'; } });
+    return s;
+  },
+  'lf-edit'(id, el) { const r = (lifeData[el.dataset.key] || []).find((x) => x.id === id); if (r) lifeForm(r.kind, r); },
+  async 'lf-done'(id, el) { const r = lifeData[el.dataset.key].find((x) => x.id === id); await api('PUT', `life/${r.kind}/${id}`, { status: r.status === 'done' ? 'open' : 'done' }); await loadLife(true); },
+  'lf-count'(id) { const r = lifeData.followers.find((x) => x.id === id); lifeForm('followers', null, { platform: r.data.platform, handle: r.data.handle, date: day() }); },
+  async 'lf-check'(_, el) { el.disabled = true; el.textContent = t('thinking'); lifeData.sites = (await api('POST', 'sites/check')).sites; drawLife(); },
+  async 'lf-site-del'(id) { if (confirm(t('confirm_delete'))) { await api('DELETE', `sites/${id}`); await loadLife(true); } },
   'ai-new'(_, el) { aiCur = null; aiMode = el?.dataset.key === 'multi' ? 'multi' : 'one'; if (view !== 'ai') goTo('ai'); else drawAi(); $('.composer textarea')?.focus(); },
   'ai-open': (id) => openChat(id),
   async 'ai-archive'(id) { if (!confirm(t('ai_archive') + '؟')) return; await api('DELETE', `ai/chats/${id}`); aiCur = null; await loadAi(true); },

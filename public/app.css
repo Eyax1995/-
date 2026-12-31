@@ -426,3 +426,12 @@ button.wk-t:hover, button.wk-t:focus-visible { color: var(--hot); }
   .msgs { max-height: none; }
   .msg.me { margin-inline-start: 6%; } .msg.bot { margin-inline-end: 0; }
 }
+
+/* ——— حياتي ——— */
+.stat b small { font-size: 13px; font-weight: 400; color: var(--mute); margin-inline-start: 3px; }
+.lf-bars { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin-top: 10px; direction: ltr; }
+.lf-bars i { flex: 1; border-radius: 2px; min-width: 3px; opacity: .85; }
+.lf-open { background: none; border: 0; padding: 0; text-align: start; flex: 1; min-width: 0; }
+.lf-big { font-size: 30px; font-weight: 600; line-height: 1.2; margin-top: 6px; }
+.lf-big small { font-size: 13px; font-weight: 500; }
+div.stat { cursor: default; }
