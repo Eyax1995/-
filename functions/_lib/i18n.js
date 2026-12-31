@@ -1,6 +1,17 @@
 // رسائل الخادم بالإنجليزية: تُترجم في نقطة الرد الوحيدة حين تطلب الواجهة ذلك (رأس x-lang: en).
 // الرسالة غير الموجودة هنا تبقى بالعربية كما هي.
 const EN = {
+  'اسم النموذج غير صالح': 'Invalid model name',
+  'أضف مفتاح هذا المزوّد أولاً': 'Add the key for this provider first',
+  'تعذّر جلب النماذج من المزوّد': 'Could not load models from the provider',
+  'المزوّد لم يرد في الوقت المحدد': 'The provider did not answer in time',
+  'المزوّد رفض المفتاح. تأكد منه أو استبدله': 'The provider rejected the key. Check or replace it',
+  'تجاوزت حد الاستخدام أو نفد الرصيد لدى المزوّد': 'Rate limit reached or credit exhausted at the provider',
+  'النموذج غير متاح لدى المزوّد. اختر نموذجاً آخر': 'This model is not available at the provider. Choose another',
+  'المزوّد أعاد خطأ. حاول بعد قليل': 'The provider returned an error. Try again shortly',
+  'اكتب رسالتك': 'Write your message',
+  'الرسالة أطول من الحد': 'The message is too long',
+  'اختر مزوّداً واحداً على الأقل': 'Choose at least one provider',
   'Cloudflare: الرمز لا يرى أي حساب': 'Cloudflare: the token cannot see any account',
   'أحد الحسابات المختارة غير مربوط أو يحتاج إعادة ربط': 'One of the selected accounts is not connected or needs reconnecting',
   'أدخل رمز التحقق من تطبيق المصادقة': 'Enter the code from your authenticator app',

@@ -51,7 +51,7 @@ fetch('/api/public').then((r) => (r.ok ? r.json() : data)).catch(() => data).the
   try {
     const { mountScene } = await import('/vendor/scene.js');
     const tip = $('#tip');
-    const agents = Array.from({ length: Math.min(d.stats.agents, 6) }, (_, i) => ({ enabled: 1, color: ['#3DDC97', '#FF5A36', '#7AA2FF', '#F2B84B'][i % 4] }));
+    const agents = Array.from({ length: Math.min(d.stats.agents, 6) }, (_, i) => ({ enabled: 1, color: ['#17C3B2', '#7FB3A3', '#7AA2FF', '#F2B84B'][i % 4] }));
     mountScene($('#orbit'), { spaces: d.spaces, projects: d.projects.map((p) => ({ ...p, open: p.total - p.done })), agents }, {
       onHover(p, x, y) {
         if (!p) { tip.hidden = true; return; }

@@ -6,6 +6,12 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 // ——— اللغة ———
 const T = {
   ar: {
+    ai: 'مركز الذكاء', ai_new: 'محادثة', ai_compare: 'مقارنة', ai_chats: 'المحادثات', ai_none: 'لا محادثات بعد. اكتب أول رسالة.',
+    ai_ph: 'اكتب طلبك… (Enter للإرسال، Shift+Enter لسطر جديد)', ai_send: 'إرسال', ai_ctx: 'أرفق مهامي المفتوحة', ai_link: 'اربط بمهمة', ai_pick: 'النموذج',
+    ai_ready: 'جاهز', ai_setup: 'يحتاج مفتاحاً', ai_no_ready: 'لا مزوّد جاهز بعد. اضغط على أي مزوّد في الأعلى وأضف مفتاحه؛ يُحفظ مشفّراً ولا يُعرض بعدها.',
+    ai_to_task: 'مهمة جديدة', ai_attach: 'إلى ملاحظات مهمة', ai_archive: 'أرشفة', ai_multi: 'مقارنة', ai_multi_h: 'اختر من تسألهم معاً', ai_model: 'النموذج (اتركه فارغاً للافتراضي)',
+    ai_key_opt: 'المفتاح (اتركه فارغاً إن لم يتغير)', ai_get_key: 'من أين أحصل على المفتاح؟', ai_ask_task: 'اشتغل عليها بالذكاء', ai_task_prompt: 'اشتغل على هذه المهمة وسلّمني الناتج جاهزاً.',
+    ai_usage: 'آخر 30 يوماً', ai_replies: 'رد', ai_you: 'أنت', ai_keys_moved: 'مفاتيح كل المزوّدين ونماذجهم تُدار من مركز الذكاء.', ai_all: 'الكل',
     command: 'القيادة', tasks: 'المهام', projects: 'المشاريع', agents: 'الوكلاء', approvals: 'الموافقات', more: 'المزيد',
     links: 'الربط', spaces: 'المساحات', settings: 'الإعدادات', public_page: 'الصفحة العامة',
     hello: 'أهلاً', open: 'مفتوحة', today: 'اليوم', overdue: 'متأخرة', pending: 'بانتظار قرارك',
@@ -16,7 +22,7 @@ const T = {
     empty_lane: 'فارغ', new_project: 'مشروع جديد', any_prio: 'كل الأولويات', any_due: 'كل المواعيد', this_week: 'هذا الأسبوع', clear: 'مسح', shortcuts: 'اختصارات لوحة المفاتيح', k_new: 'مهمة جديدة', k_help: 'هذه القائمة', offline_err: 'لا اتصال بالشبكة', offline_h: 'بلا اتصال', offline_since: 'تعرض آخر حالة محفوظة من', queue_n: 'بانتظار الإرسال ({n})', queued: 'حُفظت المهمة وستُرسل عند عودة الشبكة', queue_full: 'الطابور ممتلئ (100 مهمة)', queue_sent: 'أُرسلت {n} من المهام المحفوظة', queue_dropped: 'رفض الخادم مهمة محفوظة', retry: 'أعد المحاولة', back_online: 'عاد الاتصال', move_up: 'تقديم', move_down: 'تأخير', archive_it: 'أرشفة', archive_done: 'أرشفة المنتهية', archived_projects: 'المشاريع المؤرشفة', restore: 'استعادة', archived_n: 'أُرشف {n}', stats: 'الأداء', st_done7: 'أُنجز هذا الأسبوع', st_vs: 'الأسبوع السابق', st_cycle: 'مدة الإنجاز (الوسيط)', st_cycle_n: 'من {n} مهمة في 30 يوماً', st_age: 'متوسط عمر المفتوح', st_open: '{n} مهمة مفتوحة', st_stale: 'راكدة +14 يوماً', st_overdue: 'متأخرة', st_weekly: 'المنجز أسبوعياً', st_weekly_sub: 'آخر 8 أسابيع، كل عمود 7 أيام', st_spaces: 'توزيع العمل على المساحات', st_spaces_sub: 'المفتوح الآن، والمنجز في 30 يوماً', st_open_l: 'مفتوحة', st_done_l: 'منجزة', st_created: 'أُضيف', st_week_of: 'أسبوع', days: 'يوم', st_empty: 'لا بيانات كافية بعد. أنجز بعض المهام لتظهر الأرقام.', notebook: 'الدفتر', any_tag: 'كل الوسوم', tag_filter: 'تصفية بالوسم', tl_label: 'الخط الزمني للمشروع', tl_today: 'اليوم', tl_due: 'موعد المشروع', tl_undated: '{n} بلا موعد', tl_none: 'لا مهام بمواعيد بعد', notebook_hint: 'ملاحظات سريعة لهذا المشروع، يقرؤها وكلاؤك ولا يعدّلونها.', add_note: 'اكتب ملاحظة…', pin: 'تثبيت', unpin: 'إلغاء التثبيت', no_notes: 'لا ملاحظات بعد.', no_projects: 'لا مشاريع بعد. أضف أول مشروع لتراه على المدار.',
     new_agent: 'وكيل جديد', run_now: 'شغّل الآن', runs: 'السجل', edit: 'تعديل', running: 'يعمل…',
     every: 'كل', min: 'د', hr: 'س', day: 'يوم', proposes: 'يقترح وينتظر موافقتك', acts: 'ينفّذ مباشرة',
-    rules: 'قواعد ثابتة', ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
+    rules: 'قواعد ثابتة', kind_ai: 'ذكاء Claude', never_ran: 'لم يعمل بعد', off: 'موقوف',
     no_ai: 'وكلاء الذكاء متوقفون: لم يُضبط مفتاح Claude في الخادم. وكيل القواعد «الراصد» يعمل.',
     no_cron: 'الجدولة الآلية غير مفعّلة بعد: الوكلاء يعملون عند الضغط على «شغّل الآن» فقط.',
     approve: 'موافق', reject: 'رفض', no_props: 'لا مقترحات بانتظارك.', p_create: 'مهمة جديدة', p_update: 'تعديل',
@@ -87,7 +93,7 @@ const T = {
     empty_lane: 'Empty', new_project: 'New project', any_prio: 'Any priority', any_due: 'Any date', this_week: 'This week', clear: 'Clear', shortcuts: 'Keyboard shortcuts', k_new: 'New task', k_help: 'This list', offline_err: 'No network connection', offline_h: 'Offline', offline_since: 'showing the last saved state from', queue_n: 'Waiting to send ({n})', queued: 'Task saved; it will be sent when you are back online', queue_full: 'The queue is full (100 tasks)', queue_sent: '{n} saved tasks sent', queue_dropped: 'The server rejected a saved task', retry: 'Retry', back_online: 'Back online', move_up: 'Move up', move_down: 'Move down', archive_it: 'Archive', archive_done: 'Archive finished', archived_projects: 'Archived projects', restore: 'Restore', archived_n: '{n} archived', stats: 'Performance', st_done7: 'Done this week', st_vs: 'previous week', st_cycle: 'Time to done (median)', st_cycle_n: 'from {n} tasks in 30 days', st_age: 'Average open age', st_open: '{n} open tasks', st_stale: 'Stale 14+ days', st_overdue: 'Overdue', st_weekly: 'Done per week', st_weekly_sub: 'Last 8 weeks, 7 days per bar', st_spaces: 'Work by space', st_spaces_sub: 'Open now, and done in 30 days', st_open_l: 'open', st_done_l: 'done', st_created: 'added', st_week_of: 'Week of', days: 'days', st_empty: 'Not enough data yet. Finish a few tasks and the numbers will appear.', notebook: 'Notebook', any_tag: 'Any tag', tag_filter: 'Filter by tag', tl_label: 'Project timeline', tl_today: 'Today', tl_due: 'Project due', tl_undated: '{n} undated', tl_none: 'No dated tasks yet', notebook_hint: 'Quick notes for this project. Your agents read them but never edit them.', add_note: 'Write a note…', pin: 'Pin', unpin: 'Unpin', no_notes: 'No notes yet.', no_projects: 'No projects yet. Add one to see it on the orbit.',
     new_agent: 'New agent', run_now: 'Run now', runs: 'Log', edit: 'Edit', running: 'Running…',
     every: 'every', min: 'm', hr: 'h', day: 'd', proposes: 'Proposes, waits for you', acts: 'Acts directly',
-    rules: 'Fixed rules', ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
+    rules: 'Fixed rules', kind_ai: 'Claude', never_ran: 'Has not run yet', off: 'Paused',
     no_ai: 'AI agents are paused: no Claude key is set on the server. The rules agent still runs.',
     no_cron: 'Scheduling is not enabled yet: agents only run when you press “Run now”.',
     approve: 'Approve', reject: 'Reject', no_props: 'Nothing waiting for you.', p_create: 'New task', p_update: 'Change',
@@ -126,6 +132,12 @@ const T = {
     twofa: 'Two-step verification', twofa_on: 'On', twofa_off: 'Off', enable: 'Turn on', disable: 'Turn off',
     twofa_pass: 'Enter your password to continue.', twofa_scan: 'Open your authenticator app (Google Authenticator or similar), add this key, then enter the 6-digit code.',
     open_app: 'Open in authenticator app', code: 'Verification code', code_or_recovery: 'Verification code or recovery code',
+    ai: 'AI hub', ai_new: 'Chat', ai_compare: 'Compare', ai_chats: 'Conversations', ai_none: 'No conversations yet. Write your first message.',
+    ai_ph: 'Write your request… (Enter to send, Shift+Enter for a new line)', ai_send: 'Send', ai_ctx: 'Attach my open tasks', ai_link: 'Link to a task', ai_pick: 'Model',
+    ai_ready: 'Ready', ai_setup: 'Needs a key', ai_no_ready: 'No provider is ready yet. Tap any provider above and add its key; it is stored encrypted and never shown again.',
+    ai_to_task: 'New task', ai_attach: 'To task notes', ai_archive: 'Archive', ai_multi: 'Compare', ai_multi_h: 'Choose who to ask together', ai_model: 'Model (leave empty for the default)',
+    ai_key_opt: 'Key (leave empty if unchanged)', ai_get_key: 'Where do I get the key?', ai_ask_task: 'Work on it with AI', ai_task_prompt: 'Work on this task and hand me the finished result.',
+    ai_usage: 'Last 30 days', ai_replies: 'replies', ai_you: 'You', ai_keys_moved: 'Keys and models for every provider are managed in the AI hub.', ai_all: 'All',
     keys_h: 'AI keys', keys_help: 'Stored encrypted and never shown again. The Claude key runs the agents and the assistant.', key_value: 'Key', set: 'Set', replace: 'Replace', not_set: 'Not set', soon: 'Saved now, used once the provider is supported',
     social: 'Social', soc_h: 'Social media', soc_none: 'Add the publishing engine key (Zernio) under More → Connect systems, then connect your accounts.', zernio_key: 'Publishing engine key (Zernio)',
     soc_accounts: 'My accounts', soc_connect: 'Connect account', soc_pick: 'Pick a platform', soc_no_accounts: 'No accounts connected yet.', soc_compose: 'New post', caption: 'Text',
@@ -159,6 +171,7 @@ const ICON = {
   command: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/>',
   tasks: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
   projects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   agents: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M19 4l1.5 1.5M5 4L3.5 5.5"/>',
   approvals: '<path d="M4 12.5l5 5L20 6.5"/>',
   stats: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
@@ -167,7 +180,7 @@ const ICON = {
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
-const MARK = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" stroke="#ECE8DF" stroke-width="1.6" transform="rotate(-24 16 16)"/><circle cx="16" cy="16" r="4.2" fill="#FF5A36"/><circle cx="27.6" cy="10.6" r="1.9" fill="#3DDC97"/></svg>';
+const MARK = '<img src="/brand/ey-logo.svg" alt="" width="19" height="34">';
 
 // ——— الخادم ———
 async function api(method, path, body) {
@@ -380,7 +393,7 @@ const VIEWS = {
         groups.push([label, rows, false]);
       }
       const undated = open.filter((x) => !x.due && x.status !== 'inbox');
-      const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--hot)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
+      const body = groups.map(([label, rows, hot]) => `<section class="lane"><header><h2 ${hot ? 'style="color:var(--bad)"' : ''}>${esc(label)}</h2><span class="num eyebrow">${rows.length}</span></header><div class="tasks">${rows.map(taskRow).join('')}</div></section>`).join('');
       return `${head}${quick}<div class="between" style="margin-bottom:14px">${modes}</div><div class="chips">${chips}</div>${bar}
         <div class="agenda">${body || `<p class="empty">${t('nothing_due')}</p>`}
         ${undated.length ? `<section class="lane"><header><h2>${t('no_date')}</h2><span class="num eyebrow">${undated.length}</span></header><div class="tasks">${undated.map(taskRow).join('')}</div></section>` : ''}</div>`;
@@ -430,7 +443,7 @@ const VIEWS = {
             <i class="pulse" style="color:${esc(a.color)};background:${esc(a.color)}"></i><h3>${esc(a.name)}</h3></div>
           <span class="badge ${a.enabled ? '' : 'hot'}">${a.enabled ? everyLabel(a.every_minutes) : t('off')}</span></div>
         ${a.role ? `<p>${esc(a.role)}</p>` : ''}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge">${t(a.kind)}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge">${t(a.kind === 'ai' ? 'kind_ai' : a.kind)}</span>
           <span class="badge ${a.autonomy === 'act' ? 'hot' : ''}">${a.autonomy === 'act' ? t('acts') : t('proposes')}</span>
           <span class="badge">${s ? esc(spaceName(s)) : t('all_spaces')}</span></div>
         ${last}<div class="actions"><button class="btn sm hot" data-act="run" data-id="${a.id}">${t('run_now')}</button>
@@ -464,6 +477,10 @@ const VIEWS = {
     return `<header class="head"><h1>${t('approvals')}</h1></header>${rows ? `<div class="list">${rows}</div>` : `<p class="empty">${t('no_props')}</p>`}`;
   },
 
+  ai() {
+    return `<header class="head"><h1>${t('ai')}</h1><div style="display:flex;gap:8px"><button class="btn" data-act="ai-new" data-key="multi">${t('ai_compare')}</button><button class="btn hot" data-act="ai-new">+ ${t('ai_new')}</button></div></header><div id="ai"><p class="hint">${t('loading')}</p></div>`;
+  },
+
   stats() {
     return `<header class="head"><h1>${t('stats')}</h1><button class="btn sm ghost" data-act="stats-refresh">${t('refresh')}</button></header><div id="stats"><p class="hint">${t('loading')}</p></div>`;
   },
@@ -490,14 +507,14 @@ const VIEWS = {
       <button class="btn sm ghost danger" data-act="del-hook" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div>`).join('');
     const spaces = S.spaces.map((s, i) => `<div class="item"><div class="t"><b><i class="dot" style="background:${esc(s.color)}"></i>${esc(spaceName(s))}</b>
       <small>${t(s.visibility)}</small></div><div style="display:flex;gap:6px"><span class="ord"><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('move_up')}">↑</button><button class="btn sm ghost" data-act="space-move" data-id="${s.id}" data-dir="1" ${i === S.spaces.length - 1 ? 'disabled' : ''} aria-label="${t('move_down')}">↓</button></span><button class="btn sm" data-act="space" data-id="${s.id}">${t('edit')}</button></div></div>`).join('');
-    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm ghost kb-only" data-act="shortcuts">${t('shortcuts')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
+    return `<header class="head"><h1>${t('more')}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="news">${t('whats_new')}${newsUnread() ? ' <i class="dot" style="background:var(--hot);margin:0 6px 0 0"></i>' : ''}</button><button class="btn sm" data-act="search">${t('search')}</button><button class="btn sm" data-go="agents">${t('agents')}</button><button class="btn sm" data-go="stats">${t('stats')}</button><button class="btn sm ghost kb-only" data-act="shortcuts">${t('shortcuts')}</button><button class="btn sm" data-go="social">${t('soc_h')}</button><a class="btn sm" href="/" target="_blank" rel="noopener">${t('public_page')} ↗</a></div></header>
       <div class="cols"><div style="display:grid;gap:26px;align-content:start">
         <section><div class="sec-h"><h2>${t('links_h')}</h2><button class="btn sm" data-act="new-link">+ ${t('new_link')}</button></div>
           <div class="list">${links || `<p class="empty">${t('links_empty')}</p>`}</div></section>
         <section><div class="sec-h"><h2>${t('hooks_h')}</h2><button class="btn sm" data-act="new-hook">+ ${t('new_hook')}</button></div>
           <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('hooks_help')}</p><div class="list">${hooks}</div></section>
         <section><div class="sec-h"><h2>${t('out_h')}</h2><button class="btn sm" data-act="new-out">+ ${t('new_out')}</button></div>
-          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('out_help')}</p><div class="list">${S.out_hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small>${esc(h.events)} · ${esc(new URL(h.url).hostname)}${h.last_status != null ? ` · <span class="num">${h.last_status || '—'}</span>` : ''}${h.fails ? ` · <span style="color:var(--hot)">${t('failing')}</span>` : ''}</small></div>
+          <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('out_help')}</p><div class="list">${S.out_hooks.map((h) => `<div class="item"><div class="t"><b>${esc(h.name)}</b><small>${esc(h.events)} · ${esc(new URL(h.url).hostname)}${h.last_status != null ? ` · <span class="num">${h.last_status || '—'}</span>` : ''}${h.fails ? ` · <span style="color:var(--bad)">${t('failing')}</span>` : ''}</small></div>
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="toggle-out" data-id="${h.id}">${h.enabled ? t('pause') : t('resume')}</button><button class="btn sm ghost danger" data-act="del-out" data-id="${h.id}" aria-label="${t('delete')}">✕</button></div></div>`).join('')}</div></section>
         <section><div class="sec-h"><h2>${t('tokens_h')}</h2><button class="btn sm" data-act="new-token">+ ${t('new_token')}</button></div>
           <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('tokens_help')}</p><div class="list">${S.tokens.map((k) => `<div class="item"><div class="t"><b>${esc(k.name)}</b><small>${t(`scope_${k.scope}`)}${k.last_used_at ? ` · <span class="num">${ago(k.last_used_at)}</span>` : ''}</small></div>
@@ -506,7 +523,7 @@ const VIEWS = {
         <section><div class="sec-h"><h2>${t('spaces')}</h2><button class="btn sm" data-act="new-space">+ ${t('new_space')}</button></div><div class="list">${spaces}</div></section>
         <section><div class="sec-h"><h2>${t('g_h')}</h2><button class="btn sm hot" data-act="g-connect">+ ${t('g_connect')}</button></div>
           <p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('g_help')}</p><div class="list">
-          ${S.google.map((g) => `<div class="item"><div class="t"><b>${esc(g.label || g.email)}</b><small>${esc(g.email)}${g.space_id ? ` · ${esc(spaceName(spaceOf(g.space_id)))}` : ''}${g.status !== 'ok' ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+          ${S.google.map((g) => `<div class="item"><div class="t"><b>${esc(g.label || g.email)}</b><small>${esc(g.email)}${g.space_id ? ` · ${esc(spaceName(spaceOf(g.space_id)))}` : ''}${g.status !== 'ok' ? ` · <span style="color:var(--bad)">${t('g_reconnect')}</span>` : ''}</small></div>
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="g-edit" data-id="${g.id}">${t('edit')}</button></div></div>`).join('')}
           <div class="item"><div class="t"><b>${t('g_client')}</b><small>${['google_client_id', 'google_client_secret'].every((n) => S.vault.some((v) => v.name === n)) ? `<span class="num">${esc(S.vault.find((v) => v.name === 'google_client_id').hint)}</span>` : t('not_set')}</small></div><button class="btn sm" data-act="g-client">${t('set')}</button></div>
           </div><p class="hint">${t('g_redirect')}</p><code class="secret" style="margin-top:6px">${esc(location.origin)}/api/google/callback</code></section>
@@ -514,22 +531,19 @@ const VIEWS = {
           ${[['cloudflare_token', t('cf_token')], ['nubl_hub_key', t('hub_key')], ['zernio_key', t('zernio_key')]].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
             return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : t('not_set')}</small></div>
             <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
-        <section><div class="sec-h"><h2>${t('keys_h')}</h2></div><p style="color:var(--mute);font-size:13.5px;margin-bottom:10px">${t('keys_help')}</p><div class="list">
-          ${[['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(([id, label]) => { const k = S.vault.find((v) => v.name === id);
-            return `<div class="item"><div class="t"><b>${label}</b><small class="${k ? 'num' : ''}">${k ? esc(k.hint) : id === 'anthropic' ? t('not_set') : t('soon')}</small></div>
-            <div style="display:flex;gap:6px"><button class="btn sm" data-act="set-key" data-key="${id}">${k ? t('replace') : t('set')}</button>${k ? `<button class="btn sm ghost danger" data-act="del-key" data-key="${id}" aria-label="${t('delete')}">✕</button>` : ''}</div></div>`; }).join('')}</div></section>
+        <section><div class="sec-h"><h2>${t('keys_h')}</h2><button class="btn sm hot" data-go="ai">${t('ai')} ‹</button></div><p style="color:var(--mute);font-size:13.5px">${t('ai_keys_moved')}</p></section>
         <section><div class="sec-h"><h2>${t('settings')}</h2></div><div class="list">
           <div class="item"><div class="t"><b>${t('language')}</b></div><button class="btn sm" data-act="lang">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
           <div class="item"><div class="t"><b>${t('install')}</b><small>${t('install_ios')}</small></div><button class="btn sm" data-act="install" ${installEvent ? '' : 'hidden'}>${t('install')}</button></div>
           <div class="item"><div class="t"><b>${t('export')}</b></div><button class="btn sm" data-act="export">${t('export_btn')}</button></div>
-          <div class="item"><div class="t"><b>${t('twofa')}</b><small style="color:${S.flags.totp ? 'var(--ok)' : 'var(--hot)'}">${S.flags.totp ? t('twofa_on') : t('twofa_off')}</small></div><button class="btn sm" data-act="twofa">${S.flags.totp ? t('disable') : t('enable')}</button></div>
+          <div class="item"><div class="t"><b>${t('twofa')}</b><small style="color:${S.flags.totp ? 'var(--ok)' : 'var(--bad)'}">${S.flags.totp ? t('twofa_on') : t('twofa_off')}</small></div><button class="btn sm" data-act="twofa">${S.flags.totp ? t('disable') : t('enable')}</button></div>
           <div class="item"><div class="t"><b>${t('password')}</b></div><button class="btn sm" data-act="password">${t('change')}</button></div>
           <div class="item"><div class="t"><b>${t('logout')}</b></div><button class="btn sm danger" data-act="logout">${t('logout')}</button></div>
         </div></section></div></div>`;
   },
 };
 
-const NAV = ['command', 'tasks', 'projects', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
+const NAV = ['command', 'tasks', 'projects', 'ai', 'stats', 'agents', 'approvals', 'social', 'systems', 'more'];
 function navHtml(items) {
   return items.map((n) => `<button class="nav-a ${view === n ? 'on' : ''}" data-go="${n}" ${view === n ? 'aria-current="page"' : ''}>${icon(n)}<span>${t(n)}</span>${n === 'approvals' && S.proposals.length ? `<span class="count">${S.proposals.length}</span>` : ''}</button>`).join('');
 }
@@ -541,11 +555,82 @@ function render() {
       <nav style="display:grid;gap:2px" aria-label="main">${navHtml(NAV)}</nav><div class="grow"></div>
       <button class="nav-a" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${t('search')}</span><span class="count kbd">Ctrl K</span></button></aside>
     <main class="main" id="main">${offlineBar()}${VIEWS[view]()}</main>
-    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'agents', 'approvals', 'more'])}</nav></div>`;
+    <nav class="tabbar" aria-label="main">${navHtml(['command', 'tasks', 'ai', 'approvals', 'more'])}</nav></div>`;
   if (view === 'command') { mountOrbit(); loadGoogle(); loadWeek(); }
   if (view === 'systems') { loadSystem('hub'); loadSystem('cloudflare'); }
   if (view === 'social') loadSocial();
   if (view === 'stats') loadStats();
+  if (view === 'ai') loadAi();
+}
+
+
+// ——— مركز الذكاء: كل المزوّدين في مكان واحد ———
+let aiP = null; let aiChats = []; let aiCur = null; let aiMode = 'one'; let aiSeed = null; let aiBusy = false;
+const aiProv = (id) => aiP?.providers.find((p) => p.id === id);
+const aiReady = () => (aiP?.providers || []).filter((p) => p.ready);
+async function loadAi(force) {
+  if (!aiP || force) {
+    const [p, c] = await Promise.all([api('GET', 'ai/providers'), api('GET', 'ai/chats')]);
+    aiP = p; aiChats = c.chats;
+  }
+  drawAi();
+}
+async function openChat(id) { aiCur = await api('GET', `ai/chats/${id}`); aiMode = aiCur.chat.provider === 'multi' ? 'multi' : 'one'; drawAi(); }
+function aiMsg(m) {
+  if (m.role === 'user') return `<div class="msg me"><div class="m-h">${t('ai_you')}</div><div class="m-b">${esc(m.content)}</div></div>`;
+  const p = aiProv(m.provider);
+  return `<div class="msg bot ${m.error ? 'err' : ''}" style="--pc:${esc(p?.color || 'var(--mute)')}"><div class="m-h"><b>${esc(p?.label || m.provider || '')}</b>${m.model ? `<span class="num">${esc(m.model)}</span>` : ''}${m.ms ? `<span class="num">${(m.ms / 1000).toFixed(1)}s</span>` : ''}</div>
+    <div class="m-b">${esc(m.content)}</div>${m.error || !m.id ? '' : `<div class="m-a"><button class="btn sm ghost" data-act="ai-copy" data-id="${m.id}">${t('copy')}</button><button class="btn sm ghost" data-act="ai-to-task" data-id="${m.id}">+ ${t('ai_to_task')}</button><button class="btn sm ghost" data-act="ai-attach" data-id="${m.id}">${t('ai_attach')}</button></div>`}</div>`;
+}
+function drawAi() {
+  const box = $('#ai'); if (!box || !aiP) return;
+  const ready = aiReady();
+  const use = Object.fromEntries((aiP.usage || []).map((u) => [u.provider, u]));
+  const strip = `<div class="provs">${aiP.providers.map((p) => `<button class="prov ${p.ready ? 'on' : ''}" data-act="ai-prov" data-key="${p.id}" style="--pc:${esc(p.color)}"><i></i><span><b>${esc(p.label)}</b><small>${p.ready ? `<span class="num">${esc(p.model)}</span>${use[p.id] ? ` · ${use[p.id].replies} ${t('ai_replies')}` : ''}` : t('ai_setup')}</small></span></button>`).join('')}</div>`;
+  const list = aiChats.map((c) => { const p = aiProv(c.provider);
+    return `<button class="item ${aiCur?.chat.id === c.id ? 'cur' : ''}" data-act="ai-open" data-id="${c.id}"><div class="t"><b>${esc(c.title)}</b><small>${esc(c.provider === 'multi' ? t('ai_multi') : p?.label || c.provider)}${c.task_title ? ` · ${esc(c.task_title)}` : ''} · <span class="num">${ago(c.updated_at)}</span></small></div></button>`; }).join('');
+  const multi = aiMode === 'multi';
+  const picked = (() => { try { return JSON.parse(store.get('ex_ai_multi') || '[]'); } catch { return []; } })();
+  const lastProv = store.get('ex_ai_prov');
+  const who = aiCur && !multi ? ''
+    : multi ? `<div class="chips" aria-label="${t('ai_multi_h')}">${ready.map((p) => `<label class="chip pick"><input type="checkbox" name="providers" value="${p.id}" ${!picked.length || picked.includes(p.id) ? 'checked' : ''}> ${esc(p.label)}</label>`).join('')}</div>`
+      : `<select name="provider" aria-label="${t('ai_pick')}">${ready.map((p) => `<option value="${p.id}" ${p.id === lastProv ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
+  const openTasks = S.tasks.filter(isOpen);
+  const extras = aiCur ? '' : `<select name="task_id" aria-label="${t('ai_link')}"><option value="">${t('ai_link')}…</option>${openTasks.slice(0, 200).map((x) => `<option value="${x.id}" ${aiSeed?.task_id === x.id ? 'selected' : ''}>${esc(x.title.slice(0, 60))}</option>`).join('')}</select>`;
+  const composer = ready.length ? `<form class="composer" data-form="ai-send">${who}
+      <textarea name="text" rows="3" placeholder="${t('ai_ph')}" aria-label="${t('ai_send')}" maxlength="20000" required>${esc(aiSeed?.text || '')}</textarea>
+      <div class="c-foot"><div class="c-opts">${extras}<label class="tick"><input type="checkbox" name="context" ${aiCur?.chat.context || aiSeed?.task_id ? 'checked' : ''}> ${t('ai_ctx')}</label></div><button class="btn hot" ${aiBusy ? 'disabled' : ''}>${aiBusy ? t('thinking') : t('ai_send')}</button></div></form>`
+    : `<p class="empty">${t('ai_no_ready')}</p>`;
+  const head = aiCur ? `<div class="chat-h"><button class="btn sm ghost back" data-act="ai-new" data-key="${aiMode === 'multi' ? 'multi' : ''}" aria-label="${t('back')}">›</button><b>${esc(aiCur.chat.title)}</b><button class="btn sm ghost danger" data-act="ai-archive" data-id="${aiCur.chat.id}">${t('ai_archive')}</button></div>` : '';
+  const msgs = aiCur ? aiCur.messages.map(aiMsg).join('') : (multi ? `<p class="hint">${t('ai_multi_h')}</p>` : '');
+  box.innerHTML = `${strip}<div class="ai-grid ${aiCur ? 'open' : ''}"><aside><div class="sec-h"><h2>${t('ai_chats')}</h2></div><div class="list">${list || `<p class="empty">${t('ai_none')}</p>`}</div></aside>
+    <section class="chat">${head}<div class="msgs" id="msgs">${msgs}</div>${composer}</section></div>`;
+  const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight;
+  if (aiSeed) { aiSeed = null; $('.composer textarea')?.focus(); }
+}
+async function aiSubmit(form) {
+  const d = new FormData(form);
+  const text = String(d.get('text') || '').trim();
+  if (!text || aiBusy) return;
+  const providers = d.getAll('providers');
+  const body = { text, context: d.get('context') === 'on', providers };
+  if (aiMode === 'multi') { if (!providers.length) return toast(t('ai_multi_h'), true); store.set('ex_ai_multi', JSON.stringify(providers)); }
+  aiBusy = true;
+  const pending = aiMode === 'multi' ? providers : [aiCur ? aiCur.chat.provider : d.get('provider')];
+  $('#msgs')?.insertAdjacentHTML('beforeend', aiMsg({ role: 'user', content: text }) + pending.map((id) => `<div class="msg bot wait" style="--pc:${esc(aiProv(id)?.color || '')}"><div class="m-h"><b>${esc(aiProv(id)?.label || '')}</b></div><div class="m-b">${t('thinking')}</div></div>`).join(''));
+  const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight;
+  const btn = $('button.hot', form); btn.disabled = true; btn.textContent = t('thinking'); form.text.value = '';
+  try {
+    let id = aiCur?.chat.id;
+    if (id) await api('POST', `ai/chats/${id}/send`, body);
+    else {
+      if (aiMode !== 'multi') store.set('ex_ai_prov', d.get('provider'));
+      id = (await api('POST', 'ai/chats', { ...body, provider: aiMode === 'multi' ? 'multi' : d.get('provider'), title: text, task_id: d.get('task_id') || undefined })).id;
+    }
+    aiChats = (await api('GET', 'ai/chats')).chats;
+    aiBusy = false;
+    await openChat(id);
+  } catch (e) { aiBusy = false; form.text.value = text; drawAi(); throw e; }
 }
 
 // ملخص الأسبوع في القيادة: أُنجز (من الخادم)، تأخر، ويستحق خلال 7 أيام (من المهام المفتوحة)
@@ -643,7 +728,7 @@ async function moveIn(kind, list, id, dir) {
 }
 
 let soc = null;
-const stColor = (st) => ({ published: 'var(--ok)', scheduled: 'var(--sky)', failed: 'var(--hot)', partial: 'var(--warn)', cancelled: 'var(--dim)' }[st] || 'var(--warn)');
+const stColor = (st) => ({ published: 'var(--ok)', scheduled: 'var(--sky)', failed: 'var(--bad)', partial: 'var(--warn)', cancelled: 'var(--dim)' }[st] || 'var(--warn)');
 async function loadSocial(force) {
   if (!$('#soc')) return;
   try {
@@ -651,7 +736,7 @@ async function loadSocial(force) {
   } catch (e) { if ($('#soc')) $('#soc').innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
   const box = $('#soc');
   if (!box) return;
-  const accs = soc.accounts.map((a) => `<div class="item"><div class="t"><b><i class="dot" style="background:${a.active && !a.reconnect ? 'var(--ok)' : 'var(--hot)'}"></i>${esc(a.name || a.username || a.platform)}</b><small>${esc(a.platform)}${a.username ? ` · <span class="num">@${esc(a.username)}</span>` : ''}${a.reconnect ? ` · <span style="color:var(--hot)">${t('g_reconnect')}</span>` : ''}</small></div>
+  const accs = soc.accounts.map((a) => `<div class="item"><div class="t"><b><i class="dot" style="background:${a.active && !a.reconnect ? 'var(--ok)' : 'var(--hot)'}"></i>${esc(a.name || a.username || a.platform)}</b><small>${esc(a.platform)}${a.username ? ` · <span class="num">@${esc(a.username)}</span>` : ''}${a.reconnect ? ` · <span style="color:var(--bad)">${t('g_reconnect')}</span>` : ''}</small></div>
     <button class="btn sm ghost danger" data-act="soc-disconnect" data-key="${esc(a.id)}" aria-label="${t('delete')}">✕</button></div>`).join('');
   const posts = soc.posts.map((p) => `<article class="card"><div class="between"><span class="badge" style="color:${stColor(p.status)}">${t(`st_${p.status}`)}</span><span class="eyebrow num">${p.scheduled_at ? esc(new Date(p.scheduled_at).toLocaleString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ago(p.created_at)}</span></div>
     <p style="margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc((p.caption || '').slice(0, 280))}</p>
@@ -663,12 +748,12 @@ async function loadSocial(force) {
 }
 
 const sysCache = {};
-const stageColor = (st) => (st === 'success' ? 'var(--ok)' : st === 'failure' ? 'var(--hot)' : 'var(--warn)');
+const stageColor = (st) => (st === 'success' ? 'var(--ok)' : st === 'failure' ? 'var(--bad)' : 'var(--warn)');
 const SYS = {
   hub(d) {
     const rows = (list, fn) => list.map(fn).join('') || `<p class="empty">${t('nothing')}</p>`;
     return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"><div class="stat"><b>${d.tasks_open}</b><span>${t('open_n')}</span></div><div class="stat"><b>${d.followups.length}</b><span>${t('hub_follow')}</span></div><div class="stat"><b>${d.content.length}</b><span>${t('hub_content')}</span></div></div>
-      <div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('hub_tasks')}</p><div class="list">${rows(d.tasks, (x) => `<a class="item" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(x.title)}</b><small>${[x.number, x.client, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow ${x.due && x.due < d.today ? 'late' : ''}" ${x.due && x.due < d.today ? 'style="color:var(--hot)"' : ''}>${x.due ? fmtDate(x.due) : ''}</span></a>`)}</div></div>
+      <div class="cols"><div><p class="eyebrow" style="margin-bottom:8px">${t('hub_tasks')}</p><div class="list">${rows(d.tasks, (x) => `<a class="item" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(x.title)}</b><small>${[x.number, x.client, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow ${x.due && x.due < d.today ? 'late' : ''}" ${x.due && x.due < d.today ? 'style="color:var(--bad)"' : ''}>${x.due ? fmtDate(x.due) : ''}</span></a>`)}</div></div>
       <div><p class="eyebrow" style="margin-bottom:8px">${t('hub_follow')}</p><div class="list">${rows(d.followups, (x) => `<div class="item"><div class="t"><b>${esc(x.name)}</b><small>${[x.company, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.due ? fmtDate(x.due) : ''}</span></div>`)}</div>
         <p class="eyebrow" style="margin:18px 0 8px">${t('hub_content')}</p><div class="list">${rows(d.content, (x) => `<div class="item"><div class="t"><b>${esc(x.title || x.platform)}</b><small>${[x.client, x.platform, x.status].filter(Boolean).map(esc).join(' · ')}</small></div><span class="num eyebrow">${x.date ? fmtDate(x.date) : ''}</span></div>`)}</div></div></div>`;
   },
@@ -906,6 +991,8 @@ function taskForm(x) {
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'step') { e.preventDefault(); add(); } });
   draw();
   $('.field', s).after(box);
+  if (x && isOpen(x)) $('.foot', s).insertAdjacentHTML('beforebegin', `<button type="button" class="btn sm" data-act="ai-task" data-id="${x.id}" style="justify-self:start">${icon('ai')} ${t('ai_ask_task')}</button>`);
+  return s;
 }
 
 function projectForm(x) {
@@ -1000,7 +1087,7 @@ function agentForm(x) {
   sheet(x?.id ? t('edit') : t('new_agent'), [
     { name: 'name', label: t('name'), required: true, half: true },
     { name: 'role', label: t('role'), half: true },
-    { name: 'kind', label: t('kind'), type: 'select', half: true, options: [['ai', t('ai')], ['rules', t('rules')]] },
+    { name: 'kind', label: t('kind'), type: 'select', half: true, options: [['ai', t('kind_ai')], ['rules', t('rules')]] },
     { name: 'space_id', label: t('scope'), type: 'select', half: true, options: [['', t('all_spaces')], ...S.spaces.map((s) => [s.id, spaceName(s)])] },
     { name: 'mission', label: t('mission'), type: 'textarea' },
     { name: 'every_minutes', label: t('frequency'), type: 'number', min: 15, half: true },
@@ -1019,7 +1106,7 @@ function spaceForm(x) {
     { name: 'name_ar', label: t('name_ar'), half: true }, { name: 'name_en', label: t('name_en'), half: true },
     { name: 'visibility', label: t('visibility'), type: 'select', half: true, options: [['private', t('private')], ['public', t('public')]] },
     { name: 'color', label: t('color'), type: 'color', half: true },
-  ], x || { visibility: 'private', color: '#FF5A36' }, {
+  ], x || { visibility: 'private', color: '#17C3B2' }, {
     onSave: (d) => (x ? api('PUT', `spaces/${x.id}`, d) : api('POST', 'spaces', d)),
     onDelete: x ? () => api('DELETE', `spaces/${x.id}`) : null,
   });
@@ -1065,8 +1152,8 @@ document.addEventListener('keydown', (e) => {
 
 // اختصارات لوحة المفاتيح: n مهمة جديدة، / بحث، ? قائمة الاختصارات، g ثم حرف للتنقل.
 // لا تعمل أثناء الكتابة في حقل ولا ونافذة مفتوحة، وتقبل الحرف العربي المقابل على لوحة المفاتيح نفسها
-const GO_KEYS = { c: 'command', t: 'tasks', p: 'projects', s: 'stats', a: 'agents', r: 'approvals', o: 'social', y: 'systems', m: 'more' };
-const AR_KEYS = { 'ى': 'n', 'ل': 'g', 'ؤ': 'c', 'ف': 't', 'ح': 'p', 'س': 's', 'ش': 'a', 'ق': 'r', 'خ': 'o', 'غ': 'y', 'ة': 'm', '؟': '?' };
+const GO_KEYS = { i: 'ai', c: 'command', t: 'tasks', p: 'projects', s: 'stats', a: 'agents', r: 'approvals', o: 'social', y: 'systems', m: 'more' };
+const AR_KEYS = { 'ه': 'i', 'ى': 'n', 'ل': 'g', 'ؤ': 'c', 'ف': 't', 'ح': 'p', 'س': 's', 'ش': 'a', 'ق': 'r', 'خ': 'o', 'غ': 'y', 'ة': 'm', '؟': '?' };
 let gPending = 0;
 function goTo(v) { view = v; showArchive = false; history.replaceState(null, '', `#${v}`); render(); window.scrollTo(0, 0); }
 function shortcutsHelp() {
@@ -1340,6 +1427,32 @@ const ACT = {
     });
   },
   async logout() { await api('POST', 'logout'); store.set('ex_snap', ''); weekData = null; S = null; gate(); },
+  'ai-new'(_, el) { aiCur = null; aiMode = el?.dataset.key === 'multi' ? 'multi' : 'one'; if (view !== 'ai') goTo('ai'); else drawAi(); $('.composer textarea')?.focus(); },
+  'ai-open': (id) => openChat(id),
+  async 'ai-archive'(id) { if (!confirm(t('ai_archive') + '؟')) return; await api('DELETE', `ai/chats/${id}`); aiCur = null; await loadAi(true); },
+  'ai-copy'(id) { const m = aiCur?.messages.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content).then(() => toast(t('copied'))); },
+  'ai-to-task'(id) {
+    const m = aiCur?.messages.find((x) => x.id === id); if (!m) return;
+    const s = taskForm(); const first = m.content.split('\n').find((l) => l.trim()) || '';
+    $('input[name=title]', s).value = first.replace(/^[#*\-\s]+/, '').slice(0, 120); $('textarea[name=notes]', s).value = m.content.slice(0, 3900);
+  },
+  'ai-attach': (id) => sheet(t('ai_attach'), [
+    { name: 'task_id', label: t('task'), type: 'select', options: S.tasks.filter(isOpen).map((x) => [x.id, x.title.slice(0, 80)]) },
+  ], { task_id: aiCur?.chat.task_id || '' }, { onSave: (d) => api('POST', `ai/messages/${id}/to-task`, d) }),
+  'ai-task'(id) { const x = S.tasks.find((y) => y.id === id); document.querySelector('.scrim')?.remove(); aiCur = null; aiMode = 'one'; aiSeed = { task_id: id, text: `${t('ai_task_prompt')}\n${x?.title || ''}` }; goTo('ai'); },
+  'ai-prov'(_, el) {
+    const p = aiProv(el.dataset.key); if (!p) return;
+    const s = sheet(`${p.label} · ${p.maker}`, [
+      { name: 'value', label: t('ai_key_opt'), type: 'password', auto: 'off' },
+      { name: 'model', label: t('ai_model'), value: p.model === p.default_model ? '' : p.model },
+    ], {}, { async onSave(d) {
+      if (d.value) await api('POST', 'vault', { name: p.id, value: d.value });
+      await api('PUT', `ai/providers/${p.id}`, { model: d.model || '' }); aiP = null;
+    }, onDelete: p.ready ? async () => { await api('DELETE', `vault/${p.id}`); aiP = null; } : null });
+    $('.foot', s).insertAdjacentHTML('beforebegin', `<p class="hint"><a href="${esc(p.keys)}" target="_blank" rel="noopener noreferrer">${t('ai_get_key')} ↗</a> · <span class="num">${esc(p.default_model)}</span></p>`);
+    const inp = $('input[name=model]', s); inp.setAttribute('list', 'ai-models'); inp.setAttribute('dir', 'ltr'); inp.placeholder = p.default_model;
+    if (p.ready) api('GET', `ai/providers/${p.id}/models`).then((r) => inp.insertAdjacentHTML('afterend', `<datalist id="ai-models">${r.models.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>`)).catch(() => {});
+  },
   shortcuts: () => shortcutsHelp(),
   csv: () => exportCsv(),
   'clear-filters'() { filterPrio = 0; filterDue = ''; filterTag = ''; store.set('ex_fp', '0'); store.set('ex_fd', ''); store.set('ex_ft', ''); render(); },
@@ -1392,6 +1505,7 @@ document.addEventListener('change', guard(async (e) => {
   if (sel) await moveTask(Number(sel.dataset.move), sel.value);
 }));
 document.addEventListener('submit', guard(async (e) => {
+  if (e.target.dataset.form === 'ai-send') { e.preventDefault(); await aiSubmit(e.target); return; }
   if (e.target.dataset.form === 'ask') {
     e.preventDefault();
     const text = e.target.text.value.trim();
@@ -1417,6 +1531,10 @@ document.addEventListener('submit', guard(async (e) => {
   }
   $('.quick input')?.focus();
 }));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches?.('.composer textarea') && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); }
+});
 
 // ——— الدخول والإعداد ———
 async function gate() {
